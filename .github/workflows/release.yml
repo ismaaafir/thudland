@@ -1,0 +1,141 @@
+# Thudland: Ragdoll Sandbox 3D — signed release AAB. Built and signed here only, never on the owner's PC.
+# Secrets: UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD, ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASS,
+#          ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS. Optional: ADMOB_IDS_JSON (real AdMob IDs; Google test IDs without it).
+# The repo is private; Actions minutes are used up, so the owner makes it public for one build, then private again.
+name: release-aab
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version name (e.g. 0.0.1, 1.0.0)"
+        required: true
+        default: "0.0.1"
+      code:
+        description: "Version code (integer, must grow with every upload)"
+        required: true
+        default: "1"
+      x86test:
+        description: "Add x86_64 for emulator tests (publishes to out-test, never upload it)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # publishes ci-report and out-release / out-test branches
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: true
+          tool-cache: true
+          docker-images: true
+          large-packages: true
+          swap-storage: true
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-Android-
+
+      - name: Release-only packages and ad IDs
+        env:
+          ADMOB_IDS_JSON: ${{ secrets.ADMOB_IDS_JSON }}
+        run: |
+          set -euo pipefail
+          # Google Mobile Ads (+ UMP, External Dependency Manager) from OpenUPM and Unity IAP: release builds only,
+          # so local editor builds stay SDK-free.
+          jq '.scopedRegistries = ((.scopedRegistries // []) + [{"name":"OpenUPM","url":"https://package.openupm.com","scopes":["com.google.ads.mobile","com.google.external-dependency-manager"]}])
+              | .dependencies["com.google.ads.mobile"] = "11.4.0"
+              | .dependencies["com.unity.purchasing"] = "4.12.2"' Packages/manifest.json > /tmp/manifest.json
+          mv /tmp/manifest.json Packages/manifest.json
+          if [ -n "${ADMOB_IDS_JSON}" ]; then
+            printf '%s' "${ADMOB_IDS_JSON}" > Assets/Thudland/Resources/AdIds.json
+            echo "real ad unit IDs from ADMOB_IDS_JSON"
+          else
+            echo "no ADMOB_IDS_JSON: Google test IDs"
+          fi
+
+      - uses: game-ci/unity-builder@v4
+        id: unity
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.3.20f1
+          targetPlatform: Android
+          buildMethod: Vibeskill.Thudland.EditorTools.ThudlandSetup.BuildReleaseCI
+          buildsPath: build
+          buildName: Thudland
+          versioning: Custom
+          version: ${{ github.event.inputs.version }}
+          androidVersionCode: ${{ github.event.inputs.code }}
+          androidExportType: androidAppBundle
+          androidKeystoreName: release.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+          androidTargetSdkVersion: AndroidApiLevel36
+          customParameters: -thudX86 ${{ github.event.inputs.x86test }}
+
+      - name: Publish build report (ci-report branch)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          mkdir -p /tmp/report
+          if [ -f build/ci-report.txt ]; then sudo cp build/ci-report.txt /tmp/report/ci-report.txt; else echo "no ci-report.txt (Unity did not reach the build method)" > /tmp/report/ci-report.txt; fi
+          sudo chown -R "$(id -u)" /tmp/report
+          echo "run ${{ github.run_number }} (${{ github.sha }}) unity=${{ steps.unity.outcome }} x86=${{ github.event.inputs.x86test }}" > /tmp/report/run.txt
+          cd /tmp/report
+          git init -q -b ci-report
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "report run ${{ github.run_number }}" || true
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" ci-report
+
+      - name: Size gate, signature and clean-room fingerprint check
+        run: |
+          set -euo pipefail
+          AAB=$(find build -name "*.aab" | head -1)
+          test -n "$AAB"
+          MB=$(du -m "$AAB" | cut -f1); echo "AAB size: ${MB} MB"; test "$MB" -lt 120
+          keytool -printcert -jarfile "$AAB" | grep -E "SHA256|Owner" | head -3
+          mkdir -p /tmp/aab && unzip -q "$AAB" -d /tmp/aab
+          unzip -p "$AAB" base/manifest/AndroidManifest.xml | strings | grep -E "permission|online.vibeskill" | sort -u | head -40 || true
+          # Clean-room: no competitor package ids, developer or brand names inside the bundle.
+          if grep -rlai -E "studio27|melonplayground|cdtg\.ragdoll|MGD\.Ragdoll|teagames|RC13B|RC12B|rc15\.mutilate|jioka|StandByGames|Khadiev|ragdoll\.blox|tearcraft|isaev|swave|bonkbox|playverse|ONRIStudio|novas\.night|foxtrio" /tmp/aab; then
+            echo "::error::competitor string found in the AAB"; exit 1
+          fi
+          echo "fingerprint check clean"
+
+      - name: Publish signed AAB (out-release or out-test branch)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          BR=out-release; SUF=""
+          if [ "${{ github.event.inputs.x86test }}" = "true" ]; then BR=out-test; SUF="-x86test"; fi
+          AAB=$(find build -name "*.aab" | head -1)
+          mkdir -p /tmp/out && sudo cp "$AAB" "/tmp/out/Thudland-${{ github.event.inputs.version }}-${{ github.event.inputs.code }}${SUF}.aab"
+          sudo chown -R "$(id -u)" /tmp/out
+          cd /tmp/out
+          git init -q -b "$BR"
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "AAB ${{ github.event.inputs.version }} (${{ github.event.inputs.code }}) from ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" "$BR"

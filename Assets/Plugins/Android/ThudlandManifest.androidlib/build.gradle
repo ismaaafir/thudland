@@ -1,0 +1,12 @@
+// Adds the VIBRATE permission (short impact haptics; normal permission, no runtime prompt).
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'online.vibeskill.thudland.manifest'
+    compileSdk 36
+    defaultConfig {
+        minSdk 24
+    }
+}

@@ -1,0 +1,23 @@
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Build/
+/Builds/
+/build/
+/Bridge/
+/MemoryCaptures/
+*.csproj
+*.sln
+*.userprefs
+
+# secrets and local-only files — never commit
+*.keystore
+*.jks
+*.ulf
+keystore.properties
+github-secrets.txt
+google-services.json
+Assets/Thudland/Resources/AdIds.json
+Assets/Thudland/Resources/AdIds.json.meta
