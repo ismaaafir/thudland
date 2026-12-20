@@ -42,3 +42,6 @@ Pre-registration was submitted for review on 20 Dec 2026, 14:12. Once Google app
 - Age screen: the card's drop shadow was drawn over the card, hiding "How old are you?" (navy on navy).
 - Title "THUDLAND" wrapped onto two lines at 1080 width.
 - Camera too close in portrait (FOV 40 → 52°, distance 6.2 → 8.5 m).
+
+## Progress log
+- **20 Dec, M1 art base (day 1).** 12 toy weapons built procedurally (`Tools/Blender/build_toys.py`). Bull, goat and ostrich built as segmented vinyl toys with cream ball joints, like Thud, so they can walk and go ragdoll (`build_animals.py`). This replaces the planned Tripo image-to-3D route: it matches the hero better and needs no rigging, and fal spend stays at about $2.71. Vehicles: go-kart, monster truck and rocket cart from CC0 Kenney kits, repainted onto the shared material set (`kitmat.py`, `build_vehicles.py`). Props: crate, barrel, trampoline, ramp, two trees, present (`build_props.py`). Showcase render checked against the moodboard (`showcase.py`). Quaternius Google Drive files return "quota exceeded" to every download, so the Kenney uploads on OpenGameArt are used instead.
