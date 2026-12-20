@@ -22,7 +22,7 @@ namespace Vibeskill.Thudland
         readonly List<(Transform t, Vector3 p, Quaternion r)> restPose = new List<(Transform, Vector3, Quaternion)>();
         float titleTime;
 
-        const string AgeKey = "age_years";
+        const string AgeKey = "age_group";   // 0 = under 13, 1 = 13–17, 2 = 18+ (the age itself is not stored)
 
         void Awake()
         {
@@ -42,8 +42,8 @@ namespace Vibeskill.Thudland
             PlaceHeroAtSpawn();
             grab.enabled = false;
             rig.titleMode = true;
-            int age = PlayerPrefs.GetInt(AgeKey, -1);
-            if (age < 0) ShowAge(); else { Services.Start(age < 13); ShowTitle(); }
+            int group = PlayerPrefs.GetInt(AgeKey, -1);
+            if (group < 0) ShowAge(); else { Services.Start(group); ShowTitle(); }
         }
 
         // ---------- age screen (neutral: no default, no hint which answer unlocks what) ----------
@@ -70,7 +70,7 @@ namespace Vibeskill.Thudland
                 var b = UiKit.Button(ct, k, c, new Vector2(0.5f, 1), pos, new Vector2(220, 160), () =>
                 {
                     if (k == "DEL") { if (digits.Length > 0) digits = digits.Substring(0, digits.Length - 1); }
-                    else if (k == "OK") { if (digits.Length > 0) { int a = int.Parse(digits); PlayerPrefs.SetInt(AgeKey, a); PlayerPrefs.Save(); Destroy(ageLayer); Services.Start(a < 13); ShowTitle(); return; } }
+                    else if (k == "OK") { if (digits.Length > 0) { int a = int.Parse(digits); int g = a < 13 ? 0 : a < 18 ? 1 : 2; PlayerPrefs.SetInt(AgeKey, g); PlayerPrefs.Save(); Destroy(ageLayer); Services.Start(g); ShowTitle(); return; } }
                     else if (digits.Length < 2 && !(digits.Length == 0 && k == "0")) digits += k;
                     Refresh();
                 }, k.Length > 1 ? 46 : 64);
@@ -139,12 +139,13 @@ namespace Vibeskill.Thudland
     /// (THUD_ADS / THUD_IAP defines; the packages are injected there), so local builds stay SDK-free.</summary>
     public static class Services
     {
-        public static bool Child { get; private set; }
-        public static void Start(bool child)
+        public static int AgeGroup { get; private set; } = -1;   // 0 = under 13, 1 = 13–17, 2 = 18+
+        public static bool Child => AgeGroup == 0;
+        public static void Start(int ageGroup)
         {
-            Child = child;
+            AgeGroup = ageGroup;
 #if THUD_ADS
-            AdsService.Init(child);
+            AdsService.Init(ageGroup);
 #endif
 #if THUD_IAP
             Store.Init();

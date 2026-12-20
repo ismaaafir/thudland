@@ -49,8 +49,18 @@ namespace Vibeskill.Thudland
     public static class AdsService
     {
         public static bool Ready { get; private set; }
-        public static void Init(bool child)
+        /// <summary>Teens (13–17) only get non-personalized ads; add this extra to every AdRequest.</summary>
+        public static bool NonPersonalized { get; private set; }
+        public static AdRequest NewRequest()
         {
+            var r = new AdRequest();
+            if (NonPersonalized) r.Extras.Add("npa", "1");
+            return r;
+        }
+        public static void Init(int ageGroup)
+        {
+            bool child = ageGroup == 0;
+            NonPersonalized = ageGroup != 2;
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
             var rc = new RequestConfiguration
             {
