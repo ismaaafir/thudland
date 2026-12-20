@@ -26,6 +26,7 @@ namespace Vibeskill.Thudland
         public static string Props() => StartSuite("props");
         public static string Diag() => StartSuite("diag");
         public static string Disasters() => StartSuite("disasters");
+        public static string Maps() => StartSuite("maps");
 
         static string StartSuite(string suite)
         {
@@ -77,6 +78,7 @@ namespace Vibeskill.Thudland
             if (suite == "all" || suite == "vehicles") yield return VehiclesRun();
             if (suite == "all" || suite == "props") yield return PropsRun();
             if (suite == "all" || suite == "disasters") yield return DisastersRun();
+            if (suite == "all" || suite == "maps") yield return MapsRun();
             report.Add($"errors: {errors.Count}");
             report.AddRange(errors.Distinct().Take(40));
             File.WriteAllText(Path.Combine(BridgeDir, "devtest.txt"), string.Join("\n", report) + "\n");
@@ -243,6 +245,22 @@ namespace Vibeskill.Thudland
             yield return new WaitForSeconds(2.3f); Shot("props_03_boom");
             yield return new WaitForSeconds(1.5f);
             report.Add($"after bomb: {Item.All.Count} items, chunks {FindObjectsByType<Fade>(FindObjectsSortMode.None).Length}");
+        }
+
+        IEnumerator MapsRun()
+        {
+            var mm = MapManager.Instance;
+            foreach (var id in MapManager.Ids)
+            {
+                mm.Load(id); ResetHero();
+                yield return new WaitForSeconds(2.5f);
+                Shot("map_" + id);
+                report.Add($"{id}: items {Item.All.Count}, area {Targets.Area.size}, weather {mm.Weather}, hero y {HeroPos.y:F2}");
+            }
+            mm.CycleTime(); yield return new WaitForSeconds(0.5f); Shot("map_snow_dusk");
+            mm.CycleTime(); mm.CycleWeather(); yield return new WaitForSeconds(1.5f); Shot("map_snow_night_clear");
+            mm.CycleTime(); mm.Load("farm"); mm.CycleWeather(); yield return new WaitForSeconds(1.5f); Shot("map_farm_rain");
+            mm.Load("toy_park");
         }
 
         IEnumerator DisastersRun()

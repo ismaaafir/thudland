@@ -1,0 +1,287 @@
+// Thudland — builds the four map prefabs (Resources/Maps/<id>) and their picker thumbnails (Resources/MapThumbs/<id>)
+// from the scenery art (Art/Scenery, CC0 kits repainted + our own pieces) and generated ground textures (Art/Ground).
+// Layouts are written out here so every build produces the same maps. The camera starts looking toward +Z,
+// so each map's landmark sits at the back (+Z) behind Thud; the play area is 34 x 34 m with invisible walls.
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace Vibeskill.Thudland.EditorTools
+{
+    public static class ThudlandMaps
+    {
+        const string Root = "Assets/Thudland", Scenery = Root + "/Art/Scenery", Ground = Root + "/Art/Ground",
+                     MapsDir = Root + "/Resources/Maps", ThumbDir = Root + "/Resources/MapThumbs", MatDir = Root + "/Materials/Ground";
+        const float Half = 17f;
+        static readonly System.Text.StringBuilder Log = new System.Text.StringBuilder();
+
+        public static string Build()
+        {
+            Log.Clear();
+            foreach (var d in new[] { MapsDir, ThumbDir, MatDir }) Directory.CreateDirectory(d);
+            AssetDatabase.Refresh();
+            ImportScenery(); ImportGround();
+            int n = 0;
+            foreach (var id in MapManager.Ids)
+            {
+                try
+                {
+                    var go = BuildMap(id);
+                    if (go == null) continue;
+                    n++;
+                    // CI runs without a GPU: there the committed thumbnails are used as they are
+                    if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) Thumb(id, go);
+                }
+                catch (System.Exception e) { Log.Append($"{id} failed: {e.Message} @ {e.StackTrace?.Split('\n')[0]}; "); }
+            }
+            AssetDatabase.SaveAssets();
+            return $"maps {n}/4; " + Log;
+        }
+
+        static void ImportScenery()
+        {
+            foreach (var g in AssetDatabase.FindAssets("t:Model", new[] { Scenery }))
+            {
+                var p = AssetDatabase.GUIDToAssetPath(g);
+                var mi = AssetImporter.GetAtPath(p) as ModelImporter; if (mi == null) continue;
+                bool dirty = false;
+                if (!mi.isReadable) { mi.isReadable = true; dirty = true; }
+                if (mi.importAnimation || mi.importCameras || mi.importLights) { mi.importAnimation = mi.importCameras = mi.importLights = false; dirty = true; }
+                if (mi.materialName != ModelImporterMaterialName.BasedOnMaterialName) { mi.materialName = ModelImporterMaterialName.BasedOnMaterialName; dirty = true; }
+                if (dirty) mi.SaveAndReimport();
+            }
+        }
+
+        static void ImportGround()
+        {
+            foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { Ground }))
+            {
+                var p = AssetDatabase.GUIDToAssetPath(g);
+                var ti = AssetImporter.GetAtPath(p) as TextureImporter;
+                if (ti == null || ti.wrapMode == TextureWrapMode.Repeat) continue;
+                ti.wrapMode = TextureWrapMode.Repeat; ti.mipmapEnabled = true; ti.maxTextureSize = 512; ti.anisoLevel = 4; ti.SaveAndReimport();
+            }
+        }
+
+        static Material GroundMat(string tex, float metresPerTile, float smooth = 0.15f, float alpha = 1f, float tint = 1f)
+        {
+            string path = MatDir + "/G_" + tex + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            var sh = Shader.Find("Universal Render Pipeline/Lit");
+            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
+            m.shader = sh;
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>(Ground + "/" + tex + ".png");
+            m.SetTexture("_BaseMap", t); m.mainTexture = t; m.SetColor("_BaseColor", new Color(tint, tint, tint, alpha)); m.color = new Color(tint, tint, tint, alpha);   // tint < 1 keeps pale grounds from clipping
+            m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", 0f);
+            m.SetTextureScale("_BaseMap", Vector2.one * (10f / metresPerTile)); m.mainTextureScale = Vector2.one * (10f / metresPerTile);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        // ---------------- placing ----------------
+        static Transform root;
+        static int seed;
+        static float R() { seed = seed * 1103515245 + 12345; return ((seed >> 8) & 0xFFFF) / 65535f; }
+        static float R(float a, float b) => a + (b - a) * R();
+
+        static GameObject Place(string piece, float x, float z, float yaw = 0f, float scale = 1f, bool collide = true, float y = 0f)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(piece.StartsWith("Assets/") ? piece : Scenery + "/" + piece + ".fbx");
+            if (model == null) { Log.Append("missing " + piece + "; "); return null; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = new Vector3(x, y, z);
+            go.transform.localRotation = Quaternion.Euler(0, yaw, 0) * go.transform.localRotation;
+            go.transform.localScale = go.transform.localScale * scale;
+            ThudlandItems.Remap(go);
+            foreach (var t in go.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
+            if (collide)
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+                { var mc = mf.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; }
+            return go;
+        }
+
+        static void Swap(GameObject go, string from, string to)
+        {
+            var dst = ThudlandItems.KitMaterial(to); if (go == null || dst == null) return;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var arr = r.sharedMaterials;
+                for (int i = 0; i < arr.Length; i++) if (arr[i] != null && arr[i].name == from) arr[i] = dst;
+                r.sharedMaterials = arr;
+            }
+        }
+
+        static void Plane(string name, Material m, Vector3 centre, Vector2 size, bool collide)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            go.name = name; go.transform.SetParent(root, false);
+            go.transform.localPosition = centre; go.transform.localScale = new Vector3(size.x / 10f, 1, size.y / 10f);
+            go.GetComponent<Renderer>().sharedMaterial = m;
+            go.isStatic = true;
+            if (!collide) Object.DestroyImmediate(go.GetComponent<Collider>());
+            else go.GetComponent<MeshCollider>().sharedMaterial = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(Root + "/Settings/Prop.asset");
+        }
+
+        static void Bounds(float height = 14f)
+        {
+            var b = new GameObject("PlayBounds").transform; b.SetParent(root, false);
+            void W(string n, Vector3 c, Vector3 s) { var w = new GameObject(n, typeof(BoxCollider)) { layer = 2 }; w.transform.SetParent(b, false); w.transform.localPosition = c; w.GetComponent<BoxCollider>().size = s; }
+            float L = Half * 2 + 2f;
+            W("BoundL", new Vector3(-Half - 0.5f, height / 2, 0), new Vector3(1, height, L));
+            W("BoundR", new Vector3(Half + 0.5f, height / 2, 0), new Vector3(1, height, L));
+            W("BoundF", new Vector3(0, height / 2, -Half - 0.5f), new Vector3(L, height, 1));
+            W("BoundB", new Vector3(0, height / 2, Half + 0.5f), new Vector3(L, height, 1));
+            W("Ceiling", new Vector3(0, height + 0.5f, 0), new Vector3(L, 1, L));
+        }
+
+        /// <summary>Scenery ring just outside the play walls so the edges read as a place, not a cliff.</summary>
+        static void Ring(string[] pieces, float dist, int count, float jitter, bool collide = false, float scaleMin = 0.9f, float scaleMax = 1.25f)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)count * 4f; int side = (int)t; float u = (t - side) * 2f - 1f;
+                float d = dist + R(-jitter, jitter); float along = u * (Half + 2f) + R(-1f, 1f);
+                Vector3 p = side switch { 0 => new Vector3(along, 0, d), 1 => new Vector3(d, 0, -along), 2 => new Vector3(-along, 0, -d), _ => new Vector3(-d, 0, along) };
+                if (side == 2 && Mathf.Abs(along) < 9f) continue;      // keep the camera side open
+                Place(pieces[i % pieces.Length], p.x, p.z, R(0, 360), R(scaleMin, scaleMax), collide);
+            }
+        }
+
+        static MapInfo Begin(string id, string title, int s)
+        {
+            seed = s;
+            var go = new GameObject("Map_" + id);
+            root = go.transform;
+            var info = go.AddComponent<MapInfo>(); info.id = id; info.title = title;
+            var sp = new GameObject("Spawn").transform; sp.SetParent(root, false); sp.localPosition = new Vector3(0, 0.02f, 0);
+            info.spawn = sp;
+            info.areaSize = new Vector3(Half * 2 - 1f, 28f, Half * 2 - 1f);
+            return info;
+        }
+
+        static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
+
+        static GameObject BuildMap(string id)
+        {
+            MapInfo info;
+            switch (id)
+            {
+                case "toy_park":
+                    info = Begin(id, "Toy Park", 101);
+                    Plane("Ground", GroundMat("ground_toypark", 8f, 0.25f, 1f, 0.8f), Vector3.zero, new Vector2(90, 90), true);
+                    Place("sc_slide", -8f, 9f, 90f); Place("sc_swings", 8f, 10f, 0f); Place("sc_pedestal", 0f, 8f, 0f, 1.3f);
+                    Place("sc_bench", -12f, 2f, 90f); Place("sc_bench", 12f, 2f, -90f);
+                    Place("sc_tree_round", -13f, 13f, 20f, 1.1f); Place("sc_tree_round", 13f, 14f, 120f, 1.2f); Place("sc_tree_fat", 0f, 15f, 0f, 1.1f);
+                    for (int i = 0; i < 8; i++) Place(i % 2 == 0 ? "sc_bush" : "sc_flowers", R(-15f, 15f), R(11f, 15.5f), R(0, 360), R(0.8f, 1.2f), false);
+                    // chunky foam wall around three sides in palette colours
+                    string[] foam = { "K_teal", "K_yellow", "K_orange", "K_cream" };
+                    for (int i = 0; i < 17; i++)
+                    {
+                        float fa = -16f + i * 2f;
+                        foreach (var (px, pz, yaw) in new[] { (fa, 17.6f, 0f), (-17.6f, fa, 90f), (17.6f, fa, 90f) })
+                        {
+                            var w = Place("Assets/Thudland/Art/Props/foam_block.fbx", px, pz, yaw, 1f);
+                            if (w == null) continue;
+                            w.transform.localScale = Vector3.Scale(w.transform.localScale, new Vector3(3.3f, 1.4f, 1f));
+                            Swap(w, "K_orange", foam[(i + (int)(yaw / 90f)) % foam.Length]);
+                        }
+                    }
+                    Place("sc_slide", 10f, -4f, -90f); Place("sc_pedestal", -10f, -3f, 0f, 1f);
+                    Ring(new[] { "sc_tree_round", "sc_bush", "sc_tree_fat", "sc_bush_small" }, Half + 4f, 34, 1.5f);
+                    info.sky = Hex("#9FE3F7"); info.ambientSky = Hex("#BFEAFF"); info.ambientEquator = Hex("#A9DDF0"); info.ambientGround = Hex("#E8D6BC");
+                    info.defaults = "ramp:-5,3,180;trampoline:5,3,0;foam_block:-1.2,11.5,0,0.05;foam_block:0,11.5,0,0.05;foam_block:1.2,11.5,0,0.05;foam_block:-0.6,11.5,0,0.67;foam_block:0.6,11.5,0,0.67;foam_block:0,11.5,0,1.29;beach_ball:3,-3,0";
+                    break;
+                case "farm":
+                    info = Begin(id, "Farm", 202);
+                    Plane("Ground", GroundMat("ground_grass", 6f, 0.1f), Vector3.zero, new Vector2(90, 90), true);
+                    Plane("Path", GroundMat("ground_dirt", 4f, 0.05f), new Vector3(0, 0.01f, 3f), new Vector2(4f, 20f), false);
+                    Place("sc_barn", 0f, 14.5f, 180f);
+                    Place("sc_tractor", 9f, 12f, -40f); Place("sc_log_stack", -9f, 14.5f, 0f);
+                    for (int i = 0; i < 5; i++) for (int j = 0; j < 8; j++) Place("sc_corn", -14.5f + i * 1.3f, -2f + j * 1.4f, R(0, 360), R(0.9f, 1.1f), false);
+                    for (int i = 0; i < 5; i++) for (int j = 0; j < 7; j++) Place("sc_wheat", 9.5f + i * 1.1f, -1f + j * 1.2f, R(0, 360), R(0.9f, 1.15f), false);
+                    for (int i = 0; i < 7; i++) Place("sc_pumpkin", R(-6f, 6f), R(9f, 11.5f), R(0, 360), R(0.8f, 1.3f), false);
+                    // fence on three sides, the camera side stays open
+                    for (int i = 0; i < 17; i++) { float fa = -16f + i * 2f; Place("sc_fence", fa, 16.3f, 0f); Place("sc_fence", -16.3f, fa, 90f); Place("sc_fence", 16.3f, fa, 90f); }
+                    Ring(new[] { "sc_tree_oak", "sc_tree_round", "sc_bush" }, Half + 4f, 28, 2f);
+                    info.sky = Hex("#A8E6FF"); info.ambientSky = Hex("#C6ECFF"); info.ambientEquator = Hex("#B5DDB0"); info.ambientGround = Hex("#B8C98E");
+                    info.keyColor = Hex("#FFEBCF");
+                    info.defaults = "hay_bale:-3,7,10;hay_bale:3,7,-15;hay_bale:0,8.6,0,0.6;crate:-5,4,20;crate:5.5,5,0;goat:-4,0,160";
+                    break;
+                case "beach_town":
+                    info = Begin(id, "Beach Town", 303);
+                    Plane("Ground", GroundMat("ground_sand", 7f, 0.1f, 1f, 0.82f), new Vector3(0, 0, -10f), new Vector2(90, 70), true);
+                    Plane("Sea", GroundMat("ground_water", 10f, 0.85f), new Vector3(0, 0.03f, 42f), new Vector2(120, 50), false);
+                    for (int i = 0; i < 5; i++) Place("sc_beach_hut", -12f + i * 6f, 14.5f, 180f);
+                    for (int i = 0; i < 6; i++) Place("sc_umbrella", R(-14f, 14f), R(4f, 11f), R(0, 360), 1f, false);
+                    for (int i = 0; i < 9; i++)
+                    {
+                        float px = R(5f, 16f) * (i % 2 == 0 ? -1f : 1f), pz = R(-5f, 13f);      // keep the middle and the camera side clear
+                        Place(i % 3 == 0 ? "sc_palm_bend" : i % 3 == 1 ? "sc_palm" : "sc_palm_short", px, pz, R(0, 360), R(0.9f, 1.2f));
+                    }
+                    // houses line the two sides, facing the beach
+                    var h1 = Place("sc_house_a", -19.5f, -8f, 90f); var h2 = Place("sc_house_c", -19.5f, 2f, 90f);
+                    var h3 = Place("sc_house_b", 19.5f, -8f, -90f); var h4 = Place("sc_house_d", 19.5f, 2f, -90f);
+                    Ring(new[] { "sc_palm", "sc_palm_short", "sc_bush" }, Half + 4f, 22, 2f);
+                    info.sky = Hex("#8FDCF5"); info.ambientSky = Hex("#BFEAFF"); info.ambientEquator = Hex("#BDE6EE"); info.ambientGround = Hex("#F0DCB4");
+                    info.keyColor = Hex("#FFF0D6"); info.keyIntensity = 1.45f;
+                    info.defaults = "beach_ball:-3,4,0;beach_ball:4,7,0;ramp:0,9,180;target_board:-8,11,180";
+                    break;
+                default:
+                    info = Begin(id, "Snow Town", 404);
+                    Plane("Ground", GroundMat("ground_snow", 8f, 0.35f, 1f, 0.84f), Vector3.zero, new Vector2(90, 90), true);
+                    var s1 = Place("sc_house_a", -9f, 19f, 180f); var s2 = Place("sc_house_c", 0f, 19.5f, 180f); var s3 = Place("sc_house_d", 9f, 19f, 180f);
+                    var s4 = Place("sc_house_b", -19.5f, 5f, 90f); var s5 = Place("sc_house_a", 19.5f, 5f, -90f);
+                    string[] walls = { "K_warm", "K_teal", "K_yellowdk", "K_blush", "K_tealdk" };
+                    var snowHouses = new[] { s1, s2, s3, s4, s5 };
+                    for (int i = 0; i < snowHouses.Length; i++)
+                    {
+                        var house = snowHouses[i];
+                        Swap(house, "K_teal", "K_snow"); Swap(house, "K_orange", "K_snow"); Swap(house, "K_yellowdk", "K_snow"); Swap(house, "K_tealdk", "K_creamdk"); Swap(house, "K_warm", "K_snow"); Swap(house, "K_yellow", "K_snow");
+                        Swap(house, "K_cream", walls[i]); Swap(house, "K_creamdk", walls[(i + 2) % walls.Length]);   // coloured walls under white roofs
+                    }
+                    Place("sc_tree_decorated", 0f, 11f, 0f, 1.2f);
+                    for (int i = 0; i < 3; i++) Place("sc_snowman", -10f + i * 10f, 7f + (i % 2) * 2f, 180f + R(-20, 20), R(0.9f, 1.1f));
+                    for (int i = 0; i < 6; i++) Place("sc_lantern", -12.5f + i * 5f, 13f, 0f, 1f, false);
+                    Place("sc_sled", -6f, 3f, 30f); Place("sc_sled", 7f, 1f, -50f); Place("sc_rocks_snow", 13f, 11f, 0f); Place("sc_rocks_snow", -14f, -6f, 90f);
+                    Ring(new[] { "sc_pine_snow_a", "sc_pine_snow_b" }, Half + 3.5f, 32, 2f, false, 0.9f, 1.3f);
+                    info.sky = Hex("#C9E9F6"); info.ambientSky = Hex("#DDF2FF"); info.ambientEquator = Hex("#CFE6F2"); info.ambientGround = Hex("#E9F1F7");
+                    info.keyColor = Hex("#FFF6EA"); info.keyIntensity = 1.2f; info.weather = "snow";
+                    info.defaults = "present:-3,5,20;present:2.5,6,-10;present:0,9.5,0;foam_block:-5,0,0,0.05;foam_block:-5,0,0,0.67;tree_pine_snow:8,-6,0";
+                    break;
+            }
+            Bounds();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, MapsDir + "/" + id + ".prefab");
+            Object.DestroyImmediate(root.gameObject);
+            return prefab;
+        }
+
+        /// <summary>Picker card: a 512x384 render of the map from the starting camera angle, raised.</summary>
+        static void Thumb(string id, GameObject prefab)
+        {
+            var map = (GameObject)Object.Instantiate(prefab);
+            var info = map.GetComponent<MapInfo>();
+            var camGo = new GameObject("ThumbCam"); var cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = info.sky; cam.fieldOfView = 50f; cam.farClipPlane = 150f;
+            camGo.transform.position = new Vector3(0, 17f, -22f); camGo.transform.rotation = Quaternion.Euler(36f, 0, 0);
+            var lightGo = new GameObject("ThumbKey"); var l = lightGo.AddComponent<Light>(); l.type = LightType.Directional; l.color = info.keyColor; l.intensity = info.keyIntensity;
+            l.shadows = LightShadows.Soft; lightGo.transform.rotation = Quaternion.Euler(52f, 32f, 0f);
+            var amb = (RenderSettings.ambientMode, RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor, RenderSettings.fog);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = info.ambientSky * 0.82f; RenderSettings.ambientEquatorColor = info.ambientEquator * 0.82f; RenderSettings.ambientGroundColor = info.ambientGround * 0.82f; RenderSettings.fog = false;   // same fill as MapManager
+            var rt = new RenderTexture(512, 384, 24); cam.targetTexture = rt; cam.Render();
+            var tex = new Texture2D(512, 384, TextureFormat.RGB24, false);
+            RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 512, 384), 0, 0); tex.Apply(); RenderTexture.active = null;
+            string p = ThumbDir + "/" + id + ".png";
+            File.WriteAllBytes(p, tex.EncodeToPNG());
+            cam.targetTexture = null; Object.DestroyImmediate(rt); Object.DestroyImmediate(tex);
+            Object.DestroyImmediate(camGo); Object.DestroyImmediate(lightGo); Object.DestroyImmediate(map);
+            (RenderSettings.ambientMode, RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor, RenderSettings.fog) = amb;
+            AssetDatabase.ImportAsset(p);
+            var ti = AssetImporter.GetAtPath(p) as TextureImporter;
+            if (ti != null && ti.textureType != TextureImporterType.Sprite) { ti.textureType = TextureImporterType.Sprite; ti.mipmapEnabled = false; ti.SaveAndReimport(); }
+        }
+    }
+}

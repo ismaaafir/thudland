@@ -146,7 +146,7 @@ namespace Vibeskill.Thudland.EditorTools
 
         // ---------------- materials from Blender names ----------------
         /// <summary>K_&lt;colour&gt; (kit props), T_&lt;colour&gt;_&lt;rough%&gt;[_glass] (toys), A_&lt;hex&gt;_&lt;rough%&gt; (animals).</summary>
-        static Material KitMaterial(string importedName)
+        internal static Material KitMaterial(string importedName)
         {
             string n = importedName.Replace(" (Instance)", "");
             int dot = n.LastIndexOf('.'); if (dot > 0 && n.Length - dot == 4 && char.IsDigit(n[n.Length - 1])) n = n.Substring(0, dot);
@@ -175,7 +175,7 @@ namespace Vibeskill.Thudland.EditorTools
             return m;
         }
 
-        static void Remap(GameObject go)
+        internal static void Remap(GameObject go)
         {
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
@@ -192,7 +192,7 @@ namespace Vibeskill.Thudland.EditorTools
         }
 
         // ---------------- prefabs ----------------
-        static Bounds Bounds(GameObject go)
+        internal static Bounds Bounds(GameObject go)
         {
             var rs = go.GetComponentsInChildren<Renderer>();
             if (rs.Length == 0) return new Bounds(go.transform.position, Vector3.zero);

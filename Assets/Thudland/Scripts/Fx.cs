@@ -12,6 +12,8 @@ namespace Vibeskill.Thudland
         static readonly Color[] Party = { UiKit.Orange, UiKit.Teal, UiKit.Yellow, UiKit.Hex("#FF5F2E"), UiKit.Cream };
         static readonly Dictionary<string, Queue<ParticleSystem>> pools = new Dictionary<string, Queue<ParticleSystem>>();
 
+        public static Material SoftMaterial { get { EnsureMats(); return soft; } }
+
         static void EnsureMats()
         {
             if (solid != null) return;

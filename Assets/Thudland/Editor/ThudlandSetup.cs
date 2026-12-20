@@ -38,7 +38,8 @@ namespace Vibeskill.Thudland.EditorTools
             var mats = BuildMaterials();
             Notes.Append(ThudlandItems.Build()).Append("; ");
             var heroPrefab = BuildHeroPrefab(mats);
-            var roomPrefab = BuildRoomPrefab(mats);
+            var roomPrefab = BuildRoomPrefab(mats);           // the 0.0.x room; 1.0 plays on the four maps
+            Notes.Append(ThudlandMaps.Build()).Append("; ");
             BuildScene(heroPrefab, roomPrefab);
             Notes.Append(ConfigureIcons()).Append("; ");
             bool androidModule = BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android);
@@ -379,10 +380,7 @@ namespace Vibeskill.Thudland.EditorTools
         {
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var room = (GameObject)PrefabUtility.InstantiatePrefab(roomPrefab);
-            var back = Find(room.transform, "WallBack");
-            Vector3 toBack = back != null ? back.position : Vector3.forward; toBack.y = 0;
-            float yaw = Mathf.Atan2(toBack.x, toBack.z) * Mathf.Rad2Deg;
+            float yaw = 0f;   // maps put their landmark at +Z, behind Thud
 
             var spawn = new GameObject("Spawn").transform; spawn.position = new Vector3(0, 0.02f, 0);
             var hero = (GameObject)PrefabUtility.InstantiatePrefab(heroPrefab);
@@ -412,7 +410,9 @@ namespace Vibeskill.Thudland.EditorTools
             rig.yaw = yaw; rig.pitch = 32f; rig.distance = 10f;   // higher and wider: the item tray covers the bottom fifth
             var grab = camGo.AddComponent<GrabThrow>(); grab.cam = cam; grab.rig = rig;
 
-            var game = new GameObject("Game").AddComponent<ThudGame>();
+            var gameGo = new GameObject("Game");
+            gameGo.AddComponent<MapManager>();
+            var game = gameGo.AddComponent<ThudGame>();
             game.hero = body; game.rig = rig; game.grab = grab; game.spawn = spawn;
             game.version = PlayerSettings.bundleVersion;
 

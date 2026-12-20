@@ -12,5 +12,6 @@ Everything not listed here is original work for this game (hero "Thud", room, te
 | Toy Car Kit (Kenney) | `Art/Vehicles/monster_truck.fbx` (from vehicle-monster-truck, repainted) | opengameart.org/content/toy-car-kit, downloaded 20 Dec 2026 | CC0 1.0 (`Licenses/Kenney-ToyCarKit-License.txt`) |
 | Platformer Kit 4.1 (Kenney) | `Art/Props/crate.fbx`, `barrel.fbx`, `trampoline.fbx` (from spring), `tree.fbx`, `tree_pine_snow.fbx` (repainted) | opengameart.org/content/platformer-kit-0, downloaded 20 Dec 2026 | CC0 1.0 (`Licenses/Kenney-PlatformerKit-License.txt`) |
 | Holiday Kit (Kenney) | `Art/Props/present.fbx` (from present-a-round, repainted) | opengameart.org/content/holiday-kit, downloaded 20 Dec 2026 | CC0 1.0 (`Licenses/Kenney-HolidayKit-License.txt`) |
+| Nature Kit 2.1, Holiday Kit, City Kit (Suburban) 2.0, Car Kit 3.1 tractor (Kenney) | `Art/Scenery/sc_*.fbx` except sc_slide, sc_swings, sc_barn, sc_beach_hut, sc_umbrella, sc_pedestal (ours); repainted with `Tools/Blender/kitmat.py` | opengameart.org uploads of each kit, downloaded 20 Dec 2026 | CC0 1.0 (`Licenses/Kenney-*-License.txt`) |
 
 Static fonts were instanced from the variable fonts with fontTools (weights 900/800); OFL permits this.

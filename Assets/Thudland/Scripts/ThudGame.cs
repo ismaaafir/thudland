@@ -22,6 +22,8 @@ namespace Vibeskill.Thudland
         Text hint, toast;
         float toastUntil;
         ItemBar bar;
+        MapManager maps;
+        Text timeLabel, weatherLabel;
         readonly List<(Transform t, Vector3 p, Quaternion r)> restPose = new List<(Transform, Vector3, Quaternion)>();
         float titleTime;
 
@@ -42,6 +44,8 @@ namespace Vibeskill.Thudland
         void Start()
         {
             ui = UiKit.MakeCanvas("UI", 10);
+            maps = GetComponent<MapManager>();
+            if (maps != null) maps.Load(MapManager.Saved);
             hero.Freeze();
             PlaceHeroAtSpawn();
             grab.enabled = false;
@@ -110,6 +114,13 @@ namespace Vibeskill.Thudland
             UiKit.Button(h, "SAVE", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -150), new Vector2(260, 132), () => SceneStore.ShowPicker(ui.transform, true, Toast), 40);
             UiKit.Button(h, "LOAD", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -310), new Vector2(260, 132), () => SceneStore.ShowPicker(ui.transform, false, Toast), 40);
             bar = ItemBar.Build(h, rig.GetComponent<Camera>());
+            UiKit.Button(h, "MAP", UiKit.Teal, new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(300, 132), ShowMaps, 44);
+            var tb = UiKit.Button(h, Upper(maps != null ? maps.TimeOfDay : "day"), UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 1), new Vector2(-112, -310), new Vector2(204, 112), () =>
+                { if (maps == null) return; timeLabel.text = Upper(maps.CycleTime()); Fx.PlayUi("ui_tap"); }, 30);
+            timeLabel = tb.GetComponentInChildren<Text>();
+            var wb = UiKit.Button(h, MapManager.WeatherLabel(maps != null ? maps.Weather : "clear"), UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 1), new Vector2(112, -310), new Vector2(204, 112), () =>
+                { if (maps == null) return; weatherLabel.text = MapManager.WeatherLabel(maps.CycleWeather()); Fx.PlayUi("ui_tap"); }, 30);
+            weatherLabel = wb.GetComponentInChildren<Text>();
             var drive = gameObject.GetComponent<DriveMode>();
             if (drive == null) drive = gameObject.AddComponent<DriveMode>();
             drive.hero = hero; drive.rig = rig; drive.grab = grab; drive.hud = hudLayer; drive.canvas = ui.transform;
@@ -122,6 +133,48 @@ namespace Vibeskill.Thudland
                 if (hint != null) hint.text = d.cat == Cat.Props ? "Drag it anywhere" : d.cat == Cat.Disasters ? "" : "Tap it to use it!";
                 if (d.cat == Cat.Disasters) Toast(d.name.ToUpperInvariant() + "!");
             };
+        }
+
+        static string Upper(string s) => s.ToUpperInvariant();
+
+        /// <summary>Map picker: four cards with a render of each map.</summary>
+        void ShowMaps()
+        {
+            Fx.PlayUi("ui_tap");
+            var layer = new GameObject("MapPicker", typeof(RectTransform)); Stretch(layer.transform);
+            var lt = layer.transform;
+            var dim = UiKit.Rect("Dim", lt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            dim.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.6f);
+            dim.gameObject.AddComponent<Button>().onClick.AddListener(() => Destroy(layer));
+            var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(980, 1120));
+            UiKit.Label(card.transform, "PICK A MAP", UiKit.Display, 58, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -90), new Vector2(900, 100));
+            for (int i = 0; i < MapManager.Ids.Length; i++)
+            {
+                string id = MapManager.Ids[i]; int col = i % 2, row = i / 2;
+                var pos = new Vector2(-232 + col * 464, -380 - row * 450);
+                bool current = maps != null && maps.Current != null && maps.Current.id == id;
+                var tile = UiKit.Rect("Map_" + id, card.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), pos, new Vector2(430, 410));
+                var face = UiKit.Panel(tile, current ? UiKit.Yellow : UiKit.Hex("#FFFFFF"), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                var spr = Resources.Load<Sprite>("MapThumbs/" + id);
+                if (spr != null)
+                {
+                    var img = UiKit.Rect("Thumb", face.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(390, 278)).gameObject.AddComponent<Image>();
+                    img.sprite = spr; img.preserveAspect = true; img.raycastTarget = false;
+                }
+                UiKit.Label(face.transform, MapManager.Titles[i].ToUpperInvariant(), UiKit.Display, 34, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 52), new Vector2(-20, 70));
+                var b = tile.gameObject.AddComponent<Button>(); b.targetGraphic = face; b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() =>
+                {
+                    Destroy(layer);
+                    if (maps == null) return;
+                    maps.Load(id);
+                    ResetHero();
+                    if (timeLabel != null) timeLabel.text = Upper(maps.TimeOfDay);
+                    if (weatherLabel != null) weatherLabel.text = MapManager.WeatherLabel(maps.Weather);
+                    Toast(MapManager.Titles[System.Array.IndexOf(MapManager.Ids, id)].ToUpperInvariant());
+                    Fx.PlayUi("chime");
+                });
+            }
         }
 
         void Toast(string msg)
