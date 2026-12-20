@@ -33,6 +33,7 @@ namespace Vibeskill.Thudland
         public static string TrailerWide() => StartSuite("trailerwide");  // 16:9 frames
         public static string StoreShots() => StartSuite("storeshots");    // bursts for the store screenshots
         public static string StoreTarget() => StartSuite("storetarget");
+        public static string FaceDiag() => StartSuite("facediag");
 
         static string StartSuite(string suite)
         {
@@ -89,6 +90,7 @@ namespace Vibeskill.Thudland
             if (suite == "skins") yield return SkinsRun();
             if (suite == "trailer" || suite == "trailerwide") yield return TrailerRun(suite == "trailerwide");
             if (suite == "storeshots" || suite == "storetarget") yield return StoreShotsRun();
+            if (suite == "facediag") { SetUi(false); yield return FaceScene("toy_park", 4f, 5f, 0f); Skins.Apply(Targets.Hero, 5); yield return new WaitForSeconds(0.3f); Shot("face_a"); CameraRig.Instance.yaw += 180f; yield return new WaitForSeconds(1.2f); Shot("face_b"); Skins.Apply(Targets.Hero, 0); SetUi(true); }
             report.Add($"errors: {errors.Count}");
             report.AddRange(errors.Distinct().Take(40));
             File.WriteAllText(Path.Combine(BridgeDir, "devtest.txt"), string.Join("\n", report) + "\n");
@@ -376,8 +378,17 @@ namespace Vibeskill.Thudland
             foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.isRootCanvas && c.gameObject.name != "Skins") c.enabled = on;
         }
 
+        Transform heroFollow, focusT;
+        void Focus(Vector3 p)
+        {
+            if (focusT == null) focusT = new GameObject("ShotFocus").transform;
+            focusT.position = p; CameraRig.Instance.target = focusT;
+        }
+
         IEnumerator Scene(string map, float dist, float pitch, float yawOff = 0f)
         {
+            if (heroFollow == null) heroFollow = CameraRig.Instance.target;
+            CameraRig.Instance.target = heroFollow;
             if (Disaster.Current != null) Disaster.Current.Stop(false);
             if (DriveMode.Active) DriveMode.Instance.Exit(false);
             MapManager.Instance.Load(map, false);
@@ -520,110 +531,196 @@ namespace Vibeskill.Thudland
             foreach (var rb in Targets.Hero.GetComponentsInChildren<Rigidbody>()) rb.angularVelocity = Random.insideUnitSphere * 4f;
         }
 
+        // Camera heading that looks at Thud's face (his face points along the Head's local -Z; rig.yaw is the camera heading).
+        float FaceYaw()
+        {
+            var head = Targets.Hero.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Head");
+            if (head == null) return trailerYaw;
+            var f = head.forward; f.y = 0; if (f.sqrMagnitude < 1e-4f) return trailerYaw;
+            return Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+        }
+
+        IEnumerator FaceScene(string map, float dist, float pitch, float yawOff, int timeCycles = 0)
+        {
+            if (Disaster.Current != null) Disaster.Current.Stop(false);
+            if (DriveMode.Active) DriveMode.Instance.Exit(false);
+            if (heroFollow == null) heroFollow = CameraRig.Instance.target;
+            CameraRig.Instance.target = heroFollow; CameraRig.Instance.followYawOf = null;
+            MapManager.Instance.Load(map, false);
+            yield return null;
+            ResetHero(); Targets.Hero.Freeze(); StandUp();   // the prefab's rest pose lies along +Z: stand it up, frozen, until the action starts
+            for (int c = 0; c < timeCycles; c++) MapManager.Instance.CycleTime();
+            var rig = CameraRig.Instance; rig.distance = dist; rig.pitch = pitch;
+            yield return null;
+            rig.yaw = FaceYaw() + yawOff;
+            yield return new WaitForSeconds(1.1f);
+            var head = Targets.Hero.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Head");
+            var hr = head.GetComponent<Renderer>();
+            Skins.Apply(Targets.Hero, 5);
+            var hat = head.Find("Hat"); var hatR = hat != null ? hat.GetComponentInChildren<Renderer>() : null;
+            report.Add($"  geo: head pos {head.position:F2} headMesh centre {hr.bounds.center:F2} size {hr.bounds.size:F2} hat centre {(hatR != null ? hatR.bounds.center.ToString("F2") : "-")} hat size {(hatR != null ? hatR.bounds.size.ToString("F2") : "-")} pelvis {HeroPos:F2}");
+            Skins.Apply(Targets.Hero, 0);
+            report.Add($"  face {map}: frozen {Targets.Hero.Frozen} pelvis y {HeroPos.y:F2} head up {head.up:F2} fwd {head.forward:F2} right {head.right:F2} faceYaw {FaceYaw():F0} rig.yaw {rig.yaw:F0} cam fwd {Camera.main.transform.forward:F2}");
+        }
+
+        void StandUp()
+        {
+            var t = Targets.Hero.transform;
+            Vector3 piv = Targets.Hero.pelvis.position;
+            t.RotateAround(piv, Vector3.right, -90f);
+            float minY = float.MaxValue;
+            foreach (var r in t.GetComponentsInChildren<Renderer>()) minY = Mathf.Min(minY, r.bounds.min.y);
+            float groundY = 0f;
+            foreach (var h in Physics.RaycastAll(piv + Vector3.up * 3f, Vector3.down, 10f))
+                if (h.rigidbody == null || !h.rigidbody.transform.IsChildOf(t)) { groundY = Mathf.Max(groundY == 0f ? -99f : groundY, h.point.y); }
+            if (groundY < -50f) groundY = 0f;
+            t.position += Vector3.up * (groundY + 0.02f - minY);
+            Physics.SyncTransforms();
+            foreach (var rb in t.GetComponentsInChildren<Rigidbody>()) { rb.position = rb.transform.position; rb.rotation = rb.transform.rotation; }
+        }
+
+        void ResetDay() { int guard = 0; while (MapManager.Instance.TimeOfDay != "day" && guard++ < 3) MapManager.Instance.CycleTime(); }
+
+        void HideHint()
+        {
+            var t = typeof(ThudGame).GetField("hint", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (t?.GetValue(game) is Text h && h != null) h.gameObject.SetActive(false);
+        }
+
+        void ShowTab(Cat c)
+        {
+            var bar = FindFirstObjectByType<ItemBar>();
+            typeof(ItemBar).GetMethod("Show", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(bar, new object[] { c });
+        }
+
+        void FlyTo(Vector3 to, float t)                  // no spin: Thud keeps his face to the camera in flight
+        {
+            Vector3 from = HeroPos;
+            Targets.Hero.Release((to - from - 0.5f * Physics.gravity * t * t) / t);
+        }
+
         IEnumerator StoreShotsRun()
         {
             capW = 1600; capH = 2560; capUi = false;
-            capDir = Path.Combine(BridgeDir, "store");
+            capDir = Path.Combine(BridgeDir, "store3");
             Directory.CreateDirectory(capDir);
             PlayerPrefs.SetString("unlocked", string.Join(",", Progress.Order)); int reviewAsked = PlayerPrefs.GetInt("review_asked", 0); PlayerPrefs.SetInt("review_asked", 1); PlayerPrefs.Save();
             typeof(Progress).GetField("unlocked", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.SetValue(null, null);
+            FindFirstObjectByType<ItemBar>()?.Refresh();
             Skins.Apply(Targets.Hero, 0);
+            HideHint();
             SetUi(false);
             var rig = CameraRig.Instance; float d0 = rig.distance, p0 = rig.pitch; trailerYaw = rig.yaw;
             Time.captureFramerate = 30;
-            Random.InitState(42);
-
             Vector3 hp;
-            if (suite == "storetarget") goto Target;
-            // 1. GRAB, SWING & THROW: Thud thrown into a foam-block tower
-            yield return Scene("toy_park", 5f, 8f, 35f);
-            hp = HeroPos; hp.y = 0;
-            Vector3 tower = hp + CamRight * 3.0f + CamFwd * 0.8f;
-            for (int y = 0; y < 4; y++) for (int x = 0; x < 3; x++) Item.Spawn("foam_block", tower + CamRight * (x - 1) * 0.62f + Vector3.up * (0.3f + y * 0.62f), Quaternion.LookRotation(CamFwd), false);
-            yield return new WaitForSeconds(1.5f);
-            yield return Burst("01_throw", 0.15f, 16, () => Throw(tower + Vector3.up * 1.4f, 0.5f), 2);
 
-            // 2. DISASTERS: tornado with crates and balls
-            yield return Scene("beach_town", 8f, 14f, 20f);
+            // 1. GRAB, SWING & THROW: face-on, Thud flung sideways into a block tower
+            yield return FaceScene("toy_park", 5.2f, 6f, 15f);
             hp = HeroPos; hp.y = 0;
-            string[] beach = { "beach_ball", "barrel", "crate", "beach_ball", "foam_block", "present", "beach_ball", "barrel", "crate", "present" };
-            for (int i = 0; i < beach.Length; i++) Item.Spawn(beach[i], hp + Quaternion.Euler(0, i * 36f, 0) * Vector3.forward * (2.2f + (i % 3) * 0.8f) + Vector3.up * 0.6f, Quaternion.Euler(0, i * 50f, 0), false);
+            Vector3 tower = hp + CamFwd * 3.4f + CamRight * 0.9f;
+            for (int y = 0; y < 4; y++) for (int x = 0; x < 3; x++) Item.Spawn(y % 2 == 0 ? "foam_block" : "crate", tower + CamRight * (x - 1) * 0.66f + Vector3.up * (0.33f + y * 0.66f), Quaternion.LookRotation(CamFwd), false);
+            Item.Spawn("beach_ball", hp + CamRight * 1.1f + CamFwd * 0.8f + Vector3.up * 0.4f, Quaternion.identity, false);
+            Item.Spawn("trampoline", hp - CamRight * 1.4f + CamFwd * 1.6f, Quaternion.identity, false);
+            Focus(hp + CamFwd * 1.6f + CamRight * 0.4f + Vector3.up * 1.5f);
             yield return new WaitForSeconds(1.2f);
-            yield return Burst("02b_blackhole", 0.8f, 16, () => Disaster.Begin("black_hole"), 4);
-            yield return Scene("toy_park", 7f, 8f, 10f);
-            hp = HeroPos; hp.y = 0;
-            string[] stuff = { "crate", "beach_ball", "barrel", "foam_block", "present", "beach_ball", "crate", "foam_block" };
-            for (int i = 0; i < stuff.Length; i++) Item.Spawn(stuff[i], hp + Quaternion.Euler(0, i * 45f, 0) * Vector3.forward * 2.4f + Vector3.up * 0.6f, Quaternion.Euler(0, i * 40f, 0), false);
-            yield return new WaitForSeconds(1.2f);
-            yield return Burst("02_tornado", 1.8f, 16, () => Disaster.Begin("tornado"), 4);
+            yield return Burst("01_throw", 0.1f, 16, () => FlyTo(tower + Vector3.up * 0.9f - CamFwd * 0.5f, 0.5f), 2);
 
-            // 3. ANIMALS: bull charge with the goat and ostrich around
-            yield return Scene("farm", 5.5f, 9f, 25f);
-            hp = HeroPos; hp.y = 0;
-            var bull = Item.Spawn("bull", hp + CamRight * 4.5f + CamFwd * 1.0f, Quaternion.LookRotation(-CamRight));
-            Item.Spawn("goat", hp - CamRight * 2.2f + CamFwd * 2.5f, Quaternion.LookRotation(CamRight));
-            Item.Spawn("ostrich", hp - CamRight * 3.5f + CamFwd * 5f, Quaternion.LookRotation(CamRight - CamFwd));
-            yield return new WaitForSeconds(2f);
-            yield return Burst("03_animals", 0.5f, 16, () => bull?.Activate());
-
-            // 4. TOY WEAPONS: party bomb, spring glove and hammer around Thud
-            yield return Scene("toy_park", 5.5f, 10f, -20f);
-            hp = HeroPos; hp.y = 0;
-            var bomb = Item.Spawn("party_bomb", hp + CamRight * 1.1f - CamFwd * 0.4f + Vector3.up * 0.5f, Quaternion.identity);
-            Item.Spawn("spring_glove", hp - CamRight * 1.8f - CamFwd * 0.6f + Vector3.up * 1.2f, Quaternion.LookRotation(CamRight));
-            Item.Spawn("toy_hammer", hp - CamRight * 1.2f - CamFwd * 1.4f + Vector3.up * 1.2f, Quaternion.LookRotation(CamRight));
-            Item.Spawn("foam_bat", hp + CamRight * 2.2f - CamFwd * 1.2f + Vector3.up * 1.2f, Quaternion.LookRotation(-CamRight));
-            yield return new WaitForSeconds(1.5f);
-            yield return Burst("04_toys", 1.7f, 16, () => bomb?.Activate(), 2);
-
-            // 5. VEHICLES: kart through a wall of crates
-            yield return Scene("toy_park", 7f, 12f, -60f);
-            hp = HeroPos; hp.y = 0;
-            var kart = Item.Spawn("go_kart", hp + CamRight * -3f + CamFwd * 1.5f + Vector3.up * 0.2f, Quaternion.LookRotation(CamRight));
-            Vector3 wall = hp + CamRight * 3.5f + CamFwd * 1.5f;
-            for (int y = 0; y < 3; y++) for (int z = 0; z < 3; z++) Item.Spawn(y == 2 ? "present" : "crate", wall + CamFwd * (z - 1) * 0.85f + Vector3.up * (0.4f + y * 0.82f), Quaternion.LookRotation(CamRight), false);
-            yield return new WaitForSeconds(1.5f);
-            kart?.Activate(); yield return new WaitForSeconds(0.4f);
-            rig.distance = 6f; rig.pitch = 14f;
-            DriveMode.Instance.SetInput(new Vector2(0f, 1f), 5f);
-            yield return Burst("05_kart", 0.6f, 18, () => { rig.distance = 6f; rig.pitch = 14f; });
-            if (DriveMode.Active) DriveMode.Instance.Exit(false);
-
-            // 6. MAPS, DAY & NIGHT: one frame per map, Thud flung up; dusk and night on two of them
-            string[] maps = { "toy_park", "farm", "beach_town", "snow_town" };
-            int[] cycles = { 0, 1, 0, 2 };   // day, dusk, day, night
-            for (int m = 0; m < maps.Length; m++)
+            // 2. DISASTERS: one burst per disaster, each on its own map (2x2 / bands composite outside)
+            string[] dis = { "tornado", "tsunami", "meteor_rain", "black_hole" };
+            string[] dmap = { "toy_park", "farm", "snow_town", "beach_town" };
+            float[] dbefore = { 1.6f, 1.2f, 0.9f, 0.8f };
+            for (int k = 0; k < 4; k++)
             {
-                yield return Scene(maps[m], 7.5f, 10f, 15f + m * 30f);
-                for (int c = 0; c < cycles[m]; c++) MapManager.Instance.CycleTime();
+                yield return FaceScene(dmap[k], k == 1 ? 10f : 8f, 12f, 25f);
                 hp = HeroPos; hp.y = 0;
+                string[] stuff = { "crate", "beach_ball", "barrel", "foam_block", "present", "beach_ball" };
+                for (int i = 0; i < stuff.Length; i++) Item.Spawn(stuff[i], hp + CamFwd * (1.0f + (i % 3) * 1.0f) + CamRight * ((i % 2 == 0 ? -1f : 1f) * (0.8f + (i / 2) * 0.5f)) + Vector3.up * 0.6f, Quaternion.Euler(0, i * 40f, 0), false);
+                Focus(hp + Vector3.up * 1.6f);
                 yield return new WaitForSeconds(0.8f);
-                yield return Burst("06_map_" + m, 0.35f, 4, () => Throw(hp + CamRight * 0.8f + Vector3.up * 3.4f, 0.6f), 3);
-                for (int c = cycles[m]; c > 0 && c < 3; c++) MapManager.Instance.CycleTime();   // back to day
+                Targets.Hero.Release(Vector3.zero);
+                yield return Burst("02_" + dis[k], dbefore[k], 12, () => Disaster.Begin(dis[k]), 3);
+                if (Disaster.Current != null) Disaster.Current.Stop(false);
             }
 
-            // 7. BUILD, SAVE & SMASH IT: a domino run hit by the spring glove
-            yield return Scene("toy_park", 6.5f, 14f, 35f);
-            hp = HeroPos; hp.y = 0;
-            var glove = Item.Spawn("spring_glove", hp - CamRight * 1.6f + Vector3.up * 1.2f, Quaternion.LookRotation(CamRight));
-            for (int i = 0; i < 12; i++) Item.Spawn("domino", hp + CamRight * (1.2f + i * 0.5f) + CamFwd * (0.3f + Mathf.Sin(i * 0.5f) * 0.6f), Quaternion.LookRotation(CamRight), false);
-            yield return new WaitForSeconds(1.2f);
-            yield return Burst("07_dominoes", 0.4f, 16, () => glove?.Activate());
+            // 3. MAPS, DAY & NIGHT: one face-on flight per map
+            string[] maps = { "toy_park", "farm", "beach_town", "snow_town" };
+            int[] cycles = { 0, 1, 0, 2 };
+            for (int m = 0; m < maps.Length; m++)
+            {
+                yield return FaceScene(maps[m], 7f, 6f, 20f, cycles[m]);
+                hp = HeroPos; hp.y = 0;
+                Focus(hp + CamRight * 0.8f + Vector3.up * 2.2f);
+                yield return new WaitForSeconds(0.5f);
+                yield return Burst("06_map_" + m, 0.25f, 6, () => FlyTo(hp + CamRight * 1.6f + Vector3.up * 2.8f, 0.5f), 2);
+                ResetDay();
+            }
 
-            Target:
-            // 8. AIM, THROW, HIT THE TARGET
-            yield return Scene("beach_town", 5.5f, 8f, -30f);
-            if (MapManager.Instance.TimeOfDay != "day") { MapManager.Instance.CycleTime(); if (MapManager.Instance.TimeOfDay != "day") MapManager.Instance.CycleTime(); }
+            // 4. ANIMALS: bull, goat and ostrich standing on the farm, the bull charging Thud
+            yield return FaceScene("farm", 8f, 9f, 20f);
             hp = HeroPos; hp.y = 0;
-            Vector3 tgt = hp + CamRight * 3.6f + CamFwd * 1.6f;
-            var board = Item.Spawn("target_board", tgt, Quaternion.LookRotation((-CamRight * 0.55f - CamFwd).normalized));
-            var heroTarget = rig.target; if (board != null) { var focus = new GameObject("ShotFocus").transform; focus.position = Vector3.Lerp(hp, tgt, 0.62f) + Vector3.up * 1.1f; rig.target = focus; }
+            var bull = Item.Spawn("bull", hp + CamFwd * 5.0f + CamRight * 0.6f, Quaternion.LookRotation(-CamFwd));
+            Item.Spawn("goat", hp - CamRight * 1.6f + CamFwd * 2.0f, Quaternion.LookRotation(-CamFwd + CamRight * 0.5f));
+            Item.Spawn("ostrich", hp + CamRight * 1.8f + CamFwd * 2.6f, Quaternion.LookRotation(-CamFwd - CamRight * 0.4f));
+            Focus(hp + CamFwd * 2.2f + Vector3.up * 1.2f);
+            yield return new WaitForSeconds(2.5f);
+            Targets.Hero.Release(Vector3.zero);
+            yield return Burst("03_animals", 0.0f, 16, () => bull?.Activate(), 2);
+
+            // 5. TOY WEAPONS: the toy tray on screen, several toys around Thud, the party bomb going off
+            yield return FaceScene("beach_town", 6.5f, 10f, 20f);
+            ResetDay();
+            hp = HeroPos; hp.y = 0;
+            var bomb = Item.Spawn("party_bomb", hp + CamRight * 0.8f + CamFwd * 0.5f + Vector3.up * 0.4f, Quaternion.identity);
+            string[] toys = { "spring_glove", "toy_hammer", "foam_bat", "confetti_cannon", "balloon_slingshot", "plunger_launcher" };
+            for (int i = 0; i < toys.Length; i++) Item.Spawn(toys[i], hp + CamFwd * (1.4f + (i % 2) * 0.9f) + CamRight * (-1.8f + i * 0.72f) + Vector3.up * 1.1f, Quaternion.LookRotation(-CamFwd), false);
+            Focus(hp + Vector3.up * 1.1f + CamFwd * 0.9f);
             yield return new WaitForSeconds(1.5f);
-            yield return Burst("08_target", 0.15f, 16, () => Throw(tgt + Vector3.up * 1.3f, 0.6f), 2);
-            rig.target = heroTarget;
+            Targets.Hero.Release(Vector3.zero);
+            SetUi(true); capUi = true; ShowTab(Cat.Toys); HideHint();
+            yield return Burst("04_toys", 1.65f, 12, () => bomb?.Activate(), 2);
+            capUi = false; SetUi(false);
+
+            // 6. VEHICLES: kart, monster truck and rocket cart together; Thud in the kart
+            yield return FaceScene("farm", 8f, 12f, 20f);
+            hp = HeroPos; hp.y = 0;
+            var kart = Item.Spawn("go_kart", hp + CamFwd * 1.2f + Vector3.up * 0.2f, Quaternion.LookRotation(-CamFwd));
+            Item.Spawn("monster_truck", hp + CamFwd * 4.2f + CamRight * 1.5f + Vector3.up * 0.3f, Quaternion.LookRotation(-CamFwd - CamRight * 0.4f));
+            Item.Spawn("rocket_cart", hp + CamFwd * 3.4f - CamRight * 1.5f + Vector3.up * 0.2f, Quaternion.LookRotation(-CamFwd + CamRight * 0.4f));
+            yield return new WaitForSeconds(1.5f);
+            Targets.Hero.Release(Vector3.zero);
+            kart?.Activate(); yield return new WaitForSeconds(0.4f);
+            Focus(hp + CamFwd * 1.6f + Vector3.up * 1.0f); rig.followYawOf = null; rig.distance = 8f; rig.pitch = 12f;
+            DriveMode.Instance.SetInput(new Vector2(0.12f, 0.55f), 3f);
+            yield return Burst("05_vehicles", 0.3f, 14, () => { rig.followYawOf = null; }, 2);
+            if (DriveMode.Active) DriveMode.Instance.Exit(false);
+
+            // 7. BUILD, SAVE & SMASH IT: the props tray on screen, a domino run and a tower, the glove sets it off
+            yield return FaceScene("snow_town", 8f, 18f, 25f);
+            ResetDay();
+            hp = HeroPos; hp.y = 0;
+            Vector3 dir = (CamFwd * 0.85f + CamRight * 0.5f).normalized; Vector3 side = Vector3.Cross(Vector3.up, dir);
+            for (int i = 0; i < 14; i++) Item.Spawn("domino", hp + dir * (0.9f + i * 0.48f) + side * Mathf.Sin(i * 0.45f) * 0.7f, Quaternion.LookRotation(dir), false);
+            Vector3 t2 = hp + dir * 8.0f;
+            for (int y = 0; y < 3; y++) for (int x = 0; x < 2; x++) Item.Spawn("foam_block", t2 + side * (x - 0.5f) * 0.66f + Vector3.up * (0.33f + y * 0.66f), Quaternion.LookRotation(dir), false);
+            Focus(hp + dir * 3.2f + Vector3.up * 0.8f);
+            yield return new WaitForSeconds(1.2f);
+            Targets.Hero.Release(Vector3.zero);
+            SetUi(true); capUi = true; ShowTab(Cat.Props); HideHint();
+            yield return Burst("07_dominoes", 0.2f, 14, () => FlyTo(hp + dir * 1.6f + Vector3.up * 0.7f, 0.4f), 3);
+            capUi = false; SetUi(false);
+
+            // 8. AIM, THROW, HIT THE TARGET
+            yield return FaceScene("beach_town", 6f, 7f, 10f);
+            hp = HeroPos; hp.y = 0;
+            Vector3 tgt = hp + CamRight * 3.6f + CamFwd * 1.4f;
+            var board = Item.Spawn("target_board", tgt, Quaternion.LookRotation((-CamRight * 0.5f - CamFwd).normalized));
+            Focus(Vector3.Lerp(hp, tgt, 0.6f) + Vector3.up * 1.2f);
+            yield return new WaitForSeconds(1.5f);
+            yield return Burst("08_target", 0.1f, 16, () => FlyTo(tgt + Vector3.up * 1.3f, 0.6f), 2);
 
             Time.captureFramerate = 0;
             if (Disaster.Current != null) Disaster.Current.Stop(false);
+            if (heroFollow != null) rig.target = heroFollow;
             SetUi(true);
             rig.distance = d0; rig.pitch = p0; rig.yaw = trailerYaw;
             PlayerPrefs.DeleteKey("unlocked"); PlayerPrefs.SetInt("review_asked", reviewAsked); PlayerPrefs.Save();

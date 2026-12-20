@@ -8,8 +8,8 @@ proj, caps_path, out = sys.argv[1:4]
 B = os.path.join(proj, "Bridge")
 FONTS = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts")
 NAVY, YELLOW, CREAM, ORANGE = (27, 42, 74), (255, 210, 63), (255, 244, 226), (255, 122, 26)
-PICK = {1: "store_keep/01_throw/13", 2: "store_keep/02b_blackhole/04", 3: "store_keep/03_animals/07", 4: "store_keep/04_toys/11",
-        5: "store_keep/05_kart/12", 7: "store_keep/07_dominoes/04", 8: "store/08_target/04"}
+PICK = {1: "store/01_throw/07", 2: "store/02b_blackhole/08", 3: "store/03_animals/07", 4: "store/04_toys/12",
+        5: "store/05_kart/12", 7: "store/07_dominoes/02", 8: "store/08_target/04"}
 MAPS = ["store/06_map_0/01", "store/06_map_1/01", "store/06_map_2/01", "store/06_map_3/01"]
 ORDER = [1, 2, 6, 3, 4, 5, 7, 8]           # listing order (file 01..08 = ss1, ss2, ss6, ss3, ss4, ss5, ss7, ss8)
 OFFLINE = {1, 8}

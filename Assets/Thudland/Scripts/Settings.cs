@@ -59,19 +59,21 @@ namespace Vibeskill.Thudland
             UiKit.Label(ct, "Thudland v" + Application.version + "  ·  ★ " + Goals.Stars, UiKit.Ui, 28, UiKit.Navy, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(760, 50));
         }
 
-        /// <summary>One-time ask from the 3rd session after a good moment: Yes opens the store page, No just closes.</summary>
+        /// <summary>One-time, neutral ask from the 3rd session (no sentiment question first, so no review gating):
+        /// RATE opens the store page, LATER just closes.</summary>
         public static void AskReview(Transform canvas)
         {
             var lt = Layer(canvas, "Review", out var layer);
             var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(820, 620));
             var ct = card.transform;
-            UiKit.Label(ct, "Having fun with Thud?", UiKit.Display, 46, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -110), new Vector2(760, 120));
-            UiKit.Button(ct, "YES! RATE IT", UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0, -300), new Vector2(620, 150), () =>
+            UiKit.Label(ct, "Rate Thudland", UiKit.Display, 50, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -95), new Vector2(760, 90));
+            UiKit.Label(ct, "Tell us what you think on Google Play.", UiKit.UiBlack, 34, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -175), new Vector2(740, 70));
+            UiKit.Button(ct, "RATE", UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0, -300), new Vector2(620, 150), () =>
             {
                 Object.Destroy(layer);
                 Application.OpenURL("market://details?id=" + Package);
             }, 42);
-            UiKit.Button(ct, "NOT NOW", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 1), new Vector2(0, -470), new Vector2(480, 120), () => Object.Destroy(layer), 34);
+            UiKit.Button(ct, "LATER", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 1), new Vector2(0, -470), new Vector2(480, 120), () => Object.Destroy(layer), 34);
         }
     }
 }
