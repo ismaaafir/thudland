@@ -1,0 +1,44 @@
+# Thudland 1.0 — production plan (written 20 Dec 2026)
+
+Pre-registration was submitted for review on 20 Dec 2026, 14:12. Once Google approves, there are 90 days to ship production. Target: **1.0 within 30 days of approval, never later than day 60** (owner brief §3). Production ships as **1.0**, one listing, only after both gates pass (ASO and App, average ≥ 9.0 with no item below 8, scored by a fresh reviewer) and a crash-free run on three emulator profiles.
+
+## Launch content (binding: named in the live listing)
+| Area | Content |
+|---|---|
+| Toy weapons and gadgets (12) | foam bat, spring boxing glove, toy hammer, bouncy party bomb, confetti cannon, water-balloon slingshot, pillow mace, rubber-chicken flail, plunger launcher, bubble wand, magnet glove, leaf-blower fan |
+| Disasters (4) | tornado, tsunami wave, meteor rain, black hole |
+| Animals (3) | bull, goat, ostrich |
+| Vehicles (3) | go-kart, monster truck, rocket cart |
+| Maps (4) | Toy Park, Farm, Beach Town, Snow Town; weather and time of day on each |
+| Props | foam blocks, domino slabs, ramp, trampoline, beach ball, hay bales, target board, beach huts, playground set, toy pedestal (stack, topple, smash) |
+| Modes | free sandbox, save and load scenes, one goal mode (hit the target / knock-down challenges) |
+| Skins | a free starter set; more unlock by playing or by choosing a rewarded ad |
+
+## Rules carried from the brief and the Console declarations
+- Fully offline. No banner over play. Interstitials only on map change, ≥ 90 s apart, never in the first 3 minutes. Rewarded ads for items and skins. In-app review prompt after a good moment in session 3.
+- Target audience 13+ (Console). The age screen stays. Under-13 answers still get child-directed, non-personalised, G-rated ads.
+- **No IAP in 1.0** (owner, 20 Dec). If IAP is added later, use a Unity IAP version with Play Billing 8+, and fix the content-rating "digital purchases" answer and the Data-safety Unity IAP row.
+- Original characters only. Art follows the style bible (palette #FF7A1A / #22B8E0 / #FFD23F / #1B2A4A / #FFF4E2, Unbounded + Nunito, Kanit for Thai).
+- CC0 packs first (Quaternius, Kenney, OpenGameArt CC0). Paid image-to-3D only for the three animals and a few signature props, at most 16 attempts in total. fal spend so far ≈ $2.71 of the $25 budget.
+- Release AABs are built only in GitHub Actions. The repo goes public for the build, then private again.
+
+## Milestones (days counted from start)
+1. **Art base (d1–3).** Source CC0 weapons, vehicles, props and environment kits. Build one shared material set and a showcase-scene render checked against the moodboard. Animals via Tripo (≤16 tries). Hero skins (6 free, 12 unlockable).
+2. **Core sandbox (d3–8).** Grab, swing and throw polish: hit reactions, face expressions on impact, impact sound by speed. Spawn menu with an item bar. All 12 weapons with their behaviours. Destructible props. Scene save and load (JSON, local).
+3. **Systems (d8–13).** The 4 disasters (forces, VFX, sound), animal AI (wander, charge, kick), the 3 drivable vehicles with one-thumb controls.
+4. **World and flow (d13–17).** 4 maps plus a weather and day/night system. Goal mode. Progression: a first reward within 30 s, then a new unlock every 60–90 s for the first 10 minutes. Rewarded unlock UI, interstitial pacing, review prompt, settings (privacy options, sound, haptics).
+5. **Quality (d17–22).** 60 fps on the Pixel 6 profile, cold start under 5 s, AAB under 120 MB. A 30-minute scripted session with no crash or ANR. Offline check. Ads-rule recording. Clean Play pre-launch report via the closed track.
+6. **Store refresh and gates (d22–26).**
+   - Replace the concept screenshots with real captures; title and icon stay frozen.
+   - Gameplay trailer (Remotion/ffmpeg) for YouTube and the listing.
+   - ASO and App gates run by a fresh reviewer; fix and re-score.
+7. **Ship 1.0 (d26–30).** Production upload with real AdMob IDs (secret set 20 Dec), link AdMob to Play, check app-ads.txt.
+
+## Test loop
+- Fast loop: open `games\Thudland` in Unity on the laptop. Its own `Assets/Thudland/Editor/Bridge` lets the cloud session compile, enter play mode, screenshot and build x86 test APKs. Release builds stay in CI.
+- Emulators: ES_GAPI_36 (sideload), ES_PLAY_36 (Play installs), plus Pixel_7 / Starline 7" / 10" for the three-profile run.
+
+## Fixed after the 0.0.1 (2) emulator test (commits b76ca7c, 2f74862)
+- Age screen: the card's drop shadow was drawn over the card, hiding "How old are you?" (navy on navy).
+- Title "THUDLAND" wrapped onto two lines at 1080 width.
+- Camera too close in portrait (FOV 40 → 52°, distance 6.2 → 8.5 m).
