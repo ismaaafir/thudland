@@ -27,6 +27,7 @@ namespace Vibeskill.Thudland
         public static string Diag() => StartSuite("diag");
         public static string Disasters() => StartSuite("disasters");
         public static string Maps() => StartSuite("maps");
+        public static string ProgressSuite() => StartSuite("progress");
 
         static string StartSuite(string suite)
         {
@@ -79,6 +80,7 @@ namespace Vibeskill.Thudland
             if (suite == "all" || suite == "props") yield return PropsRun();
             if (suite == "all" || suite == "disasters") yield return DisastersRun();
             if (suite == "all" || suite == "maps") yield return MapsRun();
+            if (suite == "progress") yield return ProgressRun();
             report.Add($"errors: {errors.Count}");
             report.AddRange(errors.Distinct().Take(40));
             File.WriteAllText(Path.Combine(BridgeDir, "devtest.txt"), string.Join("\n", report) + "\n");
@@ -245,6 +247,51 @@ namespace Vibeskill.Thudland
             yield return new WaitForSeconds(2.3f); Shot("props_03_boom");
             yield return new WaitForSeconds(1.5f);
             report.Add($"after bomb: {Item.All.Count} items, chunks {FindObjectsByType<Fade>(FindObjectsSortMode.None).Length}");
+        }
+
+        IEnumerator ProgressRun()
+        {
+            PlayerPrefs.DeleteKey("xp"); PlayerPrefs.DeleteKey("unlocked"); PlayerPrefs.Save();
+            typeof(Progress).GetField("unlocked", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.SetValue(null, null);
+            FindFirstObjectByType<ItemBar>()?.Refresh();
+            yield return new WaitForSeconds(0.5f);
+            int locked = Catalog.All.Count(d => Progress.IsLocked(d.id)) + MapManager.Ids.Count(Progress.IsLocked);
+            report.Add($"locked at start: {locked} (order {Progress.Order.Length}), next {Progress.NextLocked()}");
+            Shot("progress_01_start");
+            float t0 = Time.time; string first = Progress.NextLocked();
+            while (Progress.IsLocked(first) && Time.time - t0 < 40f) yield return null;
+            report.Add($"first unlock '{first}' after {Time.time - t0:F1} s of idle play (xp {Progress.Xp:F0})");
+            yield return new WaitForSeconds(0.4f);
+            Shot("progress_02_unlocked");
+            // the next unlocks, sped up: report the XP gaps
+            var gaps = new List<string>();
+            for (int k = 1; k < 8; k++) gaps.Add($"{Progress.Threshold(k) - Progress.Threshold(k - 1):F0}");
+            report.Add("xp gaps (1 xp/s idle, more with play): " + string.Join(", ", gaps));
+            // rewarded unlock through the stub
+            string id = "black_hole"; bool before = Progress.IsLocked(id);
+            Ads.I.ShowRewarded("unlock_" + id, () => Progress.Unlock(id));
+            report.Add($"rewarded unlock {id}: locked before {before}, after {Progress.IsLocked(id)}");
+            // interstitial rules at a map change
+            Ads.I.Rules.OnMapChanged();
+            report.Add($"interstitial at {Ads.I.Rules.sessionSeconds:F0}s: {Ads.I.Rules.ShouldShowInterstitial()} ({Ads.I.Rules.lastDecision})");
+            // goals
+            var goals = FindFirstObjectByType<Goals>();
+            for (int g = 0; g < 5; g++)
+            {
+                ResetHero(); yield return new WaitForSeconds(0.5f);
+                int stars0 = Goals.Stars;
+                goals.StartNext(); yield return new WaitForSeconds(1.2f);
+                Shot("progress_goal_" + g);
+                // help it along: big kick up and away
+                Targets.Hero.AddImpulse((Vector3.up * 16f + Camera.main.transform.forward * 9f) * Targets.Hero.TotalMass);
+                foreach (var it in Item.All.ToArray()) if (it != null && (it.id == "domino" || it.id == "foam_block")) { var rb = it.GetComponent<Rigidbody>(); if (rb) rb.AddForce(Random.onUnitSphere * 6f + Vector3.up * 4f, ForceMode.VelocityChange); }
+                float maxY = 0f;
+                for (float t = 0; t < 4f; t += 0.05f) { yield return new WaitForSeconds(0.05f); maxY = Mathf.Max(maxY, HeroPos.y); }
+                report.Add($"goal {g}: completed {Goals.Stars > stars0}, running {goals.Running}, hero max y {maxY:F1}");
+                goals.Stop(false);
+            }
+            var menu = typeof(ThudGame).GetMethod("ShowMenu", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            menu?.Invoke(game, null); yield return new WaitForSeconds(0.4f); Shot("progress_menu");
         }
 
         IEnumerator MapsRun()

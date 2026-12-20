@@ -32,6 +32,7 @@ namespace Vibeskill.Thudland
 
         public void Activate()
         {
+            Progress.AddXp(2f);
             foreach (var a in GetComponentsInChildren<IActivatable>()) a.Activate();
         }
 

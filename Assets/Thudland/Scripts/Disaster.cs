@@ -34,6 +34,7 @@ namespace Vibeskill.Thudland
             var d = go.AddComponent<Disaster>();
             d.kind = id switch { "tornado" => Kind.Tornado, "tsunami" => Kind.Tsunami, "meteor_rain" => Kind.MeteorRain, _ => Kind.BlackHole };
             Current = d;
+            Progress.AddXp(6f);
             OnStarted?.Invoke(id);
         }
 

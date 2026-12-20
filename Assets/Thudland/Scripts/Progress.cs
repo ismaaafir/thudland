@@ -1,0 +1,189 @@
+// Thudland — progression. XP comes from play (1 per second in the sandbox, +3 per throw, +2 per toy trick,
+// +6 per disaster, +25 per goal). Locked things unlock in a fixed order: the first within ~25 s, then one every
+// ~60–90 s for the first ten minutes. Any locked tile can also be unlocked right away with a rewarded video
+// (opt-in, the player taps it). Everything is saved locally (offline). Props are always free.
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Vibeskill.Thudland
+{
+    public static class Progress
+    {
+        /// <summary>Unlock order (binding launch content). Maps use their map ids.</summary>
+        public static readonly string[] Order =
+        {
+            "spring_glove", "tornado", "bull", "go_kart", "farm", "confetti_cannon", "meteor_rain", "balloon_slingshot", "ostrich",
+            "monster_truck", "beach_town", "plunger_launcher", "black_hole", "pillow_mace", "goat", "bubble_wand", "snow_town",
+            "tsunami", "rocket_cart", "chicken_flail", "magnet_glove", "leaf_blower",
+        };
+        const string XpKey = "xp", UnlockedKey = "unlocked";
+        static HashSet<string> unlocked;
+        public static System.Action<string> OnUnlocked;
+
+        public static float Xp { get => PlayerPrefs.GetFloat(XpKey, 0f); private set => PlayerPrefs.SetFloat(XpKey, value); }
+
+        static HashSet<string> Set
+        {
+            get
+            {
+                if (unlocked == null) unlocked = new HashSet<string>(PlayerPrefs.GetString(UnlockedKey, "").Split(','));
+                return unlocked;
+            }
+        }
+
+        public static bool IsLocked(string id) => System.Array.IndexOf(Order, id) >= 0 && !Set.Contains(id);
+
+        /// <summary>XP needed for the n-th unlock in the order (0-based): 25, then +70, +78, +86 ...</summary>
+        public static float Threshold(int n) { float t = 25f; for (int i = 1; i <= n; i++) t += 70f + 8f * (i - 1); return t; }
+
+        public static string NextLocked()
+        {
+            foreach (var id in Order) if (!Set.Contains(id)) return id;
+            return null;
+        }
+
+        /// <summary>0..1 toward the next unlock, and the XP still needed.</summary>
+        public static float Fraction(out float remaining)
+        {
+            int k = 0; foreach (var id in Order) if (Set.Contains(id)) k++;
+            float lo = k == 0 ? 0f : Threshold(k - 1), hi = Threshold(k);
+            remaining = Mathf.Max(0f, hi - Xp);
+            return Mathf.Clamp01((Xp - lo) / Mathf.Max(1f, hi - lo));
+        }
+
+        public static void AddXp(float amount)
+        {
+            if (NextLocked() == null) return;
+            Xp += amount;
+            int k = 0; foreach (var id in Order) if (Set.Contains(id)) k++;
+            if (Xp >= Threshold(k)) Unlock(NextLocked());
+        }
+
+        public static void Unlock(string id)
+        {
+            if (string.IsNullOrEmpty(id) || !IsLocked(id)) return;
+            Set.Add(id);
+            PlayerPrefs.SetString(UnlockedKey, string.Join(",", Set));
+            PlayerPrefs.Save();
+            OnUnlocked?.Invoke(id);
+        }
+
+        public static string NameOf(string id)
+        {
+            var d = Catalog.Get(id);
+            if (d != null) return d.name;
+            int m = System.Array.IndexOf(MapManager.Ids, id);
+            return m >= 0 ? MapManager.Titles[m] : id;
+        }
+
+        public static string KindOf(string id)
+        {
+            var d = Catalog.Get(id);
+            if (d == null) return "NEW MAP";
+            return d.cat switch { Cat.Toys => "NEW TOY", Cat.Animals => "NEW ANIMAL", Cat.Vehicles => "NEW CAR", Cat.Disasters => "NEW DISASTER", _ => "NEW PROP" };
+        }
+
+        /// <summary>The offer card for a locked thing: watch a video now, or keep playing.</summary>
+        public static void ShowOffer(Transform canvas, string id, System.Action<string> toast, System.Action unlockedNow)
+        {
+            var layer = new GameObject("UnlockOffer", typeof(RectTransform));
+            var lt = (RectTransform)layer.transform; lt.SetParent(canvas, false);
+            lt.anchorMin = Vector2.zero; lt.anchorMax = Vector2.one; lt.offsetMin = lt.offsetMax = Vector2.zero;
+            var dim = UiKit.Rect("Dim", lt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            dim.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.55f);
+            dim.gameObject.AddComponent<Button>().onClick.AddListener(() => Object.Destroy(layer));
+            var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(820, 900));
+            var ct = card.transform;
+            UiKit.Label(ct, NameOf(id).ToUpperInvariant(), UiKit.Display, 52, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -90), new Vector2(760, 90));
+            var spr = Resources.Load<Sprite>("Thumbs/" + id) ?? Resources.Load<Sprite>("MapThumbs/" + id);
+            if (spr != null)
+            {
+                var img = UiKit.Rect("Thumb", ct, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -330), new Vector2(380, 320)).gameObject.AddComponent<Image>();
+                img.sprite = spr; img.preserveAspect = true; img.raycastTarget = false;
+            }
+            Fraction(out float rem);
+            bool isNext = NextLocked() == id;
+            UiKit.Label(ct, isNext ? $"Unlocks by itself in about {Mathf.CeilToInt(rem / 1.4f)} s of play" : "Unlocks later as you play",
+                        UiKit.Ui, 34, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -540), new Vector2(760, 60));
+            UiKit.Button(ct, "WATCH VIDEO", UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0, -660), new Vector2(620, 150), () =>
+            {
+                if (Ads.I == null || !Ads.I.ShowRewarded("unlock_" + id, () => { Unlock(id); unlockedNow?.Invoke(); }))
+                    toast?.Invoke("No video right now. Try again soon!");
+                Object.Destroy(layer);
+            }, 44);
+            UiKit.Button(ct, "KEEP PLAYING", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 1), new Vector2(0, -810), new Vector2(520, 120), () => Object.Destroy(layer), 34);
+            Ads.I?.WarmRewarded("offer_" + id);
+        }
+    }
+
+    /// <summary>Thin progress strip above the item tray: the next unlock's thumbnail and how close it is.</summary>
+    public sealed class ProgressBar : MonoBehaviour
+    {
+        Image fill, thumb; Text label; string shownFor;
+
+        public static ProgressBar Build(Transform hud)
+        {
+            var root = UiKit.Rect("ProgressBar", hud, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 412), new Vector2(760, 64));
+            var pb = root.gameObject.AddComponent<ProgressBar>();
+            var bg = root.gameObject.AddComponent<Image>(); bg.sprite = UiKit.Fill; bg.type = Image.Type.Sliced; bg.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.75f); bg.raycastTarget = false;
+            var fr = UiKit.Rect("Fill", root, new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, Vector2.zero);
+            fr.pivot = new Vector2(0, 0.5f); fr.anchorMin = new Vector2(0, 0); fr.anchorMax = new Vector2(0, 1); fr.offsetMin = new Vector2(70, 10); fr.offsetMax = new Vector2(70, -10);
+            pb.fill = fr.gameObject.AddComponent<Image>(); pb.fill.sprite = UiKit.Fill; pb.fill.type = Image.Type.Sliced; pb.fill.color = UiKit.Yellow; pb.fill.raycastTarget = false;
+            var tr = UiKit.Rect("Thumb", root, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(36, 4), new Vector2(84, 84));
+            pb.thumb = tr.gameObject.AddComponent<Image>(); pb.thumb.preserveAspect = true; pb.thumb.raycastTarget = false;
+            pb.label = UiKit.Label(root, "", UiKit.UiBlack, 28, UiKit.Cream, Vector2.zero, Vector2.one, new Vector2(40, 0), Vector2.zero);
+            return pb;
+        }
+
+        void Update()
+        {
+            string next = Progress.NextLocked();
+            if (next == null) { gameObject.SetActive(false); return; }
+            float f = Progress.Fraction(out _);
+            float width = ((RectTransform)transform).rect.width - 90f;
+            fill.rectTransform.offsetMax = new Vector2(70 + width * f, -10);
+            if (shownFor != next)
+            {
+                shownFor = next;
+                thumb.sprite = Resources.Load<Sprite>("Thumbs/" + next) ?? Resources.Load<Sprite>("MapThumbs/" + next);
+                label.text = "NEXT: " + Progress.NameOf(next).ToUpperInvariant();
+            }
+        }
+    }
+
+    /// <summary>"NEW TOY!" card that pops in from the top when something unlocks, with a TRY IT button.</summary>
+    public static class UnlockCelebration
+    {
+        public static void Show(Transform canvas, string id, System.Action tryIt)
+        {
+            var root = UiKit.Rect("Unlocked_" + id, canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -620), new Vector2(760, 360));
+            var card = UiKit.Panel(root, UiKit.Yellow, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            UiKit.Label(card.transform, Progress.KindOf(id) + "!", UiKit.Display, 44, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -64), new Vector2(480, 70));
+            UiKit.Label(card.transform, Progress.NameOf(id), UiKit.UiBlack, 40, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -134), new Vector2(480, 60));
+            var spr = Resources.Load<Sprite>("Thumbs/" + id) ?? Resources.Load<Sprite>("MapThumbs/" + id);
+            if (spr != null)
+            {
+                var img = UiKit.Rect("Thumb", card.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(150, 10), new Vector2(230, 230)).gameObject.AddComponent<Image>();
+                img.sprite = spr; img.preserveAspect = true; img.raycastTarget = false;
+            }
+            UiKit.Button(card.transform, "TRY IT", UiKit.Teal, new Vector2(0.5f, 0), new Vector2(110, 90), new Vector2(360, 120), () => { tryIt?.Invoke(); Object.Destroy(root.gameObject); }, 40);
+            root.gameObject.AddComponent<CelebrationLife>();
+            var cam = Camera.main;
+            if (cam != null) Fx.Confetti(cam.transform.position + cam.transform.forward * 4f + Vector3.up * 1.5f, Vector3.up, 90);
+            Fx.PlayUi("chime");
+        }
+    }
+
+    sealed class CelebrationLife : MonoBehaviour
+    {
+        float t;
+        void Update()
+        {
+            t += Time.unscaledDeltaTime;
+            float s = t < 0.25f ? Mathf.SmoothStep(0.3f, 1.05f, t / 0.25f) : t < 0.35f ? Mathf.Lerp(1.05f, 1f, (t - 0.25f) / 0.1f) : 1f;
+            transform.localScale = Vector3.one * (t > 5.6f ? Mathf.Max(0f, 1f - (t - 5.6f) / 0.3f) : s);
+            if (t > 5.9f) Destroy(gameObject);
+        }
+    }
+}

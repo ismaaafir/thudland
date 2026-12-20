@@ -13,6 +13,9 @@ namespace Vibeskill.Thudland
         readonly Dictionary<Cat, Image> tabFaces = new Dictionary<Cat, Image>();
         Cat current = Cat.Toys;
         public System.Action<ItemDef> OnSpawned;
+        public Transform canvas;
+        public System.Action<string> toast;
+        public void Refresh() => Show(current);
 
         public static ItemBar Build(Transform hud, Camera cam)
         {
@@ -74,10 +77,21 @@ namespace Vibeskill.Thudland
                     var ti = UiKit.Rect("Thumb", face, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -72), new Vector2(136, 136)).gameObject.AddComponent<Image>();
                     ti.sprite = thumb; ti.preserveAspect = true; ti.raycastTarget = false;
                 }
+                if (Progress.IsLocked(d.id))
+                {
+                    var shade = UiKit.Rect("Locked", face, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+                    shade.sprite = UiKit.Fill; shade.type = Image.Type.Sliced; shade.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.45f); shade.raycastTarget = false;
+                    var pill = UiKit.Panel(face, UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -78), new Vector2(120, 64));
+                    UiKit.Label(pill.transform, "AD", UiKit.Display, 32, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(0, 2), Vector2.zero);
+                }
                 var lbl = UiKit.Label(face, d.name, UiKit.UiBlack, 24, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 34), new Vector2(-14, 62));
                 lbl.lineSpacing = 0.82f; lbl.verticalOverflow = VerticalWrapMode.Truncate;
                 var b = root.gameObject.AddComponent<Button>(); b.targetGraphic = fi; b.transition = Selectable.Transition.None;
-                b.onClick.AddListener(() => Spawn(def));
+                b.onClick.AddListener(() =>
+                {
+                    if (Progress.IsLocked(def.id)) { Fx.PlayUi("ui_tap"); Progress.ShowOffer(canvas, def.id, toast, () => { Refresh(); Spawn(def); }); }
+                    else Spawn(def);
+                });
                 root.gameObject.AddComponent<PressScale>().face = face;
                 x += tile + gap;
             }

@@ -23,6 +23,8 @@ namespace Vibeskill.Thudland
         float toastUntil;
         ItemBar bar;
         MapManager maps;
+        Goals goals;
+        bool reviewQueued;
         Text timeLabel, weatherLabel;
         readonly List<(Transform t, Vector3 p, Quaternion r)> restPose = new List<(Transform, Vector3, Quaternion)>();
         float titleTime;
@@ -37,6 +39,7 @@ namespace Vibeskill.Thudland
             Physics.defaultSolverVelocityIterations = 4;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Targets.Hero = hero;
+            PlayerPrefs.SetInt("sessions", PlayerPrefs.GetInt("sessions", 0) + 1);
             foreach (var rb in hero.GetComponentsInChildren<Rigidbody>(true))
                 restPose.Add((rb.transform, rb.transform.localPosition, rb.transform.localRotation));
         }
@@ -111,9 +114,15 @@ namespace Vibeskill.Thudland
             var h = hudLayer.transform;
             UiKit.Button(h, "RESET", UiKit.Teal, new Vector2(1, 1), new Vector2(-170, -150), new Vector2(260, 132), ResetHero, 40);
             UiKit.Button(h, "CLEAR", UiKit.Orange, new Vector2(1, 1), new Vector2(-170, -310), new Vector2(260, 132), () => { Item.ClearAll(); Fx.PlayUi("pop"); Toast("Cleared"); }, 40);
-            UiKit.Button(h, "SAVE", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -150), new Vector2(260, 132), () => SceneStore.ShowPicker(ui.transform, true, Toast), 40);
-            UiKit.Button(h, "LOAD", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -310), new Vector2(260, 132), () => SceneStore.ShowPicker(ui.transform, false, Toast), 40);
+            UiKit.Button(h, "MENU", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -150), new Vector2(260, 132), ShowMenu, 40);
+            UiKit.Button(h, "GOAL", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -310), new Vector2(260, 132), () => { Fx.PlayUi("ui_tap"); goals.StartNext(); }, 40);
             bar = ItemBar.Build(h, rig.GetComponent<Camera>());
+            bar.canvas = ui.transform; bar.toast = Toast;
+            ProgressBar.Build(h);
+            if (!TryGetComponent(out goals)) goals = gameObject.AddComponent<Goals>();
+            goals.canvas = ui.transform; goals.toast = Toast;
+            Progress.OnUnlocked = OnUnlocked;
+            Ads.I?.WarmRewarded("sandbox");      // locked tiles with a video offer are visible from the first second
             UiKit.Button(h, "MAP", UiKit.Teal, new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(300, 132), ShowMaps, 44);
             var tb = UiKit.Button(h, Upper(maps != null ? maps.TimeOfDay : "day"), UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 1), new Vector2(-112, -310), new Vector2(204, 112), () =>
                 { if (maps == null) return; timeLabel.text = Upper(maps.CycleTime()); Fx.PlayUi("ui_tap"); }, 30);
@@ -127,7 +136,7 @@ namespace Vibeskill.Thudland
             drive.restPose = () => restPose; drive.toast = Toast;
             hint = UiKit.Label(h, "Drag Thud. Swing. Let go!", UiKit.UiBlack, 54, UiKit.Cream, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 520), new Vector2(1000, 90), outline: 4f);
             toast = UiKit.Label(ui.transform, "", UiKit.UiBlack, 46, UiKit.Cream, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -470), new Vector2(1000, 80), outline: 4f);
-            grab.OnThrow = _ => { if (hint != null) { Destroy(hint.gameObject); hint = null; } };
+            grab.OnThrow = _ => { Progress.AddXp(3f); if (hint != null) { Destroy(hint.gameObject); hint = null; } };
             bar.OnSpawned = d =>
             {
                 if (hint != null) hint.text = d.cat == Cat.Props ? "Drag it anywhere" : d.cat == Cat.Disasters ? "" : "Tap it to use it!";
@@ -162,19 +171,64 @@ namespace Vibeskill.Thudland
                     img.sprite = spr; img.preserveAspect = true; img.raycastTarget = false;
                 }
                 UiKit.Label(face.transform, MapManager.Titles[i].ToUpperInvariant(), UiKit.Display, 34, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 52), new Vector2(-20, 70));
+                bool locked = Progress.IsLocked(id);
+                if (locked)
+                {
+                    var shade = UiKit.Rect("Locked", face.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+                    shade.sprite = UiKit.Fill; shade.type = Image.Type.Sliced; shade.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.5f); shade.raycastTarget = false;
+                    var pill = UiKit.Panel(face.transform, UiKit.Yellow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(150, 80));
+                    UiKit.Label(pill.transform, "AD", UiKit.Display, 40, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(0, 2), Vector2.zero);
+                }
                 var b = tile.gameObject.AddComponent<Button>(); b.targetGraphic = face; b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() =>
                 {
                     Destroy(layer);
                     if (maps == null) return;
-                    maps.Load(id);
-                    ResetHero();
-                    if (timeLabel != null) timeLabel.text = Upper(maps.TimeOfDay);
-                    if (weatherLabel != null) weatherLabel.text = MapManager.WeatherLabel(maps.Weather);
-                    Toast(MapManager.Titles[System.Array.IndexOf(MapManager.Ids, id)].ToUpperInvariant());
-                    Fx.PlayUi("chime");
+                    if (Progress.IsLocked(id)) { Progress.ShowOffer(ui.transform, id, Toast, () => SwitchMap(id)); return; }
+                    SwitchMap(id);
                 });
             }
+            Ads.I?.WarmInterstitialIfSoon();
+        }
+
+        /// <summary>Map change = the only interstitial point (≥ 3 min into the session, ≥ 90 s after any full-screen ad).</summary>
+        void SwitchMap(string id)
+        {
+            if (maps == null) return;
+            if (maps.Current != null && maps.Current.id != id && Ads.I != null) { Ads.I.Rules.OnMapChanged(); Ads.I.TryInterstitial("map_change"); }
+            goals?.Stop(false);
+            maps.Load(id);
+            ResetHero();
+            if (timeLabel != null) timeLabel.text = Upper(maps.TimeOfDay);
+            if (weatherLabel != null) weatherLabel.text = MapManager.WeatherLabel(maps.Weather);
+            Toast(MapManager.Titles[System.Array.IndexOf(MapManager.Ids, id)].ToUpperInvariant());
+            Fx.PlayUi("chime");
+        }
+
+        void OnUnlocked(string id)
+        {
+            bar?.Refresh();
+            UnlockCelebration.Show(ui.transform, id, () =>
+            {
+                if (System.Array.IndexOf(MapManager.Ids, id) >= 0) SwitchMap(id);
+                else { var d = Catalog.Get(id); if (d != null) bar.Spawn(d); }
+            });
+            // in-app review ask: once, from the 3rd session, after a good moment, never right after a full-screen ad
+            if (!reviewQueued && PlayerPrefs.GetInt("sessions", 0) >= 3 && PlayerPrefs.GetInt("review_asked", 0) == 0 && (Ads.I == null || Ads.I.Rules.ReviewAllowed()))
+            { reviewQueued = true; StartCoroutine(AskReviewLater()); }
+        }
+
+        System.Collections.IEnumerator AskReviewLater()
+        {
+            yield return new WaitForSeconds(7f);
+            PlayerPrefs.SetInt("review_asked", 1); PlayerPrefs.Save();
+            Settings.AskReview(ui.transform);
+        }
+
+        void ShowMenu()
+        {
+            Fx.PlayUi("ui_tap");
+            Settings.Show(ui.transform, Toast);
         }
 
         void Toast(string msg)
@@ -198,6 +252,7 @@ namespace Vibeskill.Thudland
         void Update()
         {
             if (toast != null && toast.text.Length > 0 && Time.time > toastUntil) toast.text = "";
+            if (state == State.Sandbox) Progress.AddXp(Time.deltaTime);
             if (state == State.Title && hero.Frozen && hero.pelvis != null)
             {
                 titleTime += Time.deltaTime;   // idle bob while posed on the title screen
@@ -221,9 +276,7 @@ namespace Vibeskill.Thudland
         public static void Start(int ageGroup)
         {
             AgeGroup = ageGroup;
-#if THUD_ADS
-            AdsService.Init(ageGroup);
-#endif
+            Ads.Begin(ageGroup);
 #if THUD_IAP
             Store.Init();
 #endif
