@@ -1,0 +1,239 @@
+// Thudland — editor-only play test driven through the bridge (exec:Vibeskill.Thudland.DevTest.Start).
+// Enters play mode, skips age/title, spawns and fires every item, captures 1080x1920 frames (3D + UI) to
+// Bridge/shots and writes Bridge/devtest.txt with checks and any errors. Never compiled into players.
+#if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Vibeskill.Thudland
+{
+    public sealed class DevTest : MonoBehaviour
+    {
+        static string BridgeDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Bridge"));
+        const string Key = "thud_devtest";
+        readonly List<string> report = new List<string>();
+        readonly List<string> errors = new List<string>();
+
+        /// <summary>exec entries: start play mode and run a suite. The suite name survives the domain reload in SessionState.</summary>
+        public static string Run() => StartSuite("all");
+        public static string Toys() => StartSuite("toys");
+        public static string Animals() => StartSuite("animals");
+        public static string Vehicles() => StartSuite("vehicles");
+        public static string Props() => StartSuite("props");
+        public static string Diag() => StartSuite("diag");
+
+        static string StartSuite(string suite)
+        {
+            PlayerPrefs.SetInt("age_group", 2); PlayerPrefs.Save();
+            if (UnityEditor.EditorApplication.isPlaying) { Launch(suite); return "running " + suite; }
+            UnityEditor.SessionState.SetString(Key, suite);
+            UnityEditor.EditorApplication.isPlaying = true;
+            return "entering play mode for " + suite;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            var s = UnityEditor.SessionState.GetString(Key, "");
+            if (s.Length == 0) return;
+            UnityEditor.SessionState.EraseString(Key);
+            Launch(s);
+        }
+
+        static void Launch(string suite)
+        {
+            var go = new GameObject("DevTest"); go.AddComponent<DevTest>().suite = suite;
+        }
+
+        string suite;
+        ThudGame game;
+
+        void Awake() { Application.logMessageReceived += OnLog; }
+        void OnDestroy() { Application.logMessageReceived -= OnLog; }
+        void OnLog(string msg, string stack, LogType type)
+        {
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+                errors.Add(type + ": " + msg + " | " + (stack ?? "").Split('\n').FirstOrDefault());
+        }
+
+        IEnumerator Start()
+        {
+            Directory.CreateDirectory(Path.Combine(BridgeDir, "shots"));
+            foreach (var f in Directory.GetFiles(Path.Combine(BridgeDir, "shots"), suite + "_*.png")) File.Delete(f);
+            yield return new WaitForSeconds(0.8f);
+            game = FindFirstObjectByType<ThudGame>();
+            var start = typeof(ThudGame).GetMethod("StartSandbox", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            start?.Invoke(game, null);
+            yield return new WaitForSeconds(2f);
+            Shot("00_sandbox");
+            if (suite == "diag") yield return DiagRun();
+            if (suite == "all" || suite == "toys") yield return ToysRun();
+            if (suite == "all" || suite == "animals") yield return AnimalsRun();
+            if (suite == "all" || suite == "vehicles") yield return VehiclesRun();
+            if (suite == "all" || suite == "props") yield return PropsRun();
+            report.Add($"errors: {errors.Count}");
+            report.AddRange(errors.Distinct().Take(40));
+            File.WriteAllText(Path.Combine(BridgeDir, "devtest.txt"), string.Join("\n", report) + "\n");
+            Debug.Log("[Thudland] devtest done: " + suite + ", errors " + errors.Count);
+            UnityEditor.EditorApplication.isPlaying = false;
+        }
+
+        Vector3 HeroPos => Targets.Hero != null && Targets.Hero.pelvis != null ? Targets.Hero.pelvis.position : Vector3.zero;
+
+        Vector3 Ring(int i, int n, float r)
+        {
+            var cam = Camera.main.transform; Vector3 f = cam.forward; f.y = 0; f.Normalize();
+            float a = Mathf.Lerp(-70f, 70f, n <= 1 ? 0.5f : i / (float)(n - 1));
+            Vector3 d = Quaternion.Euler(0, a, 0) * f;      // behind Thud, toward the back wall: in view and on the floor
+            Vector3 p = HeroPos + d * r; p.y = 0f;
+            return p;
+        }
+
+        void ResetHero()
+        {
+            typeof(ThudGame).GetMethod("ResetHero", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(game, null);
+        }
+
+        string Probe(string tag)
+        {
+            var hp = Targets.Hero != null && Targets.Hero.pelvis != null ? Targets.Hero.pelvis : null;
+            string ray = Physics.Raycast(new Vector3(0, 5, 0), Vector3.down, out var h, 20f) ? $"{h.collider.name}@{h.point.y:F2}" : "none";
+            return $"{tag}: pelvis {(hp != null ? hp.position.ToString("F2") : "-")} v {(hp != null ? hp.linearVelocity.ToString("F1") : "-")} kin {(hp != null && hp.isKinematic)} root {(Targets.Hero != null ? Targets.Hero.transform.position.ToString("F2") : "-")} ray {ray}";
+        }
+
+        IEnumerator DiagRun()
+        {
+            report.Add(Probe("start"));
+            var floor = FindObjectsByType<Collider>(FindObjectsSortMode.None).Where(c => c.name.StartsWith("Floor") || c.name.StartsWith("Bound")).Select(c => $"{c.name}:{c.enabled}:{c.bounds.min.y:F2}..{c.bounds.max.y:F2}");
+            report.Add("colliders: " + string.Join(", ", floor));
+            for (int k = 0; k < 3; k++)
+            {
+                ResetHero();
+                for (int i = 0; i < 8; i++) { yield return new WaitForSeconds(0.25f); report.Add(Probe($"reset{k} t{i * 0.25f + 0.25f:F2}")); }
+            }
+            var g = Item.Spawn("goat", new Vector3(0, 0.15f, 3f), Quaternion.identity);
+            var a = g.GetComponent<AnimalBody>();
+            for (int i = 0; i < 8; i++) { yield return new WaitForSeconds(0.25f); report.Add($"goat t{i * 0.25f + 0.25f:F2}: body {a.body.position:F2} v {a.body.linearVelocity:F1}"); }
+            var kart = Item.Spawn("go_kart", new Vector3(-3, 0.2f, 2f), Quaternion.identity);
+            var krb = kart.GetComponent<Rigidbody>();
+            for (int i = 0; i < 6; i++) { yield return new WaitForSeconds(0.25f); report.Add($"kart t{i * 0.25f + 0.25f:F2}: {krb.position:F2} v {krb.linearVelocity:F1}"); }
+            Shot("diag");
+        }
+
+        IEnumerator ToysRun()
+        {
+            Item.ClearAll(); ResetHero();
+            var toys = Catalog.All.Where(d => d.cat == Cat.Toys).ToArray();
+            for (int i = 0; i < toys.Length; i++) Item.Spawn(toys[i].id, Ring(i, toys.Length, 3.2f) + Vector3.up * 1.2f, Quaternion.Euler(0, i * 30, 0));
+            yield return new WaitForSeconds(2.5f);
+            Shot("toys_01_spawned");
+            report.Add($"toys spawned: {Item.All.Count}");
+            foreach (var d in toys)
+            {
+                ResetHero(); yield return new WaitForSeconds(0.6f);
+                var it = Item.All.FirstOrDefault(x => x != null && x.id == d.id);
+                if (it == null) { report.Add($"{d.id}: missing"); continue; }
+                Vector3 h0 = HeroPos;
+                it.Activate();
+                float maxMove = 0f;
+                for (float t = 0; t < 2.2f; t += 0.1f)
+                {
+                    yield return new WaitForSeconds(0.1f);
+                    maxMove = Mathf.Max(maxMove, (HeroPos - h0).magnitude);
+                    if (Mathf.Abs(t - 0.6f) < 0.05f) Shot("toys_" + d.id);
+                }
+                report.Add($"{d.id}: hero moved up to {maxMove:F2} m");
+            }
+        }
+
+        IEnumerator AnimalsRun()
+        {
+            Item.ClearAll(); ResetHero();
+            var ids = new[] { "bull", "goat", "ostrich" };
+            for (int i = 0; i < ids.Length; i++) Item.Spawn(ids[i], Ring(i, 3, 3.6f) + Vector3.up * 0.15f, Quaternion.LookRotation(HeroPos - Ring(i, 3, 3.6f)));
+            yield return new WaitForSeconds(3f);
+            Shot("animals_01_standing");
+            foreach (var a in FindObjectsByType<AnimalBody>(FindObjectsSortMode.None))
+                report.Add($"{a.kind}: body y {a.body.position.y:F2} (stand {a.standHeight:F2}), up·Y {Vector3.Dot(a.body.transform.up, Vector3.up):F2}");
+            foreach (var id in ids)
+            {
+                ResetHero(); yield return new WaitForSeconds(0.5f);
+                var it = Item.All.FirstOrDefault(x => x != null && x.id == id); if (it == null) continue;
+                Vector3 h0 = HeroPos; it.Activate();
+                float maxMove = 0f;
+                for (float t = 0; t < 3f; t += 0.1f) { yield return new WaitForSeconds(0.1f); maxMove = Mathf.Max(maxMove, (HeroPos - h0).magnitude); if (Mathf.Abs(t - 1f) < 0.05f) Shot("animals_" + id); }
+                report.Add($"{id} act: hero moved up to {maxMove:F2} m");
+            }
+            yield return new WaitForSeconds(3f);
+            foreach (var a in FindObjectsByType<AnimalBody>(FindObjectsSortMode.None))
+                report.Add($"{a.kind} after: body y {a.body.position.y:F2}, up·Y {Vector3.Dot(a.body.transform.up, Vector3.up):F2}");
+            Shot("animals_02_after");
+        }
+
+        IEnumerator VehiclesRun()
+        {
+            Item.ClearAll(); ResetHero();
+            var ids = new[] { "go_kart", "monster_truck", "rocket_cart" };
+            for (int i = 0; i < ids.Length; i++) Item.Spawn(ids[i], Ring(i, 3, 3.8f) + Vector3.up * 0.2f, Quaternion.LookRotation(HeroPos - Ring(i, 3, 3.8f)));
+            yield return new WaitForSeconds(2f);
+            Shot("vehicles_01");
+            foreach (var id in ids)
+            {
+                ResetHero(); yield return new WaitForSeconds(0.5f);
+                var it = Item.All.FirstOrDefault(x => x != null && x.id == id); if (it == null) continue;
+                var rb = it.GetComponent<Rigidbody>(); Vector3 p0 = rb.position; it.Activate();
+                float vmax = 0f;
+                for (float t = 0; t < 3f; t += 0.1f) { yield return new WaitForSeconds(0.1f); vmax = Mathf.Max(vmax, rb.linearVelocity.magnitude); if (Mathf.Abs(t - 1.2f) < 0.05f) Shot("vehicles_" + id); }
+                report.Add($"{id}: top speed {vmax:F1} m/s, moved {(rb.position - p0).magnitude:F1} m, up·Y {Vector3.Dot(rb.transform.up, Vector3.up):F2}");
+            }
+        }
+
+        IEnumerator PropsRun()
+        {
+            Item.ClearAll(); ResetHero();
+            var bar = FindFirstObjectByType<ItemBar>();
+            foreach (var d in Catalog.All.Where(x => x.cat == Cat.Props)) { bar.Spawn(d); yield return new WaitForSeconds(0.15f); }
+            yield return new WaitForSeconds(2.5f);
+            Shot("props_01");
+            report.Add($"props items: {Item.All.Count}");
+            int s = SceneStore.Save(0); Item.ClearAll(); yield return null;
+            int l = SceneStore.Load(0); yield return new WaitForSeconds(1f);
+            report.Add($"save/load: saved {s}, loaded {l}, live {Item.All.Count}");
+            Shot("props_02_loaded");
+            // bomb among the props
+            var bomb = Item.Spawn("party_bomb", HeroPos + Vector3.up, Quaternion.identity);
+            yield return new WaitForSeconds(0.5f); bomb.Activate();
+            yield return new WaitForSeconds(2.3f); Shot("props_03_boom");
+            yield return new WaitForSeconds(1.5f);
+            report.Add($"after bomb: {Item.All.Count} items, chunks {FindObjectsByType<Fade>(FindObjectsSortMode.None).Length}");
+        }
+
+        /// <summary>1080x1920 frame of the main camera with the UI drawn on top (overlay canvases switched to camera space for the capture).</summary>
+        void Shot(string name)
+        {
+            var cam = Camera.main; if (cam == null) return;
+            const int W = 1080, H = 1920;
+            var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.ARGB32);
+            var canvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay).ToArray();
+            var scalers = canvases.Select(c => c.GetComponent<CanvasScaler>()).ToArray();
+            foreach (var s in scalers) if (s != null) s.enabled = false;
+            foreach (var c in canvases) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 0.5f; c.scaleFactor = 1f; }
+            var prev = cam.targetTexture; cam.targetTexture = rt; cam.aspect = W / (float)H;   // portrait phone frustum, not the editor window's
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+            var old = RenderTexture.active; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply(); RenderTexture.active = old;
+            cam.targetTexture = prev; cam.ResetAspect();
+            foreach (var c in canvases) { c.renderMode = RenderMode.ScreenSpaceOverlay; c.worldCamera = null; }
+            foreach (var s in scalers) if (s != null) s.enabled = true;
+            RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(Path.Combine(BridgeDir, "shots", suite + "_" + name + ".png"), tex.EncodeToPNG());
+            Destroy(tex);
+        }
+    }
+}
+#endif

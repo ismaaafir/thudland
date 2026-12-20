@@ -1,6 +1,7 @@
 // Thudland — one-finger grab, swing and throw. A kinematic anchor follows the finger on a camera-facing plane
 // through the grab point; a spring joint pulls the grabbed body to it. Releasing keeps the swing velocity plus
-// a throw boost from the finger's recent motion. Touches that miss a body go to the camera rig (orbit/zoom).
+// a throw boost from the finger's recent motion. A short press without dragging is a tap: the thing does its
+// own trick (Item.Activate / IActivatable). Touches that miss a body go to the camera rig (orbit/zoom).
 using UnityEngine;
 
 namespace Vibeskill.Thudland
@@ -21,6 +22,9 @@ namespace Vibeskill.Thudland
         Vector3 lastAnchor, fingerVel;
         int fingerId = -1;
         RagdollBody heldRagdoll;
+        IGrabListener listener;
+        float downTime; Vector2 downPos, lastPos;
+        const float TapTime = 0.24f, TapSlopPx = 28f;
 
         void Awake()
         {
@@ -67,6 +71,7 @@ namespace Vibeskill.Thudland
             if (rb == null) { if (rig != null) rig.BeginOrbit(screen); fingerId = id; return; }
 
             fingerId = id;
+            downTime = Time.unscaledTime; downPos = lastPos = screen;
             held = rb;
             heldRagdoll = rb.GetComponentInParent<RagdollBody>();
             dragPlane = new Plane(-cam.transform.forward, point);
@@ -77,16 +82,21 @@ namespace Vibeskill.Thudland
             joint.anchor = rb.transform.InverseTransformPoint(point);
             joint.connectedAnchor = Vector3.zero;
             joint.xMotion = joint.yMotion = joint.zMotion = ConfigurableJointMotion.Free;
-            var d = new JointDrive { positionSpring = spring * Mathf.Max(1f, rb.mass), positionDamper = damper * Mathf.Max(1f, rb.mass), maximumForce = 4000f };
+            // heavy things (trucks, the bull) get a stronger hand so they can still be lifted
+            float m = Mathf.Max(1f, rb.mass);
+            var d = new JointDrive { positionSpring = spring * m, positionDamper = damper * m, maximumForce = Mathf.Max(4000f, 260f * m) };
             joint.xDrive = joint.yDrive = joint.zDrive = d;
             joint.targetPosition = Vector3.zero;
             if (heldRagdoll != null) heldRagdoll.SetGrabbed(true);
+            listener = rb.GetComponentInParent<IGrabListener>();
+            listener?.OnGrabbed(true, Vector3.zero);
             OnGrab?.Invoke(rb);
         }
 
         void Move(Vector2 screen)
         {
             if (!IsGrabbing) { if (rig != null) rig.Orbit(screen); return; }
+            lastPos = screen;
             var ray = cam.ScreenPointToRay(screen);
             if (!dragPlane.Raycast(ray, out float enter)) return;
             Vector3 p = ray.GetPoint(enter);
@@ -103,6 +113,17 @@ namespace Vibeskill.Thudland
             {
                 var rb = held;
                 Destroy(joint); joint = null; held = null;
+                float slop = TapSlopPx * Screen.width / 1080f;
+                if (Time.unscaledTime - downTime < TapTime && (lastPos - downPos).magnitude < slop && rb != null)
+                {
+                    if (heldRagdoll != null) heldRagdoll.SetGrabbed(false);
+                    listener?.OnGrabbed(false, rb.linearVelocity);
+                    var item = rb.GetComponentInParent<Item>();
+                    if (item != null) item.Activate();
+                    else rb.GetComponentInParent<IActivatable>()?.Activate();
+                    heldRagdoll = null; listener = null; fingerId = -1;
+                    return;
+                }
                 Vector3 v = Vector3.ClampMagnitude(fingerVel * throwBoost, maxThrowSpeed);
                 if (heldRagdoll != null)
                 {
@@ -110,9 +131,11 @@ namespace Vibeskill.Thudland
                     heldRagdoll.SetGrabbed(false);
                     if (v.magnitude > 8f) heldRagdoll.SetFace("wow", 1.0f);
                 }
-                else if (rb != null) rb.linearVelocity = Vector3.Lerp(rb.linearVelocity, v, 0.8f);
+                else if (rb != null && listener == null) rb.linearVelocity = Vector3.Lerp(rb.linearVelocity, v, 0.8f);
+                listener?.OnGrabbed(false, v);
+                if (v.magnitude > 7f && rb != null) Fx.Play("whoosh", rb.position, Mathf.Clamp01(v.magnitude / 20f));
                 OnThrow?.Invoke(rb);
-                heldRagdoll = null;
+                heldRagdoll = null; listener = null;
             }
             else if (rig != null) rig.EndOrbit();
             fingerId = -1;

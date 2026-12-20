@@ -6,17 +6,22 @@ namespace Vibeskill.Thudland
     public sealed class CameraRig : MonoBehaviour
     {
         public Transform target;
-        public float distance = 9f, minDist = 4f, maxDist = 14f;   // 6.5 framed Thud too tight in portrait (0.0.1 emulator test)
-        public float yaw = 0f, pitch = 26f, minPitch = 6f, maxPitch = 60f;
+        public float distance = 10f, minDist = 4f, maxDist = 16f;   // 6.5 framed Thud too tight in portrait (0.0.1 emulator test)
+        public float yaw = 0f, pitch = 32f, minPitch = 6f, maxPitch = 65f;
         public float followSharpness = 4f, orbitSpeed = 0.18f;
         public Vector3 offset = new Vector3(0f, 0.9f, 0f);
         public bool titleMode;
+
+        public static CameraRig Instance { get; private set; }
+        float shake;
+        public void Shake(float amount) { shake = Mathf.Max(shake, amount); }
 
         Vector3 focus;
         Vector2 lastScreen;
         bool orbiting;
         float pinchStart, distStart;
 
+        void Awake() { Instance = this; }
         void Start() { if (target != null) focus = target.position; }
 
         public void BeginOrbit(Vector2 screen) { orbiting = true; lastScreen = screen; }
@@ -49,6 +54,11 @@ namespace Vibeskill.Thudland
             var rot = Quaternion.Euler(pitch, yaw, 0f);
             Vector3 pos = focus - rot * Vector3.forward * distance;
             pos.y = Mathf.Max(pos.y, 0.4f);
+            if (shake > 0.001f)
+            {
+                pos += Random.insideUnitSphere * shake * 0.6f;
+                shake *= Mathf.Exp(-9f * Time.deltaTime);
+            }
             transform.SetPositionAndRotation(pos, Quaternion.LookRotation(focus - pos, Vector3.up));
         }
     }

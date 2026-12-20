@@ -36,6 +36,7 @@ namespace Vibeskill.Thudland.EditorTools
             EnsureUrp();
             ImportSettings();
             var mats = BuildMaterials();
+            Notes.Append(ThudlandItems.Build()).Append("; ");
             var heroPrefab = BuildHeroPrefab(mats);
             var roomPrefab = BuildRoomPrefab(mats);
             BuildScene(heroPrefab, roomPrefab);
@@ -407,7 +408,7 @@ namespace Vibeskill.Thudland.EditorTools
             var rig = camGo.AddComponent<CameraRig>();
             var body = hero.GetComponent<RagdollBody>();
             rig.target = body != null && body.pelvis != null ? body.pelvis.transform : hero.transform;
-            rig.yaw = yaw; rig.pitch = 24f; rig.distance = 8.5f;
+            rig.yaw = yaw; rig.pitch = 32f; rig.distance = 10f;   // higher and wider: the item tray covers the bottom fifth
             var grab = camGo.AddComponent<GrabThrow>(); grab.cam = cam; grab.rig = rig;
 
             var game = new GameObject("Game").AddComponent<ThudGame>();

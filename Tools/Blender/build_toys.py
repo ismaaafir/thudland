@@ -221,6 +221,15 @@ handle = tube_path([(0, 0.06, 0.17), (0, 0.06, 0.26), (0, -0.04, 0.26), (0, -0.0
 grill = [torus(0.045 - 0.015 * k, 0.005, loc=(0, 0.165, 0.1), rot=(math.radians(90), 0, 0), m=mat("cream"), maj=16, mn=5) for k in range(2)]
 add("leaf_blower", [fbody, motor, nozzle, lip, handle] + grill, 11)
 
+# ---------------------------------------------------------------- projectiles (exported, not in the showcase)
+PROJ = []
+def proj(name, parts):
+    ob, tris = make(name, parts); PROJ.append(ob)
+proj("proj_balloon", [sph(0.09, loc=(0, 0, 0), scale=(1, 1, 1.15), m=mat("teal", 0.25, coat=0.4), seg=20, rings=12),
+                      sph(0.02, loc=(0, 0, -0.105), m=mat("tealdk", 0.3))])
+proj("proj_plunger", [cyl(0.014, 0.3, z0=-0.3, m=mat("cream"), bevel=0.004),
+                      cyl(0.07, 0.06, z0=0.0, r2=0.025, m=mat("orange", 0.5), bevel=0.0, rot=(math.radians(180), 0, 0), loc=(0, 0, 0.06))])
+proj("proj_bubble", [sph(0.22, m=mat("sky", 0.05, alpha=0.35), seg=24, rings=14)])
 # ---------------------------------------------------------------- export
 report = []
 for ob, tris, k in TOYS:
@@ -234,6 +243,12 @@ for ob, tris, k in TOYS:
 # lay out for the showcase
 for ob, tris, k in TOYS:
     ob.location = ((k % 6) * 0.55 - 1.375, 0, 0.12 + (1 - k // 6) * 1.0)
+for ob in PROJ:
+    for o in bpy.context.selected_objects: o.select_set(False)
+    ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, ob.name + ".fbx"), use_selection=True, apply_scale_options="FBX_SCALE_UNITS",
+                             axis_forward="-Z", axis_up="Y", object_types={"MESH"}, mesh_smooth_type="FACE")
+    ob.location = (5, 0, 0); ob.hide_render = True
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "toys.blend"))
 open(os.path.join(OUT, "toys_report.txt"), "w").write("\n".join(report) + "\n")
 print("\n".join(report))

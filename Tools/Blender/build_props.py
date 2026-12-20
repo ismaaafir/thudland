@@ -11,9 +11,8 @@ PL, MG, HO = f"{K}/x_kenney_platformer-kit_4.1/Models/GLB format", f"{K}/x_kenne
 PROPS = {
     "crate": (f"{PL}/crate.glb", 0.6, {}), "barrel": (f"{PL}/barrel.glb", 0.75, {}),
     "trampoline": (f"{PL}/spring.glb", 0.9, {"blush": "teal", "stone": "cream", "stonedk": "navy"}),
-    "ramp": (f"{MG}/ramp-large.glb", 2.2, {"leaf": "yellow", "grass": "yellow"}),
     "tree": (f"{PL}/tree.glb", 2.6, {}), "tree_pine_snow": (f"{PL}/tree-pine-snow.glb", 2.6, {"stone": "leafdk"}),
-    "present": (f"{HO}/present-a-round.glb", 0.5, {"blush": "orange"}),
+    "present": (f"{HO}/present-a-round.glb", 0.5, {"blush": "orange", "stone": "teal", "snow": "tealdk"}),
 }
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rep = []
@@ -36,9 +35,12 @@ for name, (src, size, ov) in PROPS.items():
     pts = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
     ctr = Vector((sum(p.x for p in pts) / 8, sum(p.y for p in pts) / 8, min(p.z for p in pts)))
     ob.data.transform(__import__("mathutils").Matrix.Translation(-ctr)); ob.location = (0, 0, 0)
-    md = ob.modifiers.new("bev", "BEVEL"); md.width = 0.01; md.segments = 2; md.limit_method = "ANGLE"
+    if name != "ramp":   # bevel on the ramp's large n-gons made self-intersecting polygons in Unity
+        md = ob.modifiers.new("bev", "BEVEL"); md.width = 0.01; md.segments = 2; md.limit_method = "ANGLE"
+    md = ob.modifiers.new("tri", "TRIANGULATE")
     bpy.ops.export_scene.fbx(filepath=f"{OUT}/{name}.fbx", use_selection=True, apply_scale_options="FBX_SCALE_UNITS",
                              axis_forward="-Z", axis_up="Y", object_types={"MESH"}, use_mesh_modifiers=True)
     rep.append(f"{name}: {os.path.basename(src)} -> {counts}")
-    ob.hide_set(True); ob.select_set(False)
+    ob.select_set(False); ob.location.x = len(rep) * 3.0
+bpy.ops.wm.save_as_mainfile(filepath=f"{OUT}/props.blend")
 print("\n".join(rep))

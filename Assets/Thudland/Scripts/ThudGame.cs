@@ -1,5 +1,6 @@
-// Thudland — bootstrap and flow for build 0.0.1: neutral age screen (first launch) → title → sandbox room.
-// Ads (AdMob + UMP, test IDs) initialise only after the age screen; no ad is shown in this build.
+// Thudland — bootstrap and flow: neutral age screen (first launch) → title → sandbox room with the item bar
+// (spawn toys, animals, cars, props), save/load slots, clear and reset.
+// Ads (AdMob + UMP) initialise only after the age screen; no ad is shown before the ad milestone.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,7 +19,9 @@ namespace Vibeskill.Thudland
         State state;
         Canvas ui;
         GameObject ageLayer, titleLayer, hudLayer;
-        Text hint;
+        Text hint, toast;
+        float toastUntil;
+        ItemBar bar;
         readonly List<(Transform t, Vector3 p, Quaternion r)> restPose = new List<(Transform, Vector3, Quaternion)>();
         float titleTime;
 
@@ -31,6 +34,7 @@ namespace Vibeskill.Thudland
             Physics.defaultSolverIterations = 12;
             Physics.defaultSolverVelocityIterations = 4;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            Targets.Hero = hero;
             foreach (var rb in hero.GetComponentsInChildren<Rigidbody>(true))
                 restPose.Add((rb.transform, rb.transform.localPosition, rb.transform.localRotation));
         }
@@ -100,17 +104,30 @@ namespace Vibeskill.Thudland
             grab.enabled = true;
             hero.Release(new Vector3(0, 1.5f, 0));
             hudLayer = new GameObject("HudLayer", typeof(RectTransform)); Stretch(hudLayer.transform);
-            UiKit.Button(hudLayer.transform, "RESET", UiKit.Teal, new Vector2(1, 1), new Vector2(-170, -150), new Vector2(260, 132), ResetHero, 40);
-            hint = UiKit.Label(hudLayer.transform, "Drag Thud. Swing. Let go!", UiKit.UiBlack, 54, UiKit.Cream, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 260), new Vector2(1000, 90), outline: 4f);
+            var h = hudLayer.transform;
+            UiKit.Button(h, "RESET", UiKit.Teal, new Vector2(1, 1), new Vector2(-170, -150), new Vector2(260, 132), ResetHero, 40);
+            UiKit.Button(h, "CLEAR", UiKit.Orange, new Vector2(1, 1), new Vector2(-170, -310), new Vector2(260, 132), () => { Item.ClearAll(); Fx.PlayUi("pop"); Toast("Cleared"); }, 40);
+            UiKit.Button(h, "SAVE", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -150), new Vector2(260, 132), () => SceneStore.ShowPicker(ui.transform, true, Toast), 40);
+            UiKit.Button(h, "LOAD", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -310), new Vector2(260, 132), () => SceneStore.ShowPicker(ui.transform, false, Toast), 40);
+            bar = ItemBar.Build(h, rig.GetComponent<Camera>());
+            hint = UiKit.Label(h, "Drag Thud. Swing. Let go!", UiKit.UiBlack, 54, UiKit.Cream, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 520), new Vector2(1000, 90), outline: 4f);
+            toast = UiKit.Label(h, "", UiKit.UiBlack, 46, UiKit.Cream, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -470), new Vector2(1000, 80), outline: 4f);
             grab.OnThrow = _ => { if (hint != null) { Destroy(hint.gameObject); hint = null; } };
+            bar.OnSpawned = d =>
+            {
+                if (hint != null) hint.text = d.cat == Cat.Props ? "Drag it anywhere" : "Tap it to use it!";
+            };
+        }
+
+        void Toast(string msg)
+        {
+            if (toast == null) return;
+            toast.text = msg; toastUntil = Time.time + 1.8f;
         }
 
         void ResetHero()
         {
-            hero.Freeze();
-            foreach (var (tr, p, r) in restPose) { tr.localPosition = p; tr.localRotation = r; }
-            PlaceHeroAtSpawn();
-            hero.Release(Vector3.zero);
+            hero.ResetTo(restPose, spawn != null ? spawn.position : Vector3.zero, spawn != null ? spawn.rotation : Quaternion.identity);
         }
 
         void PlaceHeroAtSpawn()
@@ -121,6 +138,7 @@ namespace Vibeskill.Thudland
 
         void Update()
         {
+            if (toast != null && toast.text.Length > 0 && Time.time > toastUntil) toast.text = "";
             if (state == State.Title && hero.Frozen && hero.pelvis != null)
             {
                 titleTime += Time.deltaTime;   // idle bob while posed on the title screen

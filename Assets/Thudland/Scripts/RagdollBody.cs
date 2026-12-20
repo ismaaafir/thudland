@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Vibeskill.Thudland
 {
-    public sealed class RagdollBody : MonoBehaviour
+    public sealed class RagdollBody : MonoBehaviour, IActivatable
     {
         public Rigidbody pelvis;
         public Renderer headRenderer;
@@ -32,7 +32,7 @@ namespace Vibeskill.Thudland
             }
             foreach (var rb in bodies)
             {
-                var relay = rb.gameObject.GetComponent<ImpactRelay>() ?? rb.gameObject.AddComponent<ImpactRelay>();
+                var relay = rb.TryGetComponent<ImpactRelay>(out var ir) ? ir : rb.gameObject.AddComponent<ImpactRelay>();
                 relay.owner = this;
             }
             SetFace(idleFace);
@@ -55,6 +55,36 @@ namespace Vibeskill.Thudland
                 rb.angularVelocity = Vector3.zero;
             }
             SetFace("wow", 1.2f);
+        }
+
+        /// <summary>Snap every segment back to its rest pose at a new root position. Physics poses are written
+        /// explicitly (and transforms synced) so no joint starts stretched: a stale physics pose made the old
+        /// reset explode the ragdoll through the floor.</summary>
+        public void ResetTo(IReadOnlyList<(Transform t, Vector3 p, Quaternion r)> rest, Vector3 pos, Quaternion rot)
+        {
+            Freeze();
+            foreach (var (tr, p, r) in rest) { tr.localPosition = p; tr.localRotation = r; }
+            transform.SetPositionAndRotation(pos, rot);
+            Physics.SyncTransforms();
+            foreach (var rb in bodies)
+            {
+                rb.position = rb.transform.position; rb.rotation = rb.transform.rotation;
+                rb.isKinematic = false;
+                rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+            }
+            Frozen = false;
+            SetFace("wow", 1.2f);
+        }
+
+        /// <summary>Tap on Thud: a surprised hop with a little spin.</summary>
+        public void Activate()
+        {
+            if (Frozen) return;
+            Vector3 dv = Vector3.up * 5.5f + Random.insideUnitSphere * 1.2f;
+            AddImpulse(dv * TotalMass);
+            if (pelvis != null) pelvis.AddTorque(Random.onUnitSphere * 6f, ForceMode.VelocityChange);
+            SetFace("wow", 1f);
+            Fx.Play("boing", pelvis != null ? pelvis.position : transform.position, 0.7f, Random.Range(1.1f, 1.3f));
         }
 
         public void AddImpulse(Vector3 impulse)
