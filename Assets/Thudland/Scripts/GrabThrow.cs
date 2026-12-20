@@ -11,7 +11,7 @@ namespace Vibeskill.Thudland
         public Camera cam;
         public CameraRig rig;
         public float spring = 900f, damper = 45f, throwBoost = 1.35f, maxThrowSpeed = 26f, grabRadius = 0.45f;
-        public LayerMask grabMask = ~0;
+        public LayerMask grabMask = Physics.DefaultRaycastLayers;   // skips the invisible play walls (Ignore Raycast)
 
         public bool IsGrabbing => joint != null;
         public System.Action<Rigidbody> OnGrab, OnThrow;

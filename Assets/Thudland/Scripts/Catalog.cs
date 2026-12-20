@@ -3,7 +3,7 @@
 // Editor/ThudlandItems.cs from the FBX art, so this list is the single source of truth for ids and names.
 namespace Vibeskill.Thudland
 {
-    public enum Cat { Toys, Animals, Vehicles, Props }
+    public enum Cat { Toys, Animals, Vehicles, Props, Disasters }
 
     public sealed class ItemDef
     {
@@ -50,6 +50,11 @@ namespace Vibeskill.Thudland
             new ItemDef("target_board", "Target", Cat.Props),
             new ItemDef("tree", "Tree", Cat.Props),
             new ItemDef("tree_pine_snow", "Snowy Pine", Cat.Props),
+
+            new ItemDef("tornado", "Tornado", Cat.Disasters),
+            new ItemDef("tsunami", "Tsunami", Cat.Disasters),
+            new ItemDef("meteor_rain", "Meteor Rain", Cat.Disasters),
+            new ItemDef("black_hole", "Black Hole", Cat.Disasters),
         };
 
         public static ItemDef Get(string id)
@@ -58,6 +63,6 @@ namespace Vibeskill.Thudland
             return null;
         }
 
-        public static string Label(Cat c) => c switch { Cat.Toys => "TOYS", Cat.Animals => "ANIMALS", Cat.Vehicles => "CARS", _ => "PROPS" };
+        public static string Label(Cat c) => c switch { Cat.Toys => "TOYS", Cat.Animals => "ANIMALS", Cat.Vehicles => "CARS", Cat.Props => "PROPS", _ => "DISASTERS" };
     }
 }

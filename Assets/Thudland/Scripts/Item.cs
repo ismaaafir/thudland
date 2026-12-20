@@ -115,6 +115,13 @@ namespace Vibeskill.Thudland
     public static class Targets
     {
         public static RagdollBody Hero;
+        /// <summary>The walkable play space of the current map (x/z); disasters and spawns stay inside it.</summary>
+        public static Bounds Area = new Bounds(Vector3.zero, new Vector3(11f, 20f, 11f));
+        public static Vector3 Clamp(Vector3 p)
+        {
+            p.x = Mathf.Clamp(p.x, Area.min.x, Area.max.x); p.z = Mathf.Clamp(p.z, Area.min.z, Area.max.z);
+            return p;
+        }
         static readonly Dictionary<Object, float> lastPush = new Dictionary<Object, float>();
 
         public static Vector3 Aim(Vector3 from, Vector3 fallbackDir)

@@ -14,7 +14,9 @@ namespace Vibeskill.Thudland.EditorTools
     {
         const string Root = "Assets/Thudland";
         const string Art = Root + "/Art", KitMats = Root + "/Materials/Kit", Items = Root + "/Resources/Items",
-                     Thumbs = Root + "/Resources/Thumbs", Sfx = Root + "/Resources/Sfx", FxDir = Root + "/Resources/Fx";
+                     Thumbs = Root + "/Resources/Thumbs", Sfx = Root + "/Resources/Sfx", FxDir = Root + "/Resources/Fx",
+                     DisasterDir = Root + "/Resources/Disasters";
+        static readonly HashSet<string> Visuals = new HashSet<string> { "tornado", "tsunami", "meteor", "black_hole" };
 
         // style bible v1 palette + derived tints + the desaturated naturals allowed for props (Tools/Blender/kitmat.py)
         static readonly Dictionary<string, string> Colours = new Dictionary<string, string>
@@ -39,6 +41,7 @@ namespace Vibeskill.Thudland.EditorTools
             {"trampoline",(Art+"/Props/trampoline.fbx",1.6f)},{"beach_ball",(Art+"/Props/beach_ball.fbx",0.8f)},{"crate",(Art+"/Props/crate.fbx",0.8f)},
             {"barrel",(Art+"/Props/barrel.fbx",1.0f)},{"hay_bale",(Art+"/Props/hay_bale.fbx",1.4f)},{"present",(Art+"/Props/present.fbx",0.7f)},
             {"target_board",(Art+"/Props/target_board.fbx",2.0f)},{"tree",(Art+"/Props/tree.fbx",3.4f)},{"tree_pine_snow",(Art+"/Props/tree_pine_snow.fbx",3.4f)},
+            {"tornado",(Art+"/Disasters/tornado.fbx",7.0f)},{"tsunami",(Art+"/Disasters/tsunami.fbx",13.0f)},{"meteor",(Art+"/Disasters/meteor.fbx",1.0f)},{"black_hole",(Art+"/Disasters/black_hole.fbx",4.2f)},
         };
 
         static readonly System.Text.StringBuilder Log = new System.Text.StringBuilder();
@@ -47,7 +50,7 @@ namespace Vibeskill.Thudland.EditorTools
         public static string Build()
         {
             Log.Clear(); matCache.Clear();
-            foreach (var d in new[] { KitMats, Items, Thumbs, Sfx, FxDir }) Directory.CreateDirectory(d);
+            foreach (var d in new[] { KitMats, Items, Thumbs, Sfx, FxDir, DisasterDir }) Directory.CreateDirectory(d);
             AssetDatabase.Refresh();
             ImportModels();
             ImportThumbs();
@@ -221,10 +224,18 @@ namespace Vibeskill.Thudland.EditorTools
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(model);
             PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             inst.transform.SetParent(root.transform, false);
-            // sit on the ground at the origin, centred
+            // sit on the ground at the origin, centred (meteor and black hole: centred on their middle)
             var b = Bounds(root);
-            inst.transform.position -= new Vector3(b.center.x, b.min.y, b.center.z);
+            bool middle = id == "meteor" || id == "black_hole";
+            inst.transform.position -= new Vector3(b.center.x, middle ? b.center.y : b.min.y, b.center.z);
             Remap(inst);
+            if (Visuals.Contains(id))
+            {
+                foreach (var r in root.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = id == "meteor" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                var vp = PrefabUtility.SaveAsPrefabAsset(root, DisasterDir + "/" + id + ".prefab");
+                Object.DestroyImmediate(root);
+                return vp;
+            }
             var def = Catalog.Get(id);
             if (def != null) root.AddComponent<Item>().id = id;
 

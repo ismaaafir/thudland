@@ -60,10 +60,11 @@ namespace Vibeskill.Thudland
         /// <summary>Snap every segment back to its rest pose at a new root position. Physics poses are written
         /// explicitly (and transforms synced) so no joint starts stretched: a stale physics pose made the old
         /// reset explode the ragdoll through the floor.</summary>
-        public void ResetTo(IReadOnlyList<(Transform t, Vector3 p, Quaternion r)> rest, Vector3 pos, Quaternion rot)
+        public void ResetTo(IReadOnlyList<(Transform t, Vector3 p, Quaternion r)> rest, Vector3 pos, Quaternion rot, System.Action pose = null)
         {
             Freeze();
             foreach (var (tr, p, r) in rest) { tr.localPosition = p; tr.localRotation = r; }
+            pose?.Invoke();
             transform.SetPositionAndRotation(pos, rot);
             Physics.SyncTransforms();
             foreach (var rb in bodies)

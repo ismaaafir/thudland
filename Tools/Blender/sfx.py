@@ -140,3 +140,27 @@ a = np.sin(sweep(300, 700, 0.18, 0.5)); save("spawn", a * env(len(a), 0.003, 0.0
 x = np.concatenate([np.sin(2 * np.pi * f * t(0.12)) * env(int(SR * 0.12), 0.002, 0.1, 2) for f in (660, 880, 1320)])
 save("chime", x, 0.7)
 print("ok", len(os.listdir(OUT)))
+
+# ---------------- disasters
+# wind (tornado), loopable 2 s: band-limited noise with slow swirl LFO and a whistle
+x = lp(noise(2.0), 0.18) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.5 * t(2.0)) ** 2)
+x += 0.15 * np.sin(2 * np.pi * (520 + 80 * np.sin(2 * np.pi * 0.5 * t(2.0))) * t(2.0))
+save("wind", x, 0.6)
+# wave roar (tsunami), 4 s swell
+x = lp(noise(4.0), 0.12) * np.sin(np.pi * np.linspace(0, 1, int(SR * 4.0))) ** 0.8 + 0.4 * hp(noise(4.0), 0.3) * np.linspace(0, 1, int(SR * 4.0)) ** 3
+save("wave", x, 0.8)
+# meteor whistle (falling), 0.9 s descending
+a = np.sin(sweep(1800, 500, 0.9, 1.4)); save("whistle", a * np.linspace(0.2, 1, len(a)) * 0.6 + 0.2 * lp(noise(0.9), 0.3), 0.55)
+# meteor impact: shorter boom
+thump = np.sin(sweep(140, 45, 0.6, 0.4)); thump = thump * env(len(thump), 0.001, 0.25, 3)
+body = lp(noise(0.6), 0.15); body = body * env(len(body), 0.002, 0.25, 3.5) * 1.6
+save("impact", mix(thump, body), 0.9)
+# black hole hum, loopable 2 s: deep wobbling drone
+x = sum(a * np.sin(2 * np.pi * f * t(2.0) + 0.8 * np.sin(2 * np.pi * 0.5 * t(2.0))) for f, a in [(55, 1), (110, 0.5), (82.5, 0.35)])
+x += 0.25 * lp(noise(2.0), 0.05)
+save("hum", x, 0.7)
+# implode / spit-out: reverse whoosh then pop
+w = hp(lp(noise(0.6), 0.3), 0.05); w = w * np.linspace(0, 1, len(w)) ** 2
+p = np.sin(sweep(200, 900, 0.15, 0.5)); p = p * env(len(p), 0.001, 0.06, 3)
+save("implode", np.concatenate([w, p]), 0.9)
+print("disaster sfx ok")

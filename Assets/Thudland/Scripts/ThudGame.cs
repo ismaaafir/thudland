@@ -110,12 +110,17 @@ namespace Vibeskill.Thudland
             UiKit.Button(h, "SAVE", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -150), new Vector2(260, 132), () => SceneStore.ShowPicker(ui.transform, true, Toast), 40);
             UiKit.Button(h, "LOAD", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -310), new Vector2(260, 132), () => SceneStore.ShowPicker(ui.transform, false, Toast), 40);
             bar = ItemBar.Build(h, rig.GetComponent<Camera>());
+            var drive = gameObject.GetComponent<DriveMode>();
+            if (drive == null) drive = gameObject.AddComponent<DriveMode>();
+            drive.hero = hero; drive.rig = rig; drive.grab = grab; drive.hud = hudLayer; drive.canvas = ui.transform;
+            drive.restPose = () => restPose; drive.toast = Toast;
             hint = UiKit.Label(h, "Drag Thud. Swing. Let go!", UiKit.UiBlack, 54, UiKit.Cream, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 520), new Vector2(1000, 90), outline: 4f);
-            toast = UiKit.Label(h, "", UiKit.UiBlack, 46, UiKit.Cream, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -470), new Vector2(1000, 80), outline: 4f);
+            toast = UiKit.Label(ui.transform, "", UiKit.UiBlack, 46, UiKit.Cream, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -470), new Vector2(1000, 80), outline: 4f);
             grab.OnThrow = _ => { if (hint != null) { Destroy(hint.gameObject); hint = null; } };
             bar.OnSpawned = d =>
             {
-                if (hint != null) hint.text = d.cat == Cat.Props ? "Drag it anywhere" : "Tap it to use it!";
+                if (hint != null) hint.text = d.cat == Cat.Props ? "Drag it anywhere" : d.cat == Cat.Disasters ? "" : "Tap it to use it!";
+                if (d.cat == Cat.Disasters) Toast(d.name.ToUpperInvariant() + "!");
             };
         }
 
@@ -127,6 +132,7 @@ namespace Vibeskill.Thudland
 
         void ResetHero()
         {
+            if (DriveMode.Active) DriveMode.Instance.Exit(false);
             hero.ResetTo(restPose, spawn != null ? spawn.position : Vector3.zero, spawn != null ? spawn.rotation : Quaternion.identity);
         }
 

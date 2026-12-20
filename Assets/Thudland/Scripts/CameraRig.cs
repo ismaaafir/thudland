@@ -11,12 +11,14 @@ namespace Vibeskill.Thudland
         public float followSharpness = 4f, orbitSpeed = 0.18f;
         public Vector3 offset = new Vector3(0f, 0.9f, 0f);
         public bool titleMode;
+        public Transform followYawOf;           // drive mode: swing behind the car
 
         public static CameraRig Instance { get; private set; }
         float shake;
         public void Shake(float amount) { shake = Mathf.Max(shake, amount); }
 
         Vector3 focus;
+        float pulled = 99f;
         Vector2 lastScreen;
         bool orbiting;
         float pinchStart, distStart;
@@ -48,11 +50,22 @@ namespace Vibeskill.Thudland
             distance = Mathf.Clamp(distance - Input.mouseScrollDelta.y * 0.6f, minDist, maxDist);
 #endif
             if (titleMode) yaw += Time.deltaTime * 6f;
+            if (followYawOf != null && !orbiting) yaw = Mathf.LerpAngle(yaw, followYawOf.eulerAngles.y, 1f - Mathf.Exp(-2.5f * Time.deltaTime));
             Vector3 goal = (target != null ? target.position : Vector3.zero) + offset;
             goal.y = Mathf.Max(goal.y, 0.6f);
             focus = Vector3.Lerp(focus, goal, 1f - Mathf.Exp(-followSharpness * Time.deltaTime));
             var rot = Quaternion.Euler(pitch, yaw, 0f);
             Vector3 pos = focus - rot * Vector3.forward * distance;
+            // don't let walls block the view: pull in in front of any static wall between focus and camera
+            Vector3 back = pos - focus; float want = back.magnitude;
+            if (want > 0.5f && Physics.SphereCast(focus, 0.35f, back / want, out var hit, want, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.rigidbody == null)
+            {
+                float d = Mathf.Max(hit.distance - 0.2f, minDist * 0.6f);
+                pulled = d < pulled ? d : Mathf.MoveTowards(pulled, d, Time.deltaTime * 6f);   // snap in, ease out
+            }
+            else pulled = Mathf.MoveTowards(pulled, want, Time.deltaTime * 6f);
+            pulled = Mathf.Min(pulled, want);
+            pos = focus + back.normalized * pulled;
             pos.y = Mathf.Max(pos.y, 0.4f);
             if (shake > 0.001f)
             {

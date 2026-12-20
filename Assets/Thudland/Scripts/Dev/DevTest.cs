@@ -25,6 +25,7 @@ namespace Vibeskill.Thudland
         public static string Vehicles() => StartSuite("vehicles");
         public static string Props() => StartSuite("props");
         public static string Diag() => StartSuite("diag");
+        public static string Disasters() => StartSuite("disasters");
 
         static string StartSuite(string suite)
         {
@@ -75,6 +76,7 @@ namespace Vibeskill.Thudland
             if (suite == "all" || suite == "animals") yield return AnimalsRun();
             if (suite == "all" || suite == "vehicles") yield return VehiclesRun();
             if (suite == "all" || suite == "props") yield return PropsRun();
+            if (suite == "all" || suite == "disasters") yield return DisastersRun();
             report.Add($"errors: {errors.Count}");
             report.AddRange(errors.Distinct().Take(40));
             File.WriteAllText(Path.Combine(BridgeDir, "devtest.txt"), string.Join("\n", report) + "\n");
@@ -82,6 +84,7 @@ namespace Vibeskill.Thudland
             UnityEditor.EditorApplication.isPlaying = false;
         }
 
+        static Vector3 Flat(Vector3 v) { v.y = 0; return v.sqrMagnitude > 1e-4f ? v.normalized : Vector3.forward; }
         Vector3 HeroPos => Targets.Hero != null && Targets.Hero.pelvis != null ? Targets.Hero.pelvis.position : Vector3.zero;
 
         Vector3 Ring(int i, int n, float r)
@@ -178,17 +181,47 @@ namespace Vibeskill.Thudland
         {
             Item.ClearAll(); ResetHero();
             var ids = new[] { "go_kart", "monster_truck", "rocket_cart" };
-            for (int i = 0; i < ids.Length; i++) Item.Spawn(ids[i], Ring(i, 3, 3.8f) + Vector3.up * 0.2f, Quaternion.LookRotation(HeroPos - Ring(i, 3, 3.8f)));
+            for (int i = 0; i < ids.Length; i++) Item.Spawn(ids[i], Ring(i, 3, 3.8f) + Vector3.up * 0.2f, Quaternion.LookRotation(Flat(HeroPos - Ring(i, 3, 3.8f))));   // face the open floor
             yield return new WaitForSeconds(2f);
             Shot("vehicles_01");
             foreach (var id in ids)
             {
                 ResetHero(); yield return new WaitForSeconds(0.5f);
                 var it = Item.All.FirstOrDefault(x => x != null && x.id == id); if (it == null) continue;
-                var rb = it.GetComponent<Rigidbody>(); Vector3 p0 = rb.position; it.Activate();
+                var rb = it.GetComponent<Rigidbody>(); Vector3 p0 = rb.position;
+                it.Activate();                                   // tap: Thud gets in
+                yield return new WaitForSeconds(0.3f);
+                bool entered = DriveMode.Active;
+                DriveMode.Instance.SetInput(new Vector2(0f, 0.7f), 0.9f);
                 float vmax = 0f;
-                for (float t = 0; t < 3f; t += 0.1f) { yield return new WaitForSeconds(0.1f); vmax = Mathf.Max(vmax, rb.linearVelocity.magnitude); if (Mathf.Abs(t - 1.2f) < 0.05f) Shot("vehicles_" + id); }
-                report.Add($"{id}: top speed {vmax:F1} m/s, moved {(rb.position - p0).magnitude:F1} m, up·Y {Vector3.Dot(rb.transform.up, Vector3.up):F2}");
+                var veh = it.GetComponent<Vehicle>();
+                for (float t = 0; t < 0.9f; t += 0.1f) { yield return new WaitForSeconds(0.1f); vmax = Mathf.Max(vmax, rb.linearVelocity.magnitude); if (Mathf.Abs(t - 0.5f) < 0.05f || Mathf.Abs(t - 1.2f) < 0.05f) report.Add("  " + id + " " + veh.dbg + " contacts " + Physics.OverlapBox(rb.worldCenterOfMass, Vector3.one * 1.2f).Length); }
+                Shot("vehicles_" + id);
+                DriveMode.Instance.SetInput(new Vector2(1f, 0.45f), 1.4f);
+                float yaw0 = rb.rotation.eulerAngles.y;
+                yield return new WaitForSeconds(1.4f);
+                float turned = Mathf.Abs(Mathf.DeltaAngle(yaw0, rb.rotation.eulerAngles.y));
+                bool still = DriveMode.Active;
+                report.Add($"{id}: entered {entered}, top speed {vmax:F1} m/s, moved {(rb.position - p0).magnitude:F1} m, turned {turned:F0}°, still seated {still}, up·Y {Vector3.Dot(rb.transform.up, Vector3.up):F2}");
+                if (DriveMode.Active) DriveMode.Instance.Exit(false);
+                yield return new WaitForSeconds(0.8f);
+            }
+            // crash test: full speed into the back wall
+            ResetHero(); yield return new WaitForSeconds(0.4f);
+            var kart = Item.All.FirstOrDefault(x => x != null && x.id == "go_kart");
+            if (kart != null)
+            {
+                var krb = kart.GetComponent<Rigidbody>();
+                var f = Camera.main.transform.forward; f.y = 0; f.Normalize();
+                krb.position = HeroPos - f * 1f + Vector3.up * 0.3f; krb.rotation = Quaternion.LookRotation(f); krb.linearVelocity = Vector3.zero;
+                yield return new WaitForSeconds(0.3f);
+                kart.Activate(); yield return new WaitForSeconds(0.3f);
+                DriveMode.Instance.SetInput(new Vector2(0f, 1f), 4f);
+                bool ejected = false;
+                for (float t = 0; t < 4f; t += 0.1f) { yield return new WaitForSeconds(0.1f); if (!DriveMode.Active) { ejected = true; break; } }
+                Shot("vehicles_crash");
+                report.Add($"crash into wall: Thud thrown out {ejected}");
+                if (DriveMode.Active) DriveMode.Instance.Exit(false);
             }
         }
 
@@ -210,6 +243,27 @@ namespace Vibeskill.Thudland
             yield return new WaitForSeconds(2.3f); Shot("props_03_boom");
             yield return new WaitForSeconds(1.5f);
             report.Add($"after bomb: {Item.All.Count} items, chunks {FindObjectsByType<Fade>(FindObjectsSortMode.None).Length}");
+        }
+
+        IEnumerator DisastersRun()
+        {
+            foreach (var id in new[] { "tornado", "tsunami", "meteor_rain", "black_hole" })
+            {
+                Item.ClearAll(); ResetHero(); yield return new WaitForSeconds(0.6f);
+                for (int i = 0; i < 4; i++) Item.Spawn(i % 2 == 0 ? "crate" : "foam_block", Ring(i, 4, 2.5f) + Vector3.up * 0.4f, Quaternion.identity, false);
+                Item.Spawn("goat", Ring(1, 3, 4f) + Vector3.up * 0.1f, Quaternion.identity, false);
+                yield return new WaitForSeconds(0.8f);
+                Vector3 h0 = HeroPos; float maxUp = 0f, maxMove = 0f;
+                Disaster.Begin(id);
+                float dur = id == "tornado" ? 12f : id == "tsunami" ? 6.5f : id == "meteor_rain" ? 10f : 8f;
+                for (float t = 0; t < dur + 1f; t += 0.1f)
+                {
+                    yield return new WaitForSeconds(0.1f);
+                    maxUp = Mathf.Max(maxUp, HeroPos.y); maxMove = Mathf.Max(maxMove, (HeroPos - h0).magnitude);
+                    if (Mathf.Abs(t - dur * 0.45f) < 0.05f) Shot("disaster_" + id);
+                }
+                report.Add($"{id}: hero max height {maxUp:F1} m, moved {maxMove:F1} m, still running {(Disaster.Current != null)}, items {Item.All.Count}");
+            }
         }
 
         /// <summary>1080x1920 frame of the main camera with the UI drawn on top (overlay canvases switched to camera space for the capture).</summary>

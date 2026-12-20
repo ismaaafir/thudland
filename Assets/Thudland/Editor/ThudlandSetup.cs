@@ -361,7 +361,8 @@ namespace Vibeskill.Thudland.EditorTools
             // invisible bounds: tall walls and a ceiling so throws stay in the play space
             var fb = WorldBounds(go);
             var bounds = new GameObject("PlayBounds").transform; bounds.SetParent(go.transform, false);
-            void Wall(string n, Vector3 c, Vector3 s) { var w = new GameObject(n, typeof(BoxCollider)); w.transform.SetParent(bounds, false); w.transform.position = c; w.GetComponent<BoxCollider>().size = s; }
+            // invisible walls sit on Ignore Raycast so taps, drops and meteors never hit them
+            void Wall(string n, Vector3 c, Vector3 s) { var w = new GameObject(n, typeof(BoxCollider)) { layer = 2 }; w.transform.SetParent(bounds, false); w.transform.position = c; w.GetComponent<BoxCollider>().size = s; }
             float W = fb.size.x, D = fb.size.z, H = 9f;
             Wall("BoundL", new Vector3(fb.min.x - 0.5f, H / 2, fb.center.z), new Vector3(1, H, D + 2));
             Wall("BoundR", new Vector3(fb.max.x + 0.5f, H / 2, fb.center.z), new Vector3(1, H, D + 2));

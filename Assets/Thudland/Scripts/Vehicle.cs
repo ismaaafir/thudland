@@ -21,11 +21,66 @@ namespace Vibeskill.Thudland
         AudioSource engine;
         ParticleSystem flame;
 
-        void Awake() { rb = GetComponent<Rigidbody>(); rb.centerOfMass = new Vector3(0, 0.25f, 0); }
+        void Awake() { rb = GetComponent<Rigidbody>(); rb.centerOfMass = new Vector3(0, 0.12f, 0); }   // low: stable on turns
+
+        bool hasDriver; float throttle, steer;
+        public string dbg;
+        public void SetDriver(bool on) { hasDriver = on; throttle = steer = 0f; driveUntil = 0f; if (!on) StopLoops(); }
+
+        /// <summary>One-thumb control from DriveMode: throttle and steer in -1..1.</summary>
+        public void DriveInput(float t, float s) { throttle = Mathf.Clamp(t, -1f, 1f); steer = Mathf.Clamp(s, -1f, 1f); }
+
+        void StopLoops()
+        {
+            if (engine != null) Destroy(engine); engine = null;
+            if (flame != null) { flame.Stop(); Destroy(flame.gameObject, 0.6f); } flame = null;
+        }
+
+        void FixedUpdate()
+        {
+            bool grounded = Physics.Raycast(rb.worldCenterOfMass, Vector3.down, 1.2f + wheelRadius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            Vector3 fwd = transform.forward, right = transform.right;
+            if (grounded)
+            {
+                // tyres: kill sideways slide, light rolling resistance
+                float side = Vector3.Dot(rb.linearVelocity, right);
+                rb.AddForce(-right * side * 5f, ForceMode.Acceleration);
+            }
+            dbg = $"g={grounded} thr={throttle:F2} v={rb.linearVelocity.magnitude:F1} drv={hasDriver} kin={rb.isKinematic} mass={rb.mass:F0} drag={rb.linearDamping:F2}";
+            if (!hasDriver) return;
+            float vF = Vector3.Dot(rb.linearVelocity, fwd);
+            float accel = kind switch { Kind.Kart => 9f, Kind.Truck => 7f, _ => 12f };
+            float top = kind switch { Kind.Kart => 9f, Kind.Truck => 7.5f, _ => 13f };
+            if (grounded || kind == Kind.Rocket)
+            {
+                if (throttle > 0.05f && vF < top) rb.AddForce(Flat(fwd) * accel * throttle, ForceMode.Acceleration);
+                else if (throttle < -0.05f) rb.AddForce(Flat(fwd) * accel * throttle * (vF > 0.5f ? 1.6f : 0.6f), ForceMode.Acceleration);  // brake, then reverse
+                else rb.AddForce(-Flat(fwd) * vF * 0.6f, ForceMode.Acceleration);
+            }
+            if (grounded)
+            {
+                // tighter turns when slow, gentler when fast so it doesn't roll over
+                float yawRate = steer * Mathf.Lerp(2.2f, 1.1f, Mathf.Clamp01(Mathf.Abs(vF) / top)) * Mathf.Clamp01(Mathf.Abs(vF) / 2.5f) * Mathf.Sign(vF == 0f ? 1f : vF);
+                Vector3 av = rb.angularVelocity; av.y = Mathf.Lerp(av.y, yawRate, 0.25f); rb.angularVelocity = av;
+            }
+            Vector3 axis = Vector3.Cross(transform.up, Vector3.up);
+            rb.AddTorque(axis * 32f - new Vector3(rb.angularVelocity.x, 0, rb.angularVelocity.z) * 4f, ForceMode.Acceleration);   // anti-roll
+            // sound and flame follow the throttle
+            if (engine == null) { engine = Fx.Loop(gameObject, kind == Kind.Rocket ? "rocket" : "engine", 0.7f); if (engine != null && kind == Kind.Truck) engine.pitch = 0.75f; }
+            if (engine != null) { engine.pitch = (kind == Kind.Truck ? 0.7f : 0.9f) + Mathf.Abs(vF) / top * 0.6f; engine.volume = (0.35f + 0.5f * Mathf.Abs(throttle)) * Fx.Volume; }
+            if (kind == Kind.Rocket)
+            {
+                if (throttle > 0.2f && flame == null) flame = Fx.Stream(transform, exhaust, Vector3.back, true);
+                else if (throttle <= 0.2f && flame != null) { flame.Stop(); Destroy(flame.gameObject, 0.6f); flame = null; }
+            }
+        }
+
+        static Vector3 Flat(Vector3 v) { v.y = 0; return v.sqrMagnitude > 1e-4f ? v.normalized : Vector3.forward; }
 
         public void Activate()
         {
-            if (held) return;
+            if (held || hasDriver) return;
+            if (DriveMode.Instance != null && !DriveMode.Active) { DriveMode.Instance.Enter(this); return; }
             bool starting = Time.time > driveUntil;
             driveUntil = Time.time + (kind == Kind.Rocket ? 2.6f : 3.5f);
             if (starting) StartCoroutine(Drive());
@@ -78,9 +133,15 @@ namespace Vibeskill.Thudland
             foreach (var w in wheels) if (w != null) w.Rotate(Vector3.right, deg, Space.Self);
         }
 
+        Vector3 lastVel;
+        void LateUpdate() { if (rb != null) lastVel = rb.linearVelocity; }
+
         void OnCollisionEnter(Collision c)
         {
             float s = c.relativeVelocity.magnitude;
+            // a hard head-on hit with Thud aboard throws him out (floor landings and small bumps don't)
+            if (hasDriver && s > 6.5f && (c.rigidbody == null || c.rigidbody.mass > 40f) && c.contactCount > 0 && Mathf.Abs(c.GetContact(0).normal.y) < 0.6f && DriveMode.Active)
+            { DriveMode.Instance.Crash(lastVel); return; }
             if (s < 4f || c.rigidbody == null) return;
             if (Time.time < driveUntil)
             {

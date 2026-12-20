@@ -21,17 +21,18 @@ namespace Vibeskill.Thudland
             bar.cam = cam;
             var t = tray.transform;
             // tabs
-            var cats = new[] { Cat.Toys, Cat.Animals, Cat.Vehicles, Cat.Props };
+            var cats = new[] { Cat.Toys, Cat.Animals, Cat.Vehicles, Cat.Props, Cat.Disasters };
             for (int i = 0; i < cats.Length; i++)
             {
                 var c = cats[i];
-                float x = -390f + i * 260f;
-                var tab = UiKit.Rect("Tab_" + c, t, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(x, -58), new Vector2(240, 84));
+                float w = c == Cat.Disasters ? 236f : c == Cat.Animals ? 210f : 176f;
+                float x = -508f + new[] { 0f, 186f, 406f, 592f, 778f }[i] + w / 2f;
+                var tab = UiKit.Rect("Tab_" + c, t, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(x, -58), new Vector2(w, 84));
                 var tabFace = UiKit.Rect("Face", tab, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 var face = tabFace.gameObject.AddComponent<Image>(); face.sprite = UiKit.Fill; face.type = Image.Type.Sliced; face.color = UiKit.Cream;
                 var stroke = UiKit.Rect("Stroke", tabFace, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 var si = stroke.gameObject.AddComponent<Image>(); si.sprite = UiKit.Ring; si.type = Image.Type.Sliced; si.color = UiKit.Navy; si.raycastTarget = false;
-                UiKit.Label(tabFace, Catalog.Label(c), UiKit.Display, 30, UiKit.Navy, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                UiKit.Label(tabFace, Catalog.Label(c), UiKit.Display, 26, UiKit.Navy, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 var b = tab.gameObject.AddComponent<Button>(); b.targetGraphic = face; b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() => { Fx.PlayUi("ui_tap"); bar.Show(c); });
                 tab.gameObject.AddComponent<PressScale>().face = tabFace;
@@ -89,7 +90,7 @@ namespace Vibeskill.Thudland
         {
             var ray = cam.ScreenPointToRay(new Vector2(Screen.width * 0.5f, Screen.height * 0.56f));
             Vector3 p;
-            if (Physics.Raycast(ray, out var hit, 40f, ~0, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.5f) p = hit.point;
+            if (Physics.Raycast(ray, out var hit, 40f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.5f) p = hit.point;
             else
             {
                 var plane = new Plane(Vector3.up, Vector3.zero);
@@ -104,6 +105,7 @@ namespace Vibeskill.Thudland
 
         public void Spawn(ItemDef d)
         {
+            if (d.cat == Cat.Disasters) { Fx.PlayUi("ui_tap"); Disaster.Begin(d.id); OnSpawned?.Invoke(d); return; }
             Fx.PlayUi("spawn");
             Vector3 p = DropPoint();
             Vector3 camFwd = Flat(cam.transform.forward);

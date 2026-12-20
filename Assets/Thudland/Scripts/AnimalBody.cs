@@ -75,7 +75,10 @@ namespace Vibeskill.Thudland
             if (seconds > 0f && dv.magnitude > 3f) { KnockOut(seconds); Say(1.1f); }
         }
 
-        void KnockOut(float seconds) { mode = Mode.Knocked; modeUntil = Time.time + seconds; SetDrive(0.12f); }
+        void KnockOut(float seconds) { mode = Mode.Knocked; modeUntil = Mathf.Max(modeUntil, Time.time + seconds); SetDrive(0.12f); }
+
+        /// <summary>Floppy for a while without a kick (a disaster has hold of it).</summary>
+        public void Stun(float seconds) { if (mode != Mode.Held) { KnockOut(seconds); Say(1.2f); } }
 
         internal void OnPartImpact(Collision c)
         {
