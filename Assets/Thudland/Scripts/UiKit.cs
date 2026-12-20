@@ -68,10 +68,13 @@ namespace Vibeskill.Thudland
 
         public static Image Panel(Transform parent, Color c, Vector2 anchorMin, Vector2 anchorMax, Vector2 pos, Vector2 size, bool stroke = true)
         {
+            // Drop shadow and body are siblings under a plain root: a child Image draws after its parent,
+            // so a drop parented to the body covered the whole card (0.0.1 age screen showed navy on navy).
             var rt = Rect("Panel", parent, anchorMin, anchorMax, pos, size);
             if (stroke) { var sh = Rect("Drop", rt, Vector2.zero, Vector2.one, new Vector2(0, -10), Vector2.zero); Img(sh, Fill, Navy); }
-            var body = Img(rt, Fill, c);
-            if (stroke) { var r = Rect("Stroke", rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); Img(r, Ring, Navy); }
+            var bodyRt = Rect("Body", rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var body = Img(bodyRt, Fill, c);
+            if (stroke) { var r = Rect("Stroke", bodyRt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); Img(r, Ring, Navy); }
             return body;
         }
 

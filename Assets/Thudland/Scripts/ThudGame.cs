@@ -85,7 +85,7 @@ namespace Vibeskill.Thudland
             state = State.Title; titleTime = 0f;
             titleLayer = new GameObject("TitleLayer", typeof(RectTransform)); Stretch(titleLayer.transform);
             var t = titleLayer.transform;
-            UiKit.Label(t, "THUDLAND", UiKit.Display, 150, UiKit.Orange, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(1040, 220), outline: 7f);
+            UiKit.Label(t, "THUDLAND", UiKit.Display, 124, UiKit.Orange, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(1040, 220), outline: 7f);
             UiKit.Label(t, "RAGDOLL SANDBOX", UiKit.UiBlack, 58, UiKit.Cream, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -400), new Vector2(1000, 90), outline: 4f);
             UiKit.Button(t, "PLAY", UiKit.Yellow, new Vector2(0.5f, 0), new Vector2(0, 300), new Vector2(620, 180), StartSandbox, 78);
             UiKit.Label(t, "v" + version, UiKit.Ui, 30, new Color(1, 1, 1, 0.8f), new Vector2(0, 0), new Vector2(0, 0), new Vector2(110, 50), new Vector2(200, 50), TextAnchor.MiddleLeft);
