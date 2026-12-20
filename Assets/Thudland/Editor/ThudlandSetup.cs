@@ -515,7 +515,7 @@ namespace Vibeskill.Thudland.EditorTools
             var opts = new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath }, locationPathName = outPath, target = BuildTarget.Android, options = BuildOptions.None,
-                extraScriptingDefines = new[] { "THUD_ADS", "THUD_IAP" },
+                extraScriptingDefines = new[] { "THUD_ADS" },   // THUD_IAP off until Unity IAP ships Billing 8+ (Play blocks Billing 6.2.1)
             };
             summary = "building";
             var report = BuildPipeline.BuildPlayer(opts);

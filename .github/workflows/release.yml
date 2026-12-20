@@ -56,11 +56,11 @@ jobs:
           ADMOB_IDS_JSON: ${{ secrets.ADMOB_IDS_JSON }}
         run: |
           set -euo pipefail
-          # Google Mobile Ads (+ UMP, External Dependency Manager) from OpenUPM and Unity IAP: release builds only,
-          # so local editor builds stay SDK-free.
+          # Google Mobile Ads (+ UMP, External Dependency Manager) from OpenUPM: release builds only,
+          # so local editor builds stay SDK-free. Unity IAP is left out: 4.12.2 ships Play Billing 6.2.1, which
+          # Play now rejects (needs 8.0.0+). Re-add an IAP version with Billing 8+ for production.
           jq '.scopedRegistries = ((.scopedRegistries // []) + [{"name":"OpenUPM","url":"https://package.openupm.com","scopes":["com.google.ads.mobile","com.google.external-dependency-manager"]}])
-              | .dependencies["com.google.ads.mobile"] = "11.4.0"
-              | .dependencies["com.unity.purchasing"] = "4.12.2"' Packages/manifest.json > /tmp/manifest.json
+              | .dependencies["com.google.ads.mobile"] = "11.4.0"' Packages/manifest.json > /tmp/manifest.json
           mv /tmp/manifest.json Packages/manifest.json
           if [ -n "${ADMOB_IDS_JSON}" ]; then
             printf '%s' "${ADMOB_IDS_JSON}" > Assets/Thudland/Resources/AdIds.json
