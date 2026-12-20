@@ -1,6 +1,6 @@
 # Thudland: Ragdoll Sandbox 3D
 
-`online.vibeskill.ragdoll.sandbox` · Vibeskill LLC · Unity 6000.3.20f1 (URP, IL2CPP, ARM64 + ARMv7, min API 24, target 36).
+`online.vibeskill.ragdoll.sandbox` · Vibeskill LLC · Unity 6000.3.20f1 (URP, IL2CPP, ARM64 + ARMv7, min API 25 (Unity 6.3 floor), target 36).
 
 3D grab-swing-throw ragdoll sandbox with an original hero, "Thud". Style bible and art sources live outside this repo (`D:\MyProjects\vibeskill\games\Thudland\ArtSource\`).
 
