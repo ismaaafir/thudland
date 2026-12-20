@@ -34,14 +34,17 @@ namespace Vibeskill.Thudland
             return lt;
         }
 
+        public static System.Action OpenSkins;
+
         public static void Show(Transform canvas, System.Action<string> toast)
         {
             var lt = Layer(canvas, "Menu", out var layer);
-            var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(860, 1360));
+            var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(860, 1520));
             var ct = card.transform;
             UiKit.Label(ct, "MENU", UiKit.Display, 60, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -90), new Vector2(760, 100));
             float y = -230;
             void Row(string label, Color c, System.Action a, int size = 40) { UiKit.Button(ct, label, c, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(680, 132), a, size); y -= 160; }
+            Row("SKINS", UiKit.Orange, () => { Object.Destroy(layer); OpenSkins?.Invoke(); });
             Row("SAVE SCENE", UiKit.Yellow, () => { Object.Destroy(layer); SceneStore.ShowPicker(canvas, true, toast); });
             Row("LOAD SCENE", UiKit.Yellow, () => { Object.Destroy(layer); SceneStore.ShowPicker(canvas, false, toast); });
             Text soundLabel = null, vibeLabel = null;

@@ -28,6 +28,7 @@ namespace Vibeskill.Thudland
         public static string Disasters() => StartSuite("disasters");
         public static string Maps() => StartSuite("maps");
         public static string ProgressSuite() => StartSuite("progress");
+        public static string SkinsSuite() => StartSuite("skins");
 
         static string StartSuite(string suite)
         {
@@ -81,6 +82,7 @@ namespace Vibeskill.Thudland
             if (suite == "all" || suite == "disasters") yield return DisastersRun();
             if (suite == "all" || suite == "maps") yield return MapsRun();
             if (suite == "progress") yield return ProgressRun();
+            if (suite == "skins") yield return SkinsRun();
             report.Add($"errors: {errors.Count}");
             report.AddRange(errors.Distinct().Take(40));
             File.WriteAllText(Path.Combine(BridgeDir, "devtest.txt"), string.Join("\n", report) + "\n");
@@ -292,6 +294,38 @@ namespace Vibeskill.Thudland
             }
             var menu = typeof(ThudGame).GetMethod("ShowMenu", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             menu?.Invoke(game, null); yield return new WaitForSeconds(0.4f); Shot("progress_menu");
+        }
+
+        IEnumerator SkinsRun()
+        {
+            PlayerPrefs.SetInt("stars", 5); PlayerPrefs.DeleteKey("skin_ad_9"); PlayerPrefs.Save();
+            int unlocked = Enumerable.Range(0, Skins.All.Length).Count(Skins.Unlocked);
+            report.Add($"skins: {Skins.All.Length}, unlocked with 5 stars: {unlocked} (expect 6 free + 2)");
+            Settings.OpenSkins?.Invoke(); yield return new WaitForSeconds(0.5f); Shot("skins_picker");
+            var picker = GameObject.Find("Skins"); if (picker != null) Destroy(picker);
+            var rig = CameraRig.Instance; float d0 = rig.distance, p0 = rig.pitch, y0 = rig.yaw; rig.distance = 3.4f; rig.pitch = 10f;
+            report.Add($"hero frozen at spawn: {Targets.Hero.Frozen}");   // the suite runs before any throw: Thud still stands at spawn
+            foreach (int i in new[] { 1, 2, 3, 5, 6, 7, 8, 9, 14 })
+            {
+                Skins.Apply(Targets.Hero, i);
+                var hat = Targets.Hero.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Hat");
+                string hatInfo = hat != null ? $"hat at {hat.position.y - Targets.Hero.pelvis.position.y:F2} m above pelvis" : "no hat";
+                report.Add($"skin {i} {Skins.All[i].name}: {hatInfo}, current {Skins.Current}");
+                rig.yaw = y0; yield return new WaitForSeconds(1.2f); Shot($"skin_{i:00}a");
+                rig.yaw = y0 + 180f; yield return new WaitForSeconds(1.2f); Shot($"skin_{i:00}b");
+            }
+            rig.yaw = y0; Targets.Hero.Release(Vector3.zero);
+            // a hat must stay on through a hard fling
+            Targets.Hero.AddImpulse((Vector3.up * 14f + Vector3.right * 8f) * Targets.Hero.TotalMass);
+            yield return new WaitForSeconds(2.5f);
+            var h2 = Targets.Hero.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Hat");
+            report.Add($"after fling: hat still on {h2 != null}");
+            // locked skin through the rewarded stub
+            bool lockedBefore = !Skins.Unlocked(16);
+            Ads.I.ShowRewarded("skin_16", () => { PlayerPrefs.SetInt("skin_ad_16", 1); Skins.Apply(Targets.Hero, 16); });
+            report.Add($"rewarded skin 16: locked before {lockedBefore}, unlocked after {Skins.Unlocked(16)}, current {Skins.Current}");
+            Skins.Apply(Targets.Hero, 0); PlayerPrefs.DeleteKey("skin_ad_16"); PlayerPrefs.SetInt("stars", 0); PlayerPrefs.Save();
+            rig.distance = d0; rig.pitch = p0;
         }
 
         IEnumerator MapsRun()

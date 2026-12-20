@@ -59,4 +59,10 @@ Pre-registration was submitted for review on 20 Dec 2026, 14:12. Once Google app
     - under-13 answers are child-directed and G-rated; 13–17 are non-personalised;
     - an editor stub keeps the flows testable.
   - **Review ask:** once, from session 3, after an unlock, 30 s or more after an ad; it opens the store page.
-  - **Still open:** hero skins (6 free, 12 unlockable) and the M5 quality work.
+  - **Still open (then):** hero skins and the M5 quality work.
+- **20 Dec, hero skins.**
+  - 9 vinyl hats modelled in Blender (party, cap, crown, cowboy, viking, chef, beanie, propeller, top hat). Each has its origin at Thud's neck pivot and sits under the Head node at local identity.
+  - 18 skins = hat + shorts and boots colours. 6 are free; 12 unlock at 2, 4 ... 24 goal stars, or at once with an opt-in rewarded video.
+  - SKINS picker in MENU with rendered portraits. The choice is saved; the hat stays on through hard flings.
+  - SkinsSuite: 0 errors.
+  - **Still open:** M5 quality work.

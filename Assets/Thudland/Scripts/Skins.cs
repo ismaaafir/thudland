@@ -1,0 +1,133 @@
+// Thudland — hero skins: a hat (child of Thud's Head) plus shorts and boots colours. 6 are free; 12 unlock with
+// goal stars (★2, ★4, ... ★24) or right away with an opt-in rewarded video. Choice and unlocks are saved locally.
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Vibeskill.Thudland
+{
+    public static class Skins
+    {
+        public sealed class Skin { public string name, hat, shorts, boots; }
+        public static readonly Skin[] All =
+        {
+            S("Classic", "", "#22B8E0", "#1B2A4A"), S("Party", "hat_party", "#FFD23F", "#1B2A4A"), S("Sporty", "hat_cap", "#22B8E0", "#1B2A4A"),
+            S("Cozy", "hat_beanie", "#FF7A1A", "#3A4E73"), S("Chef", "hat_chef", "#FFF4E2", "#1B2A4A"), S("Cowboy", "hat_cowboy", "#B9835A", "#8A5E40"),
+            S("Royal", "hat_crown", "#FFD23F", "#F2B620"), S("Viking", "hat_viking", "#3A4E73", "#8A5E40"), S("Whirly", "hat_propeller", "#22B8E0", "#FF7A1A"),
+            S("Fancy", "hat_tophat", "#1B2A4A", "#1B2A4A"), S("Golden Party", "hat_party", "#F2B620", "#F2B620"), S("Sunset Cap", "hat_cap", "#FF7A1A", "#FF5F2E"),
+            S("Snow Beanie", "hat_beanie", "#FFF4E2", "#22B8E0"), S("Rodeo", "hat_cowboy", "#FF7A1A", "#1B2A4A"), S("Ice King", "hat_crown", "#BFEAFF", "#22B8E0"),
+            S("Night Chef", "hat_chef", "#1B2A4A", "#1B2A4A"), S("Sky Whirly", "hat_propeller", "#BFEAFF", "#FFD23F"), S("Gentle Thud", "hat_tophat", "#FFF4E2", "#3A4E73"),
+        };
+        static Skin S(string n, string h, string s, string b) => new Skin { name = n, hat = h, shorts = s, boots = b };
+        public const int FreeCount = 6;
+
+        public static int Current { get => PlayerPrefs.GetInt("skin", 0); private set { PlayerPrefs.SetInt("skin", value); PlayerPrefs.Save(); } }
+        public static int StarsNeeded(int i) => i < FreeCount ? 0 : (i - FreeCount + 1) * 2;
+        public static bool Unlocked(int i) => i < FreeCount || Goals.Stars >= StarsNeeded(i) || PlayerPrefs.GetInt("skin_ad_" + i, 0) == 1;
+
+        public static void Apply(RagdollBody hero, int i)
+        {
+            if (hero == null || i < 0 || i >= All.Length) return;
+            ApplyTo(hero.gameObject, i, false);
+            Current = i;
+        }
+
+#if UNITY_EDITOR
+        public static void ApplyEditor(GameObject hero, int i) => ApplyTo(hero, i, true);
+#endif
+
+        static void ApplyTo(GameObject heroGo, int i, bool editor)
+        {
+            var hero = heroGo;
+            var skin = All[i];
+            var head = Find(hero.transform, "Head");
+            if (head != null)
+            {
+                var old = head.Find("Hat"); if (old != null) { if (editor) Object.DestroyImmediate(old.gameObject); else Object.Destroy(old.gameObject); }
+                if (!string.IsNullOrEmpty(skin.hat))
+                {
+                    var prefab = Resources.Load<GameObject>("Hats/" + skin.hat);
+                    if (prefab != null)
+                    {
+                        var h = Object.Instantiate(prefab, head, false); h.name = "Hat";
+                        h.transform.localPosition = Vector3.zero; h.transform.localRotation = Quaternion.identity;
+                        foreach (var c in h.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+                    }
+                }
+            }
+            var block = new MaterialPropertyBlock();
+            foreach (var r in hero.GetComponentsInChildren<Renderer>())
+            {
+                if (head != null && r.transform != head && r.transform.IsChildOf(head)) continue;   // the hat keeps its own colours
+                var mats = r.sharedMaterials;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    if (mats[m] == null) continue;
+                    string n = mats[m].name;
+                    string hex = n.StartsWith("Thud_Teal") ? skin.shorts : n.StartsWith("Thud_Navy") ? skin.boots : null;
+                    if (hex == null) continue;
+                    r.GetPropertyBlock(block, m);
+                    block.SetColor("_BaseColor", UiKit.Hex(hex));
+                    r.SetPropertyBlock(block, m);
+                }
+            }
+        }
+
+        static Transform Find(Transform t, string n)
+        {
+            if (t.name == n) return t;
+            foreach (Transform c in t) { var f = Find(c, n); if (f != null) return f; }
+            return null;
+        }
+
+        /// <summary>Skin picker: 3 columns of portraits; locked ones show the stars needed or a video offer.</summary>
+        public static void ShowPicker(Transform canvas, RagdollBody hero, System.Action<string> toast)
+        {
+            var layer = new GameObject("Skins", typeof(RectTransform));
+            var lt = (RectTransform)layer.transform; lt.SetParent(canvas, false);
+            lt.anchorMin = Vector2.zero; lt.anchorMax = Vector2.one; lt.offsetMin = lt.offsetMax = Vector2.zero;
+            var dim = UiKit.Rect("Dim", lt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            dim.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.6f);
+            dim.gameObject.AddComponent<Button>().onClick.AddListener(() => Object.Destroy(layer));
+            var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(980, 1560));
+            var ct = card.transform;
+            UiKit.Label(ct, "SKINS  ·  ★ " + Goals.Stars, UiKit.Display, 52, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -80), new Vector2(900, 90));
+            var view = UiKit.Rect("View", ct, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0, 40), new Vector2(-40, -380));
+            view.gameObject.AddComponent<RectMask2D>();
+            var vimg = view.gameObject.AddComponent<Image>(); vimg.color = new Color(1, 1, 1, 0.001f);
+            var content = UiKit.Rect("Content", view, new Vector2(0, 1), new Vector2(1, 1), Vector2.zero, new Vector2(0, 0));
+            content.pivot = new Vector2(0.5f, 1);
+            var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = content; sr.horizontal = false; sr.vertical = true; sr.movementType = ScrollRect.MovementType.Elastic;
+            const float tw = 290f, th = 330f;
+            for (int i = 0; i < All.Length; i++)
+            {
+                int idx = i; int col = i % 3, row = i / 3;
+                var tile = UiKit.Rect("Skin" + i, content, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2((col - 1) * (tw + 16), -th / 2 - 10 - row * (th + 16)), new Vector2(tw, th));
+                bool unlocked = Unlocked(i), current = Current == i;
+                var face = UiKit.Panel(tile, current ? UiKit.Yellow : UiKit.Hex("#FFFFFF"), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                var spr = Resources.Load<Sprite>($"Skins/skin_{i:00}");
+                if (spr != null)
+                {
+                    var img = UiKit.Rect("Portrait", face.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -120), new Vector2(220, 220)).gameObject.AddComponent<Image>();
+                    img.sprite = spr; img.preserveAspect = true; img.raycastTarget = false; if (!unlocked) img.color = new Color(1, 1, 1, 0.45f);
+                }
+                UiKit.Label(face.transform, All[i].name, UiKit.UiBlack, 30, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 44), new Vector2(-16, 50));
+                if (!unlocked)
+                {
+                    var pill = UiKit.Panel(face.transform, UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -130), new Vector2(190, 70));
+                    UiKit.Label(pill.transform, "★" + StarsNeeded(i) + " / AD", UiKit.Display, 26, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(0, 2), Vector2.zero);
+                }
+                var b = tile.gameObject.AddComponent<Button>(); b.targetGraphic = face; b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() =>
+                {
+                    if (Unlocked(idx)) { Apply(hero, idx); Fx.PlayUi("chime"); Object.Destroy(layer); toast?.Invoke(All[idx].name.ToUpperInvariant() + "!"); return; }
+                    if (Ads.I == null || !Ads.I.ShowRewarded("skin_" + idx, () => { PlayerPrefs.SetInt("skin_ad_" + idx, 1); Apply(hero, idx); toast?.Invoke(All[idx].name.ToUpperInvariant() + "!"); }))
+                        toast?.Invoke($"Win {StarsNeeded(idx)} goal stars, or try a video soon");
+                    Object.Destroy(layer);
+                });
+            }
+            content.sizeDelta = new Vector2(0, 20 + ((All.Length + 2) / 3) * (th + 16));
+            UiKit.Button(ct, "CLOSE", UiKit.Orange, new Vector2(0.5f, 0), new Vector2(0, 90), new Vector2(420, 120), () => Object.Destroy(layer), 40);
+            Ads.I?.WarmRewarded("skins");
+        }
+    }
+}

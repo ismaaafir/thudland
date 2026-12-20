@@ -49,6 +49,8 @@ namespace Vibeskill.Thudland
             ui = UiKit.MakeCanvas("UI", 10);
             maps = GetComponent<MapManager>();
             if (maps != null) maps.Load(MapManager.Saved);
+            Skins.Apply(hero, Skins.Current);
+            Settings.OpenSkins = () => Skins.ShowPicker(ui.transform, hero, Toast);
             hero.Freeze();
             PlaceHeroAtSpawn();
             grab.enabled = false;

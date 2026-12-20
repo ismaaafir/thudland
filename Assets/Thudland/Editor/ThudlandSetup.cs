@@ -38,6 +38,7 @@ namespace Vibeskill.Thudland.EditorTools
             var mats = BuildMaterials();
             Notes.Append(ThudlandItems.Build()).Append("; ");
             var heroPrefab = BuildHeroPrefab(mats);
+            Notes.Append(ThudlandSkins.Build(heroPrefab, HeroFbx)).Append("; ");
             var roomPrefab = BuildRoomPrefab(mats);           // the 0.0.x room; 1.0 plays on the four maps
             Notes.Append(ThudlandMaps.Build()).Append("; ");
             BuildScene(heroPrefab, roomPrefab);
