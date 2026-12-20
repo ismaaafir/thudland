@@ -402,12 +402,12 @@ namespace Vibeskill.Thudland.EditorTools
 
             var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)) { tag = "MainCamera" };
             var cam = camGo.GetComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Hex("#9FE3F7"); cam.fieldOfView = 40f;
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Hex("#9FE3F7"); cam.fieldOfView = 52f;   // 40 gave a ~24° horizontal view in portrait
             cam.nearClipPlane = 0.1f; cam.farClipPlane = 80f;
             var rig = camGo.AddComponent<CameraRig>();
             var body = hero.GetComponent<RagdollBody>();
             rig.target = body != null && body.pelvis != null ? body.pelvis.transform : hero.transform;
-            rig.yaw = yaw; rig.pitch = 18f; rig.distance = 6.2f;
+            rig.yaw = yaw; rig.pitch = 24f; rig.distance = 8.5f;
             var grab = camGo.AddComponent<GrabThrow>(); grab.cam = cam; grab.rig = rig;
 
             var game = new GameObject("Game").AddComponent<ThudGame>();
