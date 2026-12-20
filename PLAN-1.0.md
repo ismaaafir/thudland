@@ -65,4 +65,10 @@ Pre-registration was submitted for review on 20 Dec 2026, 14:12. Once Google app
   - 18 skins = hat + shorts and boots colours. 6 are free; 12 unlock at 2, 4 ... 24 goal stars, or at once with an opt-in rewarded video.
   - SKINS picker in MENU with rendered portraits. The choice is saved; the hat stays on through hard flings.
   - SkinsSuite: 0 errors.
-  - **Still open:** M5 quality work.
+  - **Still open (then):** M5 quality work.
+- **20 Dec, promo video (M6 early).**
+  - `DevTest.Trailer` / `TrailerWide` record frame-locked clips in the editor at 30 fps: punch into dominoes, bull charge, kart crash, tornado, meteor rain, black hole, tsunami, plus one clip with the real HUD.
+  - `Tools/Trailer/compose.py` cuts them on the laptop VM with ffmpeg. It adds brand-font captions, an end card ("Search THUDLAND on Google Play"), original synthesised music (`music.py`) and the game's own SFX.
+  - Output: `PLAY-UPLOAD/release-1.0/video/` (1080x1920, 29.7 s and 1920x1080, 26.5 s). Not uploaded to YouTube yet.
+  - Local Android builds on the laptop fail: Unity misreads platform-tools 37.0.1 as 0.0 and tries an elevated sdkmanager run. Device test builds stay on GitHub Actions (x86test).
+  - **Still open:** M5 device QA (needs a CI build), store screenshot refresh with real captures, ASO and App gates.

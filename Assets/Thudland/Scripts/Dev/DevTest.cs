@@ -29,6 +29,8 @@ namespace Vibeskill.Thudland
         public static string Maps() => StartSuite("maps");
         public static string ProgressSuite() => StartSuite("progress");
         public static string SkinsSuite() => StartSuite("skins");
+        public static string Trailer() => StartSuite("trailer");          // 9:16 frames
+        public static string TrailerWide() => StartSuite("trailerwide");  // 16:9 frames
 
         static string StartSuite(string suite)
         {
@@ -83,6 +85,7 @@ namespace Vibeskill.Thudland
             if (suite == "all" || suite == "maps") yield return MapsRun();
             if (suite == "progress") yield return ProgressRun();
             if (suite == "skins") yield return SkinsRun();
+            if (suite == "trailer" || suite == "trailerwide") yield return TrailerRun(suite == "trailerwide");
             report.Add($"errors: {errors.Count}");
             report.AddRange(errors.Distinct().Take(40));
             File.WriteAllText(Path.Combine(BridgeDir, "devtest.txt"), string.Join("\n", report) + "\n");
@@ -326,6 +329,166 @@ namespace Vibeskill.Thudland
             report.Add($"rewarded skin 16: locked before {lockedBefore}, unlocked after {Skins.Unlocked(16)}, current {Skins.Current}");
             Skins.Apply(Targets.Hero, 0); PlayerPrefs.DeleteKey("skin_ad_16"); PlayerPrefs.SetInt("stars", 0); PlayerPrefs.Save();
             rig.distance = d0; rig.pitch = p0;
+        }
+
+        // ---------------- trailer capture ----------------
+        // Frame-locked capture (Time.captureFramerate = 30): every rendered frame is 1/30 s of game time, written as
+        // JPEG to Bridge/trailer/<wide|tall>/<shot>/0000.jpg. The cut, captions and end card are put together outside.
+        int capW, capH; string capDir; bool capUi;
+
+        IEnumerator Clip(string shot, float seconds, System.Action<int> perFrame = null)
+        {
+            string dir = Path.Combine(capDir, shot); Directory.CreateDirectory(dir);
+            foreach (var f in Directory.GetFiles(dir, "*.jpg")) File.Delete(f);
+            int n = Mathf.RoundToInt(seconds * 30f);
+            for (int i = 0; i < n; i++)
+            {
+                perFrame?.Invoke(i);
+                yield return new WaitForEndOfFrame();
+                Frame(Path.Combine(dir, i.ToString("0000") + ".jpg"));
+            }
+            report.Add($"clip {shot}: {n} frames");
+        }
+
+        void Frame(string path)
+        {
+            var cam = Camera.main; if (cam == null) return;
+            var rt = RenderTexture.GetTemporary(capW, capH, 24, RenderTextureFormat.ARGB32);
+            Canvas[] canvases = capUi ? FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay).ToArray() : new Canvas[0];
+            foreach (var c in canvases) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 0.5f; }
+            var prev = cam.targetTexture; cam.targetTexture = rt; cam.aspect = capW / (float)capH;
+            if (capUi) Canvas.ForceUpdateCanvases();
+            cam.Render();
+            var tex = new Texture2D(capW, capH, TextureFormat.RGB24, false);
+            var old = RenderTexture.active; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, capW, capH), 0, 0); tex.Apply(); RenderTexture.active = old;
+            cam.targetTexture = prev; cam.ResetAspect();
+            foreach (var c in canvases) { c.renderMode = RenderMode.ScreenSpaceOverlay; c.worldCamera = null; }
+            RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(path, tex.EncodeToJPG(92));
+            Destroy(tex);
+        }
+
+        void SetUi(bool on)
+        {
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.isRootCanvas && c.gameObject.name != "Skins") c.enabled = on;
+        }
+
+        IEnumerator Scene(string map, float dist, float pitch, float yawOff = 0f)
+        {
+            if (Disaster.Current != null) Disaster.Current.Stop(false);
+            if (DriveMode.Active) DriveMode.Instance.Exit(false);
+            MapManager.Instance.Load(map, false);
+            yield return null;
+            ResetHero();
+            var rig = CameraRig.Instance; rig.distance = dist; rig.pitch = pitch; rig.yaw = trailerYaw + yawOff;
+            yield return new WaitForSeconds(1.2f);
+        }
+        float trailerYaw;
+
+        Vector3 CamFwd { get { var f = Camera.main.transform.forward; f.y = 0; return f.normalized; } }
+        Vector3 CamRight { get { var r = Camera.main.transform.right; r.y = 0; return r.normalized; } }
+
+        IEnumerator TrailerRun(bool wide)
+        {
+            capW = wide ? 1920 : 1080; capH = wide ? 1080 : 1920; capUi = false;
+            capDir = Path.Combine(BridgeDir, "trailer", wide ? "wide" : "tall");
+            Directory.CreateDirectory(capDir);
+            PlayerPrefs.SetString("unlocked", string.Join(",", Progress.Order)); PlayerPrefs.Save();   // everything open for the cut
+            typeof(Progress).GetField("unlocked", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.SetValue(null, null);
+            int reviewAsked = PlayerPrefs.GetInt("review_asked", 0); PlayerPrefs.SetInt("review_asked", 1);   // no review card in the cut
+            Skins.Apply(Targets.Hero, 0);
+            SetUi(false);
+            var rig = CameraRig.Instance; float d0 = rig.distance, p0 = rig.pitch; trailerYaw = rig.yaw;
+            float wideDist = wide ? 0.8f : 1f;
+            Time.captureFramerate = 30;
+
+            // 1. hook: the spring glove punches Thud into a row of dominoes
+            yield return Scene("toy_park", 6.5f * wideDist, 14f);
+            Vector3 hp = HeroPos; hp.y = 0;
+            var glove = Item.Spawn("spring_glove", hp - CamRight * 1.6f + Vector3.up * 1.2f, Quaternion.LookRotation(CamRight));
+            for (int i = 0; i < 10; i++) Item.Spawn("domino", hp + CamRight * (1.4f + i * 0.55f) + CamFwd * 0.3f, Quaternion.LookRotation(CamRight), false);
+            yield return new WaitForSeconds(1.2f);
+            yield return Clip("01_punch", 3.2f, f => { if (f == 8) glove?.Activate(); });
+
+            // 2. the bull charges
+            yield return Scene("farm", 7f * wideDist, 16f, 25f);
+            hp = HeroPos; hp.y = 0;
+            var bull = Item.Spawn("bull", hp + CamRight * 5f + CamFwd * 1.5f, Quaternion.LookRotation(-CamRight));
+            yield return new WaitForSeconds(2.0f);
+            yield return Clip("02_bull", 3.4f, f => { if (f == 4) bull?.Activate(); });
+
+            // 3. go-kart: drive, crash, fly
+            yield return Scene("toy_park", 8f * wideDist, 20f, -30f);
+            hp = HeroPos; hp.y = 0;
+            var kart = Item.Spawn("go_kart", hp + CamFwd * 1.5f + Vector3.up * 0.2f, Quaternion.LookRotation(CamFwd));
+            Item.Spawn("ramp", hp + CamFwd * 8f, Quaternion.LookRotation(-CamFwd));
+            for (int i = 0; i < 4; i++) Item.Spawn("foam_block", hp + CamFwd * 12.5f + CamRight * (i - 1.5f) * 0.9f + Vector3.up * 0.4f, Quaternion.identity, false);
+            yield return new WaitForSeconds(1.5f);
+            kart?.Activate(); yield return new WaitForSeconds(0.5f);
+            DriveMode.Instance.SetInput(new Vector2(0f, 1f), 6f);
+            yield return Clip("03_kart", 4.2f);
+            if (DriveMode.Active) DriveMode.Instance.Exit(false);
+
+            // 4. tornado in the toy park, with toys and props around
+            yield return Scene("toy_park", 11f * wideDist, 22f, 10f);
+            hp = HeroPos; hp.y = 0;
+            string[] stuff = { "crate", "beach_ball", "barrel", "foam_block", "present", "hay_bale", "beach_ball", "crate" };
+            for (int i = 0; i < stuff.Length; i++) Item.Spawn(stuff[i], hp + Quaternion.Euler(0, i * 45f, 0) * Vector3.forward * 3.2f + Vector3.up * 0.6f, Quaternion.Euler(0, i * 40f, 0), false);
+            yield return new WaitForSeconds(1.5f);
+            Disaster.Begin("tornado");
+            yield return Clip("04_tornado", 4.5f);
+
+            // 5. meteor rain on Snow Town
+            yield return Scene("snow_town", 12f * wideDist, 24f, -15f);
+            hp = HeroPos; hp.y = 0;
+            for (int i = 0; i < 6; i++) Item.Spawn(i % 2 == 0 ? "crate" : "present", hp + Quaternion.Euler(0, i * 60f + 20f, 0) * Vector3.forward * 4f + Vector3.up * 0.6f, Quaternion.identity, false);
+            yield return new WaitForSeconds(1.2f);
+            Disaster.Begin("meteor_rain");
+            yield return Clip("05_meteors", 4.0f);
+
+            // 6. black hole on the beach
+            yield return Scene("beach_town", 11f * wideDist, 22f, 20f);
+            hp = HeroPos; hp.y = 0;
+            string[] beach = { "beach_ball", "barrel", "crate", "beach_ball", "foam_block", "present", "beach_ball", "barrel", "domino", "domino" };
+            for (int i = 0; i < beach.Length; i++) Item.Spawn(beach[i], hp + Quaternion.Euler(0, i * 36f, 0) * Vector3.forward * (2.5f + (i % 3)) + Vector3.up * 0.6f, Quaternion.Euler(0, i * 50f, 0), false);
+            yield return new WaitForSeconds(1.5f);
+            Disaster.Begin("black_hole");
+            yield return Clip("06_blackhole", 4.0f);
+
+            // 7. tsunami on the farm, with the goat and the ostrich
+            yield return Scene("farm", 12f * wideDist, 20f, -20f);
+            hp = HeroPos; hp.y = 0;
+            Item.Spawn("goat", hp + CamRight * 2.5f, Quaternion.LookRotation(-CamRight));
+            Item.Spawn("ostrich", hp - CamRight * 2.5f, Quaternion.LookRotation(CamRight));
+            yield return new WaitForSeconds(2f);
+            Disaster.Begin("tsunami");
+            yield return Clip("07_tsunami", 4.5f);
+
+            // 8. gameplay with the UI: the item bar and a toy (the store video must show real play)
+            if (Disaster.Current != null) Disaster.Current.Stop(false);
+            if (!wide)
+            {
+                yield return Scene("toy_park", d0, p0);
+                foreach (var t in FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (t != null && t.name == "Review") Destroy(t.gameObject);
+                yield return null;
+                SetUi(true); capUi = true;
+                var bar = FindFirstObjectByType<ItemBar>();
+                var squeak = Catalog.All.First(d => d.id == "toy_hammer");
+                Item spawned = null;
+                yield return Clip("08_ui", 3.5f, f =>
+                {
+                    if (f == 15) { bar.Spawn(squeak); spawned = Item.All.LastOrDefault(x => x != null && x.id == "toy_hammer"); }
+                    if (f == 45) spawned?.Activate();
+                    if (f == 75) spawned?.Activate();
+                });
+                capUi = false;
+            }
+
+            Time.captureFramerate = 0;
+            if (Disaster.Current != null) Disaster.Current.Stop(false);
+            SetUi(true);
+            rig.distance = d0; rig.pitch = p0; rig.yaw = trailerYaw;
+            PlayerPrefs.DeleteKey("unlocked"); PlayerPrefs.SetInt("review_asked", reviewAsked); PlayerPrefs.Save();
         }
 
         IEnumerator MapsRun()

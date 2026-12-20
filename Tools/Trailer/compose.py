@@ -1,0 +1,132 @@
+# Thudland promo video: cuts the frame-locked editor captures, adds captions in the brand font, an end card,
+# original synthesised music and the game's own SFX. Runs on the laptop VM (ffmpeg + Pillow).
+# usage: python3 compose.py <tall|wide> <project_dir> <out.mp4>
+import os, subprocess, sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+mode, proj, out = sys.argv[1], sys.argv[2], sys.argv[3]
+tall = mode == "tall"
+W, H = (1080, 1920) if tall else (1920, 1080)
+B = os.path.join(proj, "Bridge", "trailer")
+MP4 = os.path.join(B, "mp4")
+FONT = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts", "Unbounded-Black.ttf")
+FONT2 = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts", "Nunito-Black.ttf")
+SFX = os.path.join(proj, "Assets", "Thudland", "Resources", "Sfx")
+ICON = os.path.join(proj, "PLAY-UPLOAD", "prereg", "art", "icon-512.png")
+WORK = os.path.join(B, "compose_" + mode); os.makedirs(WORK, exist_ok=True)
+ORANGE, TEAL, YELLOW, NAVY, CREAM = "#FF7A1A", "#22B8E0", "#FFD23F", "#1B2A4A", "#FFF4E2"
+
+# (clip, trim start, length, caption, [(sfx, time in clip after trim, volume)])
+SHOTS = [
+    ("01_punch", 0.0, 2.6, "PUNCH HIM!", [("punch", 0.45, 1.0), ("squeak_1", 0.6, 0.7), ("impact", 1.3, 0.6)]),
+    ("02_bull", 0.5, 2.9, "BULL CHARGE!", [("bull", 0.0, 0.9), ("impact", 0.9, 0.9), ("squeak_0", 1.0, 0.6)]),
+    ("03_kart", 0.0, 3.6, "CRASH KARTS!", [("engine", 0.0, 0.5), ("impact", 1.7, 1.0), ("whoosh", 1.8, 0.7)]),
+    ("04_tornado", 0.3, 3.6, "TORNADOES!", [("wind", 0.2, 0.9), ("whoosh", 1.2, 0.6)]),
+    ("05_meteors", 0.2, 3.4, "METEOR RAIN!", [("boom", 0.9, 0.9), ("boom", 1.9, 0.8), ("boom", 2.8, 0.7)]),
+    ("06_blackhole", 0.0, 3.4, "BLACK HOLES!", [("hum", 0.1, 0.8), ("implode", 2.3, 0.9)]),
+    ("07_tsunami", 0.5, 3.4, "TSUNAMIS!", [("wave", 0.0, 1.0), ("splash", 1.6, 0.8)]),
+]
+if tall:
+    SHOTS.append(("08_ui", 0.3, 3.2, "30 THINGS TO SMASH", [("ui_tap", 0.15, 0.8), ("spawn", 0.25, 0.8), ("squeak_2", 1.25, 0.9), ("squeak_0", 2.25, 0.9)]))
+END = 3.6
+
+def font(path, size): return ImageFont.truetype(path, size)
+
+def caption_png(text, path):
+    size = 104 if tall else 96
+    f = font(FONT, size)
+    while f.getbbox(text)[2] > W * 0.88: size -= 4; f = font(FONT, size)
+    pad = 60
+    bb = f.getbbox(text); tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    im = Image.new("RGBA", (tw + pad * 2, th + pad * 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # drop shadow, then a thick navy stroke and cream fill (brand style)
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).text((pad - bb[0] + 8, pad - bb[1] + 12), text, font=f, fill=(27, 42, 74, 150), stroke_width=12, stroke_fill=(27, 42, 74, 150))
+    im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(6)))
+    d = ImageDraw.Draw(im)
+    d.text((pad - bb[0], pad - bb[1]), text, font=f, fill=CREAM, stroke_width=12, stroke_fill=NAVY)
+    im = im.rotate(3.5, resample=Image.BICUBIC, expand=True)
+    im.save(path)
+    return im.size
+
+def end_card(path):
+    im = Image.new("RGB", (W, H), TEAL)
+    d = ImageDraw.Draw(im)
+    # soft radial light behind the icon
+    glow = Image.new("L", (W, H), 0); gd = ImageDraw.Draw(glow)
+    cx, cy = W // 2, int(H * (0.36 if tall else 0.40))
+    r = int(min(W, H) * 0.42); gd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=120)
+    im.paste(Image.new("RGB", (W, H), "#BFEAFF"), (0, 0), glow.filter(ImageFilter.GaussianBlur(r // 3)))
+    icon = Image.open(ICON).convert("RGBA")
+    isz = int(min(W, H) * (0.42 if tall else 0.40)); icon = icon.resize((isz, isz), Image.LANCZOS)
+    m = Image.new("L", (isz, isz), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, isz - 1, isz - 1), radius=int(isz * 0.22), fill=255)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((cx - isz // 2 + 10, cy - isz // 2 + 22, cx + isz // 2 + 10, cy + isz // 2 + 22), radius=int(isz * 0.22), fill=(27, 42, 74, 110))
+    im = Image.alpha_composite(im.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(14)))
+    im.paste(icon, (cx - isz // 2, cy - isz // 2), m)
+    d = ImageDraw.Draw(im)
+    def ctext(t, y, f, fill, stroke=0):
+        bb = d.textbbox((0, 0), t, font=f, stroke_width=stroke); d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], y), t, font=f, fill=fill, stroke_width=stroke, stroke_fill=NAVY)
+    y = cy + isz // 2 + (70 if tall else 40)
+    ctext("THUDLAND", y, font(FONT, 128 if tall else 104), CREAM, 12)
+    y += 170 if tall else 135
+    ctext("RAGDOLL SANDBOX 3D", y, font(FONT2, 64 if tall else 54), NAVY)
+    y += 130 if tall else 95
+    pill_f = font(FONT2, 48 if tall else 44)
+    t = "Search THUDLAND on Google Play"
+    bb = d.textbbox((0, 0), t, font=pill_f); pw, ph = bb[2] - bb[0] + 90, bb[3] - bb[1] + 56
+    d.rounded_rectangle(((W - pw) // 2, y + 8, (W + pw) // 2, y + ph + 8), radius=ph // 2, fill=NAVY)
+    d.rounded_rectangle(((W - pw) // 2, y, (W + pw) // 2, y + ph), radius=ph // 2, fill=YELLOW, outline=NAVY, width=6)
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], y + 28 - bb[1]), t, font=pill_f, fill=NAVY)
+    im.convert("RGB").save(path)
+
+# ---- build inputs
+inputs, vf, t = [], [], 0.0
+caps = []
+for i, (clip, ss, ln, cap, sfx) in enumerate(SHOTS):
+    inputs += ["-ss", f"{ss}", "-t", f"{ln}", "-i", os.path.join(MP4, f"{mode}_{clip}.mp4")]
+    vf.append(f"[{i}:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[v{i}]")
+    p = os.path.join(WORK, f"cap{i}.png"); size = caption_png(cap, p)
+    caps.append((p, t + 0.08, t + ln - 0.05, size, 0.235 if clip == "08_ui" else (0.16 if tall else 0.10)))
+    t += ln
+nclip = len(SHOTS)
+endp = os.path.join(WORK, "end.png"); end_card(endp)
+inputs += ["-loop", "1", "-t", f"{END}", "-i", endp]
+vf.append(f"[{nclip}:v]scale={int(W*1.06)}:-1,zoompan=z='1.0':x='(iw-{W})/2':y='(ih-{H})/2':d=1:s={W}x{H}:fps=30,setsar=1,format=yuv420p,fade=in:st=0:d=0.25:color=white[v{nclip}]")
+total = t + END
+vf.append("".join(f"[v{i}]" for i in range(nclip + 1)) + f"concat=n={nclip + 1}:v=1:a=0[base]")
+last = "base"; idx = nclip + 1
+for k, (p, a, b, (cw, ch), yf) in enumerate(caps):
+    inputs += ["-loop", "1", "-t", f"{b - a:.2f}", "-i", p]
+    x = f"(W-w)/2"; y = f"{int(H * yf)}"
+    # pop: scale 0.55 -> 1.1 -> 1.0 over the first 0.25 s
+    vf.append(f"[{idx}:v]format=rgba,scale=w='trunc({cw}*if(lt(t,0.12),0.55+t/0.12*0.55,if(lt(t,0.25),1.1-(t-0.12)/0.13*0.1,1))/2)*2':h=-2:eval=frame,fade=out:st={b - a - 0.12:.2f}:d=0.12:alpha=1,setpts=PTS+{a:.3f}/TB[c{k}]")
+    vf.append(f"[{last}][c{k}]overlay=x='{x}':y='{y}':eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[o{k}]")
+    last = f"o{k}"; idx += 1
+vf.append(f"[{last}]tpad=stop_mode=clone:stop_duration=2,trim=0:{total:.2f},fade=out:st={total - 0.4:.2f}:d=0.4[vout]")
+# ---- audio: music + SFX at their times
+music = os.path.join(B, "music.wav")
+inputs += ["-i", music]; mi = idx; idx += 1
+af = [f"[{mi}:a]volume=0.62,atrim=0:{total:.2f},afade=out:st={total - 1.2:.2f}:d=1.2[mus]"]
+mixes = ["[mus]"]; t = 0.0
+for (clip, ss, ln, cap, sfx) in SHOTS:
+    for (name, at, vol) in sfx:
+        path = os.path.join(SFX, name + ".wav")
+        if not os.path.exists(path): print("missing sfx", name); continue
+        inputs += ["-i", path]
+        ms = int((t + at) * 1000)
+        af.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume={vol},adelay={ms}|{ms}[s{idx}]")
+        mixes.append(f"[s{idx}]"); idx += 1
+    t += ln
+chime = os.path.join(SFX, "chime.wav")
+if os.path.exists(chime):
+    inputs += ["-i", chime]; ms = int(t * 1000)
+    af.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume=0.9,adelay={ms}|{ms}[s{idx}]"); mixes.append(f"[s{idx}]"); idx += 1
+af.append("".join(mixes) + f"amix=inputs={len(mixes)}:normalize=0:duration=first,alimiter=limit=0.95[aout]")
+graph = ";".join(vf + af)
+open(os.path.join(WORK, "graph.txt"), "w").write(graph)
+cmd = ["ffmpeg", "-y", "-loglevel", "error"] + inputs + ["-filter_complex_script", os.path.join(WORK, "graph.txt"),
+       "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+       "-c:a", "aac", "-b:a", "160k", "-r", "30", "-movflags", "+faststart", "-t", f"{total:.2f}", out]
+r = subprocess.run(cmd, capture_output=True, text=True)
+print("ffmpeg rc", r.returncode, r.stderr[-1500:])
+print("duration", round(total, 2))
