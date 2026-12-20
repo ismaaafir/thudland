@@ -58,7 +58,7 @@ namespace Vibeskill.Thudland.EditorTools
             PlayerSettings.SetApplicationIdentifier(android, Package);
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
-            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25; // Unity 6.3 minimum
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = false;
@@ -352,7 +352,8 @@ namespace Vibeskill.Thudland.EditorTools
                 else if (n == "Ramp") { var mc = t.gameObject.AddComponent<MeshCollider>(); mc.convex = true; mc.sharedMaterial = prop; t.gameObject.isStatic = true; }
                 else if (n == "Trampoline")
                 {
-                    var mc = t.gameObject.AddComponent<MeshCollider>(); mc.convex = true;
+                    // box from mesh bounds: the round frame is over the 256-poly convex limit
+                    var bc = t.gameObject.AddComponent<BoxCollider>(); bc.center = mesh.bounds.center; bc.size = mesh.bounds.size;
                     var tr = t.gameObject.AddComponent<Trampoline>(); tr.mat = Find(t, "TrampolineMat");
                 }
             }

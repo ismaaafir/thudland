@@ -7,6 +7,6 @@ android {
     namespace 'online.vibeskill.thudland.manifest'
     compileSdk 36
     defaultConfig {
-        minSdk 24
+        minSdk 25
     }
 }
