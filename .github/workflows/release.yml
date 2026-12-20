@@ -22,7 +22,7 @@ on:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false   # release and x86 test runs queue instead of cancelling each other
 
 permissions:
   contents: write   # publishes ci-report and out-release / out-test branches
