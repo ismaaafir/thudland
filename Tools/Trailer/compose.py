@@ -7,8 +7,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 mode, proj, out = sys.argv[1], sys.argv[2], sys.argv[3]
 tall = mode == "tall"
 W, H = (1080, 1920) if tall else (1920, 1080)
-B = os.path.join(proj, "Bridge", "trailer")
-MP4 = os.path.join(B, "mp4")
+B = os.path.join(proj, "Bridge", "trailer2")
+CLIPS = os.path.join(B, mode)
 FONT = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts", "Unbounded-Black.ttf")
 FONT2 = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts", "Nunito-Black.ttf")
 SFX = os.path.join(proj, "Assets", "Thudland", "Resources", "Sfx")
@@ -18,17 +18,18 @@ ORANGE, TEAL, YELLOW, NAVY, CREAM = "#FF7A1A", "#22B8E0", "#FFD23F", "#1B2A4A", 
 
 # (clip, trim start, length, caption, [(sfx, time in clip after trim, volume)])
 SHOTS = [
-    ("01_punch", 0.0, 2.6, "PUNCH HIM!", [("punch", 0.45, 1.0), ("squeak_1", 0.6, 0.7), ("impact", 1.3, 0.6)]),
-    ("02_bull", 0.5, 2.9, "BULL CHARGE!", [("bull", 0.0, 0.9), ("impact", 0.9, 0.9), ("squeak_0", 1.0, 0.6)]),
-    ("03_kart", 0.0, 3.6, "CRASH KARTS!", [("engine", 0.0, 0.5), ("impact", 1.7, 1.0), ("whoosh", 1.8, 0.7)]),
-    ("04_tornado", 0.3, 3.6, "TORNADOES!", [("wind", 0.2, 0.9), ("whoosh", 1.2, 0.6)]),
-    ("05_meteors", 0.2, 3.4, "METEOR RAIN!", [("boom", 0.9, 0.9), ("boom", 1.9, 0.8), ("boom", 2.8, 0.7)]),
-    ("06_blackhole", 0.0, 3.4, "BLACK HOLES!", [("hum", 0.1, 0.8), ("implode", 2.3, 0.9)]),
-    ("07_tsunami", 0.5, 3.4, "TSUNAMIS!", [("wave", 0.0, 1.0), ("splash", 1.6, 0.8)]),
+    ("01_punch", 0.0, 2.1, "PUNCH HIM!", [("squeak_1", 0.0, 0.5), ("punch", 0.36, 1.0), ("squeak_0", 0.5, 0.7), ("impact", 0.8, 0.8)]),
+    ("02_bull", 0.45, 2.1, "BULL CHARGE!", [("bull", 0.0, 0.9), ("impact", 0.75, 0.9), ("squeak_0", 0.85, 0.6)]),
+    ("03_kart", 0.25, 2.2, "CRASH KARTS!", [("engine", 0.0, 0.5), ("impact", 1.25, 1.0), ("whoosh", 1.3, 0.7)]),
+    ("04_tornado", 0.0, 1.9, "TORNADOES!", [("wind", 0.0, 0.9), ("whoosh", 0.8, 0.6)]),
+    ("05_meteors", 0.35, 2.1, "METEOR RAIN!", [("whistle", 0.0, 0.4), ("boom", 0.75, 0.9), ("boom", 1.5, 0.7)]),
+    ("06_blackhole", 0.0, 2.1, "BLACK HOLES!", [("hum", 0.0, 0.8), ("implode", 1.3, 0.8)]),
+    ("07_tsunami", 0.0, 1.65, "TSUNAMIS!", [("wave", 0.0, 1.0), ("splash", 0.9, 0.8)]),
+    ("08_skins", 0.0, 2.3, "DRESS HIM UP!", [("ui_tap", 0.4 * i, 0.8) for i in range(6)] + [("pop", 0.4 * i + 0.03, 0.6) for i in range(6)]),
 ]
 if tall:
-    SHOTS.append(("08_ui", 0.3, 3.2, "30 THINGS TO SMASH", [("ui_tap", 0.15, 0.8), ("spawn", 0.25, 0.8), ("squeak_2", 1.25, 0.9), ("squeak_0", 2.25, 0.9)]))
-END = 3.6
+    SHOTS.append(("09_ui", 0.0, 2.6, "30 THINGS TO SMASH", [("ui_tap", 0.15, 0.8), ("spawn", 0.28, 0.8), ("thwock", 1.3, 0.9), ("squeak_2", 1.4, 0.9)]))
+END = 3.4
 
 def font(path, size): return ImageFont.truetype(path, size)
 
@@ -83,10 +84,10 @@ def end_card(path):
 inputs, vf, t = [], [], 0.0
 caps = []
 for i, (clip, ss, ln, cap, sfx) in enumerate(SHOTS):
-    inputs += ["-ss", f"{ss}", "-t", f"{ln}", "-i", os.path.join(MP4, f"{mode}_{clip}.mp4")]
+    inputs += ["-framerate", "30", "-start_number", str(round(ss * 30)), "-t", f"{ln}", "-i", os.path.join(CLIPS, clip, "%04d.jpg")]
     vf.append(f"[{i}:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[v{i}]")
     p = os.path.join(WORK, f"cap{i}.png"); size = caption_png(cap, p)
-    caps.append((p, t + 0.08, t + ln - 0.05, size, 0.235 if clip == "08_ui" else (0.16 if tall else 0.10)))
+    caps.append((p, t + 0.08, t + ln - 0.05, size, 0.235 if clip == "09_ui" else (0.16 if tall else 0.10)))
     t += ln
 nclip = len(SHOTS)
 endp = os.path.join(WORK, "end.png"); end_card(endp)
@@ -104,7 +105,7 @@ for k, (p, a, b, (cw, ch), yf) in enumerate(caps):
     last = f"o{k}"; idx += 1
 vf.append(f"[{last}]tpad=stop_mode=clone:stop_duration=2,trim=0:{total:.2f},fade=out:st={total - 0.4:.2f}:d=0.4[vout]")
 # ---- audio: music + SFX at their times
-music = os.path.join(B, "music.wav")
+music = os.path.join(proj, "Bridge", "trailer", "music.wav")
 inputs += ["-i", music]; mi = idx; idx += 1
 af = [f"[{mi}:a]volume=0.62,atrim=0:{total:.2f},afade=out:st={total - 1.2:.2f}:d=1.2[mus]"]
 mixes = ["[mus]"]; t = 0.0

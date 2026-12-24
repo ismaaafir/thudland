@@ -11,17 +11,41 @@ def tnoise(scale, seed):
 def hexc(h): h = h.lstrip('#'); return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], float)
 def mixc(a, b, t): return a * (1 - t[..., None]) + b * t[..., None]
 def save(name, img): Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(f"{OUT}/{name}.png")
-# toy park: 4x4 foam tiles, cream with a few pastel tiles, soft grout
-yy, xx = np.mgrid[0:N, 0:N]; tile = N // 4
-grout = np.minimum(np.minimum(xx % tile, tile - xx % tile), np.minimum(yy % tile, tile - yy % tile))
-g = np.clip(grout / 6.0, 0, 1)
-base = np.zeros((N, N, 3)) + hexc("#FFF4E2")
-pal = [hexc("#FFF4E2"), hexc("#FFE7B8"), hexc("#D9F2FB"), hexc("#FFF4E2"), hexc("#FFDCC4")]
-for i in range(4):
-    for j in range(4):
-        base[i * tile:(i + 1) * tile, j * tile:(j + 1) * tile] = pal[(i * 3 + j * 2) % len(pal)]
-img = mixc(hexc("#D6C3A3"), base, g) * (0.97 + 0.03 * tnoise(40, 1))[..., None] * 0.86   # albedo kept below ~0.85 so it never clips to white
-save("ground_toypark", img)
+yy, xx = np.mgrid[0:N, 0:N]
+# toy park: rubber playground floor, mint with painted circles, a hopscotch and wavy lanes (1024 px = 12 m, tileable)
+def toypark():
+    import cairocffi as cairo, math
+    M = 1024; sf = cairo.ImageSurface(cairo.FORMAT_RGB24, M, M); c = cairo.Context(sf)
+    rgb = lambda h: [v / 255 for v in hexc(h)]
+    c.set_source_rgb(*rgb("#8FD3BE")); c.paint()
+    def wrap(fn):
+        for dx in (-M, 0, M):
+            for dy in (-M, 0, M): c.save(); c.translate(dx, dy); fn(); c.restore()
+    def ring(x, y, r, col, line="#F3EBDA", w=13):
+        def f():
+            c.arc(x, y, r, 0, 2 * math.pi); c.set_source_rgb(*rgb(col)); c.fill_preserve(); c.set_source_rgb(*rgb(line)); c.set_line_width(w); c.stroke()
+        wrap(f)
+    def lane(y0, amp, col, w):
+        def f():
+            c.move_to(-20, y0)
+            for x in range(-20, M + 40, 8): c.line_to(x, y0 + amp * math.sin(x / M * 2 * math.pi))
+            c.set_source_rgb(*rgb(col)); c.set_line_width(w); c.stroke()
+        wrap(f)
+    lane(560, 46, "#7CC6E2", 150); lane(560, 46, "#F3EBDA", 8)
+    ring(235, 215, 150, "#F2C95C"); ring(235, 215, 84, "#F0A070", w=10)
+    ring(800, 240, 104, "#7CC6E2"); ring(430, 850, 92, "#F0A070"); ring(95, 850, 62, "#F2C95C", w=10)
+    def hop():
+        cols = ["#F2C95C", "#F0A070", "#7CC6E2", "#F2C95C", "#F0A070"]; S = 74
+        cells = [(0, 0), (1, -0.5), (1, 0.5), (2, 0), (3, -0.5), (3, 0.5), (4, 0)]
+        for k, (i, j) in enumerate(cells):
+            x, y = 720 + i * S * 0.0 + j * S, 640 + i * S
+            c.rectangle(x, y, S, S); c.set_source_rgb(*rgb(cols[k % 5])); c.fill_preserve(); c.set_source_rgb(*rgb("#F3EBDA")); c.set_line_width(8); c.stroke()
+    wrap(hop)
+    arr = np.ndarray((M, M, 4), np.uint8, bytes(sf.get_data()))[..., 2::-1].astype(float)
+    r = np.random.default_rng(3); grain = r.normal(size=(M, M, 1)) * 3.2                       # rubber crumb
+    n = np.kron(tnoise(24, 1), np.ones((2, 2)))[..., None]
+    return arr * (0.95 + 0.06 * n) + grain
+save("ground_toypark", toypark())
 # grass: two greens + darker clumps
 n1, n2 = tnoise(18, 2), tnoise(70, 3)
 img = mixc(hexc("#7DB35E"), hexc("#9CCB72"), n1 * 0.7 + n2 * 0.3)

@@ -60,10 +60,11 @@ namespace Vibeskill.Thudland.EditorTools
                 var p = AssetDatabase.GUIDToAssetPath(g);
                 var ti = AssetImporter.GetAtPath(p) as TextureImporter;
                 if (ti == null || ti.wrapMode == TextureWrapMode.Repeat) continue;
-                ti.wrapMode = TextureWrapMode.Repeat; ti.mipmapEnabled = true; ti.maxTextureSize = 512; ti.anisoLevel = 4; ti.SaveAndReimport();
+                ti.wrapMode = TextureWrapMode.Repeat; ti.mipmapEnabled = true; ti.maxTextureSize = 1024; ti.anisoLevel = 4; ti.SaveAndReimport();
             }
         }
 
+        static readonly Dictionary<Material, float> tileMetres = new Dictionary<Material, float>();
         static Material GroundMat(string tex, float metresPerTile, float smooth = 0.15f, float alpha = 1f, float tint = 1f)
         {
             string path = MatDir + "/G_" + tex + ".mat";
@@ -74,7 +75,7 @@ namespace Vibeskill.Thudland.EditorTools
             var t = AssetDatabase.LoadAssetAtPath<Texture2D>(Ground + "/" + tex + ".png");
             m.SetTexture("_BaseMap", t); m.mainTexture = t; m.SetColor("_BaseColor", new Color(tint, tint, tint, alpha)); m.color = new Color(tint, tint, tint, alpha);   // tint < 1 keeps pale grounds from clipping
             m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", 0f);
-            m.SetTextureScale("_BaseMap", Vector2.one * (10f / metresPerTile)); m.mainTextureScale = Vector2.one * (10f / metresPerTile);
+            tileMetres[m] = metresPerTile;                       // Plane() turns this into tiling for its size
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -120,6 +121,8 @@ namespace Vibeskill.Thudland.EditorTools
             go.name = name; go.transform.SetParent(root, false);
             go.transform.localPosition = centre; go.transform.localScale = new Vector3(size.x / 10f, 1, size.y / 10f);
             go.GetComponent<Renderer>().sharedMaterial = m;
+            var tiles = size / (tileMetres.TryGetValue(m, out float tm) ? tm : 8f);   // a Unity plane maps its texture once over the whole plane
+            m.SetTextureScale("_BaseMap", tiles); m.mainTextureScale = tiles; EditorUtility.SetDirty(m);
             go.isStatic = true;
             if (!collide) Object.DestroyImmediate(go.GetComponent<Collider>());
             else go.GetComponent<MeshCollider>().sharedMaterial = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(Root + "/Settings/Prop.asset");
@@ -145,7 +148,7 @@ namespace Vibeskill.Thudland.EditorTools
                 float t = i / (float)count * 4f; int side = (int)t; float u = (t - side) * 2f - 1f;
                 float d = dist + R(-jitter, jitter); float along = u * (Half + 2f) + R(-1f, 1f);
                 Vector3 p = side switch { 0 => new Vector3(along, 0, d), 1 => new Vector3(d, 0, -along), 2 => new Vector3(-along, 0, -d), _ => new Vector3(-d, 0, along) };
-                if (side == 2 && Mathf.Abs(along) < 9f) continue;      // keep the camera side open
+                if (side == 2) p.z -= 9f;      // behind the starting camera: far enough back never to block the view
                 Place(pieces[i % pieces.Length], p.x, p.z, R(0, 360), R(scaleMin, scaleMax), collide);
             }
         }
@@ -171,17 +174,18 @@ namespace Vibeskill.Thudland.EditorTools
             {
                 case "toy_park":
                     info = Begin(id, "Toy Park", 101);
-                    Plane("Ground", GroundMat("ground_toypark", 8f, 0.25f, 1f, 0.8f), Vector3.zero, new Vector2(90, 90), true);
+                    Plane("Ground", GroundMat("ground_grass", 6f, 0.1f), Vector3.zero, new Vector2(90, 90), true);
+                    Plane("PlayFloor", GroundMat("ground_toypark", 12f, 0.2f, 1f, 0.8f), new Vector3(0, 0.012f, 0), new Vector2(36, 36), false);
                     Place("sc_slide", -8f, 9f, 90f); Place("sc_swings", 8f, 10f, 0f); Place("sc_pedestal", 0f, 8f, 0f, 1.3f);
                     Place("sc_bench", -12f, 2f, 90f); Place("sc_bench", 12f, 2f, -90f);
                     Place("sc_tree_round", -13f, 13f, 20f, 1.1f); Place("sc_tree_round", 13f, 14f, 120f, 1.2f); Place("sc_tree_fat", 0f, 15f, 0f, 1.1f);
                     for (int i = 0; i < 8; i++) Place(i % 2 == 0 ? "sc_bush" : "sc_flowers", R(-15f, 15f), R(11f, 15.5f), R(0, 360), R(0.8f, 1.2f), false);
-                    // chunky foam wall around three sides in palette colours
+                    // chunky foam wall all the way round in palette colours (low, so the camera sees over it)
                     string[] foam = { "K_teal", "K_yellow", "K_orange", "K_cream" };
                     for (int i = 0; i < 17; i++)
                     {
                         float fa = -16f + i * 2f;
-                        foreach (var (px, pz, yaw) in new[] { (fa, 17.6f, 0f), (-17.6f, fa, 90f), (17.6f, fa, 90f) })
+                        foreach (var (px, pz, yaw) in new[] { (fa, 17.6f, 0f), (-17.6f, fa, 90f), (17.6f, fa, 90f), (fa, -17.6f, 0f) })
                         {
                             var w = Place("Assets/Thudland/Art/Props/foam_block.fbx", px, pz, yaw, 1f);
                             if (w == null) continue;
@@ -203,8 +207,8 @@ namespace Vibeskill.Thudland.EditorTools
                     for (int i = 0; i < 5; i++) for (int j = 0; j < 8; j++) Place("sc_corn", -14.5f + i * 1.3f, -2f + j * 1.4f, R(0, 360), R(0.9f, 1.1f), false);
                     for (int i = 0; i < 5; i++) for (int j = 0; j < 7; j++) Place("sc_wheat", 9.5f + i * 1.1f, -1f + j * 1.2f, R(0, 360), R(0.9f, 1.15f), false);
                     for (int i = 0; i < 7; i++) Place("sc_pumpkin", R(-6f, 6f), R(9f, 11.5f), R(0, 360), R(0.8f, 1.3f), false);
-                    // fence on three sides, the camera side stays open
-                    for (int i = 0; i < 17; i++) { float fa = -16f + i * 2f; Place("sc_fence", fa, 16.3f, 0f); Place("sc_fence", -16.3f, fa, 90f); Place("sc_fence", 16.3f, fa, 90f); }
+                    // fence all the way round
+                    for (int i = 0; i < 17; i++) { float fa = -16f + i * 2f; Place("sc_fence", fa, 16.3f, 0f); Place("sc_fence", -16.3f, fa, 90f); Place("sc_fence", 16.3f, fa, 90f); Place("sc_fence", fa, -16.3f, 0f); }
                     Ring(new[] { "sc_tree_oak", "sc_tree_round", "sc_bush" }, Half + 4f, 28, 2f);
                     info.sky = Hex("#A8E6FF"); info.ambientSky = Hex("#C6ECFF"); info.ambientEquator = Hex("#B5DDB0"); info.ambientGround = Hex("#B8C98E");
                     info.keyColor = Hex("#FFEBCF");

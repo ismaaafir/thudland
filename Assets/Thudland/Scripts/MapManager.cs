@@ -23,6 +23,7 @@ namespace Vibeskill.Thudland
         Light key, rim;
         Camera cam;
         ParticleSystem weatherPs;
+        Sky skyDome;
 
         void Awake()
         {
@@ -96,11 +97,13 @@ namespace Vibeskill.Thudland
             }
             else if (TimeOfDay == "night")
             {
-                sky = UiKit.Hex("#22345C"); aSky = UiKit.Hex("#4B5F8C"); aEq = UiKit.Hex("#3A4E73"); aGr = UiKit.Hex("#2A3550");
-                kc = UiKit.Hex("#AFC6FF"); ki = 0.55f; keyPitch = 60f; ri = 0.45f;
+                sky = UiKit.Hex("#22345C"); aSky = UiKit.Hex("#8292BE"); aEq = UiKit.Hex("#7079A0"); aGr = UiKit.Hex("#4A4C66");
+                kc = UiKit.Hex("#DDE3FF"); ki = 0.95f; keyPitch = 60f; ri = 0.45f;
             }
             if (Weather != "clear") { sky = Color.Lerp(sky, UiKit.Hex("#9FB3C8"), Weather == "rain" ? 0.45f : 0.25f); ki *= Weather == "rain" ? 0.7f : 0.85f; }
             if (cam == null) cam = Camera.main;
+            if (skyDome == null && cam != null) skyDome = Sky.Create(cam);
+            if (skyDome != null) sky = skyDome.Apply(sky, TimeOfDay, Weather);   // the horizon colour: fog and far ground melt into it
             if (cam != null) cam.backgroundColor = sky;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             const float amb = 0.82f;   // softer fill: pale grounds read as colour, not white

@@ -42,7 +42,13 @@ namespace Vibeskill.Thudland
             var head = Find(hero.transform, "Head");
             if (head != null)
             {
-                var old = head.Find("Hat"); if (old != null) { if (editor) Object.DestroyImmediate(old.gameObject); else Object.Destroy(old.gameObject); }
+                // Destroy() waits for the end of the frame: take every old hat off the head now, or two quick changes stack hats
+                for (int c = head.childCount - 1; c >= 0; c--)
+                {
+                    var old = head.GetChild(c); if (old.name != "Hat") continue;
+                    if (editor) { Object.DestroyImmediate(old.gameObject); continue; }
+                    old.name = "HatOff"; old.gameObject.SetActive(false); old.SetParent(null); Object.Destroy(old.gameObject);
+                }
                 if (!string.IsNullOrEmpty(skin.hat))
                 {
                     var prefab = Resources.Load<GameObject>("Hats/" + skin.hat);

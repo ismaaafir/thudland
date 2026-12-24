@@ -55,7 +55,7 @@ namespace Vibeskill.Thudland.EditorTools
             ImportModels();
             ImportThumbs();
             ImportSfx();
-            FxMaterial();
+            FxMaterial(); SkyMaterials();
             int made = 0;
             foreach (var kv in Models)
             {
@@ -131,6 +131,20 @@ namespace Vibeskill.Thudland.EditorTools
             m.shader = sh;
             MakeTransparent(m);
             m.SetFloat("_Cull", 0f);
+            EditorUtility.SetDirty(m);
+        }
+
+        static void SkyMaterials()
+        {
+            var sh = Shader.Find("Thudland/Sky"); var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (sh == null || lit == null) { Log.Append("sky shader missing; "); return; }
+            string p = FxDir + "/Sky.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, p); }
+            m.shader = sh; EditorUtility.SetDirty(m);
+            p = FxDir + "/Cloud.mat"; m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (m == null) { m = new Material(lit); AssetDatabase.CreateAsset(m, p); }
+            m.shader = lit; m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", 0.15f);
+            m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.SetColor("_EmissionColor", Color.white * 0.3f);
             EditorUtility.SetDirty(m);
         }
 

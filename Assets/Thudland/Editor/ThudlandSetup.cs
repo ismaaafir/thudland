@@ -105,9 +105,10 @@ namespace Vibeskill.Thudland.EditorTools
             void Set(string n, int v) { var p = so.FindProperty(n); if (p != null) p.intValue = v; }
             void SetB(string n, bool v) { var p = so.FindProperty(n); if (p != null) p.boolValue = v; }
             void SetF(string n, float v) { var p = so.FindProperty(n); if (p != null) p.floatValue = v; }
-            Set("m_MSAA", 4); SetB("m_SupportsHDR", false); SetF("m_ShadowDistance", 28f); SetF("m_RenderScale", 1f);
+            Set("m_MSAA", 4); SetB("m_SupportsHDR", false); SetF("m_ShadowDistance", 26f); SetF("m_RenderScale", 1f);
             SetB("m_MainLightShadowsSupported", true); Set("m_MainLightShadowmapResolution", 2048);
-            SetB("m_SoftShadowsSupported", true); Set("m_ShadowCascadeCount", 1);
+            SetB("m_SoftShadowsSupported", true); Set("m_ShadowCascadeCount", 2); SetF("m_Cascade2Split", 0.38f);
+            SetF("m_ShadowDepthBias", 0.5f); SetF("m_ShadowNormalBias", 0.45f); Set("m_SoftShadowQuality", 3);   // shadows touch the feet, no saw-tooth edges
             Set("m_AdditionalLightsRenderingMode", 1); Set("m_AdditionalLightsPerObjectLimit", 2);
             SetB("m_UseSRPBatcher", true);
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -395,7 +396,7 @@ namespace Vibeskill.Thudland.EditorTools
 
             var key = new GameObject("KeyLight", typeof(Light)).GetComponent<Light>();
             key.type = LightType.Directional; key.color = new Color(1f, 0.93f, 0.84f); key.intensity = 1.35f;
-            key.shadows = LightShadows.Soft; key.shadowStrength = 0.7f;
+            key.shadows = LightShadows.Soft; key.shadowStrength = 0.78f; key.shadowBias = 0.02f; key.shadowNormalBias = 0.3f;
             key.transform.rotation = Quaternion.Euler(52f, yaw + 32f, 0f);
             var rim = new GameObject("RimLight", typeof(Light)).GetComponent<Light>();
             rim.type = LightType.Directional; rim.color = new Color(0.72f, 0.9f, 1f); rim.intensity = 0.85f; rim.shadows = LightShadows.None;
