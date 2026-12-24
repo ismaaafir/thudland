@@ -18,19 +18,22 @@ ORANGE, TEAL, YELLOW, NAVY, CREAM = "#FF7A1A", "#22B8E0", "#FFD23F", "#1B2A4A", 
 
 # (clip, trim start, length, caption, [(sfx, time in clip after trim, volume)])
 SHOTS = [
-    ("00_grab", 0.6, 2.2, "GRAB & THROW!", [("squeak_1", 0.05, 0.6), ("whoosh", 0.4, 0.6), ("squeak_2", 0.8, 0.6), ("whoosh", 1.35, 1.0), ("impact", 1.7, 1.0)]),
-    ("04_tornado", 0.0, 1.7, "TORNADOES!", [("wind", 0.0, 0.9), ("whoosh", 0.8, 0.6)]),
-    ("01_punch", 0.1, 1.7, "PUNCH HIM!", [("punch", 0.26, 1.0), ("squeak_0", 0.4, 0.7), ("impact", 0.7, 0.8)]),
-    ("02_bull", 0.45, 1.9, "BULL CHARGE!", [("bull", 0.0, 0.9), ("impact", 0.75, 0.9), ("squeak_0", 0.85, 0.6)]),
-    ("03_kart", 0.35, 2.0, "CRASH KARTS!", [("engine", 0.0, 0.5), ("impact", 1.15, 1.0), ("whoosh", 1.2, 0.7)]),
-    ("05_meteors", 0.35, 2.0, "METEOR RAIN!", [("whistle", 0.0, 0.5), ("boom", 0.5, 0.9), ("boom", 0.85, 1.0), ("boom", 1.3, 0.7)]),
-    ("06_blackhole", 0.0, 1.9, "BLACK HOLES!", [("hum", 0.0, 0.8), ("implode", 1.3, 0.8)]),
-    ("07_tsunami", 0.3, 1.8, "TSUNAMIS!", [("wave", 0.0, 1.0), ("splash", 0.9, 0.8)]),
-    ("08_skins", 0.0, 1.45, "18 LOOKS!", [("pop", 0.267 * i, 0.8) for i in range(5)]),
-    ("09_ui", 0.1, 2.4, "34 THINGS TO TRY!", [("ui_tap", 0.1, 0.8), ("spawn", 0.2, 0.8), ("thwock", 1.2, 0.9), ("squeak_2", 1.3, 0.9)]),
-    ("10_up", 0.55, 1.75, "HE GETS BACK UP!", [("boing", 0.4, 0.6), ("squeak_1", 0.9, 0.5)]),
+    ("00_close", 0.0, 1.0, "GRAB HIM...", [("squeak_1", 0.35, 0.7), ("whoosh", 0.6, 0.5)]),
+    ("00_grab", 0.45, 2.2, "...& THROW!", [("squeak_2", 0.1, 0.6), ("whoosh", 0.45, 0.6), ("whoosh", 1.0, 1.0), ("impact", 1.75, 1.0)]),
+    ("04_tornado", 0.0, 1.6, "TORNADOES!", [("wind", 0.0, 0.9), ("whoosh", 0.8, 0.6)]),
+    ("01_punch", 0.2, 1.25, "PUNCH HIM!", [("punch", 0.3, 1.0), ("squeak_0", 0.45, 0.7), ("impact", 0.75, 0.8)]),
+    ("02_bull", 0.6, 1.6, "BULL CHARGE!", [("bull", 0.0, 0.9), ("impact", 0.65, 0.9), ("squeak_0", 0.75, 0.6)]),
+    ("03_kart", 0.7, 1.7, "CRASH KARTS!", [("engine", 0.0, 0.5), ("impact", 1.0, 1.0), ("whoosh", 1.05, 0.7)]),
+    ("05_meteors", 0.2, 1.3, "METEOR RAIN!", [("whistle", 0.0, 0.5), ("boom", 0.5, 0.9), ("boom", 0.85, 1.0), ("boom", 1.2, 0.7)]),
+    ("12_rain", 0.1, 1.85, "34 THINGS TO TRY!", [("spawn", 0.1, 0.8), ("spawn", 0.4, 0.7), ("spawn", 0.7, 0.7), ("impact", 1.0, 0.8), ("boom", 1.5, 0.9)]),
+    ("09_ui", 0.1, 2.0, "TAP, DROP, BONK!", [("ui_tap", 0.1, 0.8), ("spawn", 0.2, 0.8), ("thwock", 1.2, 0.9), ("squeak_2", 1.3, 0.9)]),
+    ("06_blackhole", 0.0, 1.5, "BLACK HOLES!", [("hum", 0.0, 0.8), ("implode", 1.0, 0.7)]),
+    ("07_tsunami", 0.0, 1.35, "TSUNAMIS!", [("wave", 0.0, 1.0), ("splash", 0.8, 0.8)]),
+    ("11_goal", 0.2, 1.3, "WIN STARS!", [("whoosh", 0.2, 0.7), ("thwock", 0.45, 1.0), ("chime", 0.55, 0.9)]),
+    ("08_skins", 0.0, 1.7, "UNLOCK LOOKS!", [("pop", 0.2 * i, 0.8) for i in range(8)]),
+    ("10_up", 0.45, 1.5, "HE GETS BACK UP!", [("boing", 0.4, 0.6), ("squeak_1", 0.8, 0.5)]),
 ]
-END = 1.7
+END = 1.35
 def font(path, size): return ImageFont.truetype(path, size)
 
 def caption_png(text, path, room=0.88):
@@ -72,30 +75,9 @@ def end_card(path):
     y += 170 if tall else 135
     ctext("RAGDOLL SANDBOX 3D", y, font(FONT2, 64 if tall else 54), NAVY)
     y += 130 if tall else 95
-    pill_f = font(FONT2, 48 if tall else 44)
-    t = "Play it offline, anywhere"
-    bb = d.textbbox((0, 0), t, font=pill_f); pw, ph = bb[2] - bb[0] + 90, bb[3] - bb[1] + 56
-    d.rounded_rectangle(((W - pw) // 2, y + 8, (W + pw) // 2, y + ph + 8), radius=ph // 2, fill=NAVY)
-    d.rounded_rectangle(((W - pw) // 2, y, (W + pw) // 2, y + ph), radius=ph // 2, fill=YELLOW, outline=NAVY, width=6)
-    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], y + 28 - bb[1]), t, font=pill_f, fill=NAVY)
+    ctext("Works offline", y, font(FONT2, 60 if tall else 50), NAVY)
     im.convert("RGB").save(path)
 
-def phone_art(bg, mask, px, py, pw, ph):
-    """Brand background with the real item pictures from the tray, and a rounded phone body."""
-    im = Image.new("RGB", (W, H), TEAL); g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse((-200, -300, W * 0.75, H * 1.3), fill=150)
-    im.paste(Image.new("RGB", (W, H), "#BFEAFF"), (0, 0), g.filter(ImageFilter.GaussianBlur(220))); im = im.convert("RGBA")
-    ids = ["spring_glove", "bull", "monster_truck", "party_bomb", "chicken_flail", "go_kart", "ostrich", "toy_hammer", "trampoline", "tornado"]
-    c = 172
-    for k, n in enumerate(ids):
-        x, y = 78 + (k % 5) * (c + 18), (110 if k < 5 else H - 110 - c)
-        d = ImageDraw.Draw(im); d.rounded_rectangle((x, y + 7, x + c, y + c + 7), radius=34, fill=NAVY); d.rounded_rectangle((x, y, x + c, y + c), radius=34, fill="#E9F8FF", outline=NAVY, width=6)
-        t = Image.open(os.path.join(proj, "Assets", "Thudland", "Resources", "Thumbs", n + ".png")).convert("RGBA"); t = t.crop(t.getchannel("A").getbbox() or (0, 0) + t.size); t.thumbnail((c - 34, c - 34), Image.LANCZOS); im.paste(t, (x + (c - t.width) // 2, y + (c - t.height) // 2), t)
-    d = ImageDraw.Draw(im); b = 16
-    d.rounded_rectangle((px - b + 10, py - b + 16, px + pw + b + 10, py + ph + b + 16), radius=64, fill=(27, 42, 74, 90)); d.rounded_rectangle((px - b, py - b, px + pw + b, py + ph + b), radius=62, fill=NAVY)
-    im.convert("RGB").save(bg)
-    m = Image.new("L", (pw, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw - 1, ph - 1), radius=46, fill=255); m.save(mask)
-
-extra = []
 # ---- build inputs
 inputs, vf, t = [], [], 0.0
 caps = []
@@ -103,14 +85,12 @@ for i, (clip, ss, ln, cap, sfx) in enumerate(SHOTS):
     phone = clip == "09_ui" and not tall            # the game is portrait: show the real phone screen, over a blurred copy
     src = os.path.join(B, "tall", clip) if phone else os.path.join(CLIPS, clip)
     inputs += ["-framerate", "30", "-start_number", str(round(ss * 30)), "-t", f"{ln}", "-i", os.path.join(src, "%04d.jpg")]
-    if phone:
-        ph = round(H * 0.92 / 2) * 2; pw = round(ph * 1080 / 1920 / 2) * 2; px, py = int(W * 0.69 - pw / 2), (H - ph) // 2
-        bgp, mkp = os.path.join(WORK, "phone_bg.png"), os.path.join(WORK, "phone_mask.png"); phone_art(bgp, mkp, px, py, pw, ph)
-        extra.append((bgp, mkp, i, px, py, pw, ph, ln))
-        vf.append(f"[{i}:v]scale={pw}:{ph},fps=30,format=rgba[pc{i}]")
+    if phone:                                       # full-height portrait capture; its own picture, blurred, fills the sides
+        pw = round(H * 1080 / 1920 / 2) * 2; px = int(W * 0.70 - pw / 2)
+        vf.append(f"[{i}:v]fps=30,split[pa{i}][pb{i}];[pa{i}]scale={W // 8}:-2,crop={W // 8}:{H // 8},gblur=sigma=5,eq=brightness=-0.10:saturation=1.1,scale={W}:{H}[bg{i}];[pb{i}]scale={pw}:{H}[fg{i}];[bg{i}][fg{i}]overlay=x={px}:y=0,setsar=1,format=yuv420p[v{i}]")
     else: vf.append(f"[{i}:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[v{i}]")
     p = os.path.join(WORK, f"cap{i}.png"); size = caption_png(cap, p, 0.42 if clip == "09_ui" and not tall else 0.88)
-    caps.append((p, t + 0.08, t + ln - 0.05, size, 0.235 if clip == "09_ui" else (0.16 if tall else 0.10)))
+    caps.append((p, t + 0.08, t + ln - 0.05, size, 0.235 if clip == "09_ui" else (0.12 if clip == "11_goal" else 0.16 if tall else 0.10)))
     t += ln
 nclip = len(SHOTS)
 endp = os.path.join(WORK, "end.png"); end_card(endp)
@@ -118,15 +98,12 @@ inputs += ["-loop", "1", "-t", f"{END}", "-i", endp]
 vf.append(f"[{nclip}:v]scale={int(W*1.06)}:-1,zoompan=z='1.0':x='(iw-{W})/2':y='(ih-{H})/2':d=1:s={W}x{H}:fps=30,setsar=1,format=yuv420p[v{nclip}]")
 total = t + END
 ex = nclip + 1
-for (bgp, mkp, i, px, py, pw, ph, ln) in extra:
-    inputs += ["-loop", "1", "-t", f"{ln}", "-i", bgp, "-loop", "1", "-t", f"{ln}", "-i", mkp]
-    vf.append(f"[{ex + 1}:v]fps=30,format=gray[mk{i}];[pc{i}][mk{i}]alphamerge[pm{i}];[{ex}:v]fps=30,format=rgba[bg{i}];[bg{i}][pm{i}]overlay=x={px}:y={py}:shortest=1,setsar=1,format=yuv420p[v{i}]"); ex += 2
 vf.append("".join(f"[v{i}]" for i in range(nclip + 1)) + f"concat=n={nclip + 1}:v=1:a=0[base]")
 last = "base"; idx = ex
 for k, (p, a, b, (cw, ch), yf) in enumerate(caps):
     inputs += ["-loop", "1", "-t", f"{b - a:.2f}", "-i", p]
     side = SHOTS[k][0] == "09_ui" and not tall
-    x = "W*0.285-w/2" if side else "(W-w)/2"; y = "(H-h)/2" if side else f"{int(H * yf)}"
+    x = "W*0.27-w/2" if side else "(W-w)/2"; y = "(H-h)/2" if side else f"{int(H * yf)}"
     # pop: scale 0.55 -> 1.1 -> 1.0 over the first 0.25 s
     vf.append(f"[{idx}:v]format=rgba,scale=w='trunc({cw}*if(lt(t,0.12),0.55+t/0.12*0.55,if(lt(t,0.25),1.1-(t-0.12)/0.13*0.1,1))/2)*2':h=-2:eval=frame,fade=out:st={b - a - 0.12:.2f}:d=0.12:alpha=1,setpts=PTS+{a:.3f}/TB[c{k}]")
     vf.append(f"[{last}][c{k}]overlay=x='{x}':y='{y}':eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[o{k}]")

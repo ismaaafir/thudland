@@ -89,7 +89,7 @@ namespace Vibeskill.Thudland
         {
             if (Current == null) return;
             Color sky = Current.sky, aSky = Current.ambientSky, aEq = Current.ambientEquator, aGr = Current.ambientGround, kc = Current.keyColor;
-            float ki = Current.keyIntensity, ri = 1.15f, keyPitch = 52f;
+            float ki = Current.keyIntensity * 1.08f, ri = 1.15f, keyPitch = 52f;
             if (TimeOfDay == "dusk")
             {
                 sky = Color.Lerp(sky, UiKit.Hex("#FFB98A"), 0.6f); aSky = Color.Lerp(aSky, UiKit.Hex("#FFC9A8"), 0.5f); aEq = Color.Lerp(aEq, UiKit.Hex("#F5B89A"), 0.5f);
@@ -106,7 +106,7 @@ namespace Vibeskill.Thudland
             if (skyDome != null) sky = skyDome.Apply(sky, TimeOfDay, Weather);   // the horizon colour: fog and far ground melt into it
             if (cam != null) cam.backgroundColor = sky;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            const float amb = 0.82f;   // softer fill: pale grounds read as colour, not white
+            const float amb = 0.72f;   // softer fill: pale grounds read as colour, not white
             RenderSettings.ambientSkyColor = aSky * amb; RenderSettings.ambientEquatorColor = aEq * amb; RenderSettings.ambientGroundColor = aGr * amb;
             RenderSettings.fog = true; RenderSettings.fogColor = sky; RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = 30f; RenderSettings.fogEndDistance = 85f;

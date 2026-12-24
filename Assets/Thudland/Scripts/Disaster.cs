@@ -95,7 +95,7 @@ namespace Vibeskill.Thudland
         /// <summary>Particles that circle the tornado while they climb.</summary>
         void Swirl(float radius, float climb, float size, int rate, Color a, Color b, bool soft)
         {
-            var go = new GameObject("Swirl"); go.transform.SetParent(transform, false); go.transform.localPosition = Vector3.up * 0.15f; go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            var go = new GameObject("Swirl"); go.transform.SetParent(transform, false); go.transform.localPosition = Vector3.up * (soft ? size * 0.7f : 0.15f); go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
             var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main; main.simulationSpace = ParticleSystemSimulationSpace.Local; main.startLifetime = soft ? 1.3f : 2.1f; main.startSpeed = 0f; main.maxParticles = 120;
             main.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size * 1.5f); main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f); main.startColor = new ParticleSystem.MinMaxGradient(a, b);

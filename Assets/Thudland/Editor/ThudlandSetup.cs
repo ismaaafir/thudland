@@ -396,7 +396,7 @@ namespace Vibeskill.Thudland.EditorTools
 
             var key = new GameObject("KeyLight", typeof(Light)).GetComponent<Light>();
             key.type = LightType.Directional; key.color = new Color(1f, 0.93f, 0.84f); key.intensity = 1.35f;
-            key.shadows = LightShadows.Soft; key.shadowStrength = 0.78f; key.shadowBias = 0.02f; key.shadowNormalBias = 0.3f;
+            key.shadows = LightShadows.Soft; key.shadowStrength = 0.9f; key.shadowBias = 0.02f; key.shadowNormalBias = 0.3f;
             key.transform.rotation = Quaternion.Euler(52f, yaw + 32f, 0f);
             var rim = new GameObject("RimLight", typeof(Light)).GetComponent<Light>();
             rim.type = LightType.Directional; rim.color = new Color(0.72f, 0.9f, 1f); rim.intensity = 0.85f; rim.shadows = LightShadows.None;

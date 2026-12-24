@@ -9,10 +9,13 @@ B = os.path.join(proj, "Bridge")
 FONTS = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts")
 NAVY, YELLOW, CREAM, ORANGE = (27, 42, 74), (255, 210, 63), (255, 244, 226), (255, 122, 26)
 F = "store4_final/"
-PICK = {1: F + "01_throw/12", 3: F + "03_animals/15", 4: F + "04_toys/06", 5: F + "05_vehicles/13", 7: F + "07_dominoes/06"}
-PHONE = {4: F + "04_toysp/06", 7: F + "07_dominoesp/06"}          # screens with game UI are rendered at the phone's own 9:16 as well
-MAPS = [F + "06_map_0/08", F + "06_map_1/06", F + "06_map_2/05", F + "06_map_3/06"]                 # 1600x760 each
+PICK = {1: F + "01_throw/12", 3: F + "03_animals/16", 4: F + "04_toys/06", 5: F + "05_vehicles/14", 7: F + "07_dominoes/23"}
+PHONE = {4: F + "04_toysp/06", 7: F + "07_dominoesp/23"}          # screens with game UI are rendered at the phone's own 9:16 as well
+MAPS = [F + "06_map_0/05", F + "06_map_1/06", F + "06_map_2/04", F + "06_map_3/05"]                 # 1600x760 each
+GOAL, GOAL_Y = F + "08_goal/09", 575
 SKINS = [F + f"10_skin_{k}/05" for k in range(9)]                                                   # 786x1004 each
+LOOKS, LOOK_W = [SKINS[k] for k in (1, 2, 3, 6)], 0.56
+LOOK_X = (0.58, 0.42, 0.55, 0.47)                                                                   # where the head is in each look frame
 # disaster cell: frame, crop box (left, top, width) in the 1600x2560 frame
 DISASTERS = [(F + "02_tornado/07", 160, 520, 1300), (F + "02_tsunami/10", 180, 500, 1300),
              (F + "02_meteor_rain/12", 0, 420, 1500), (F + "02_black_hole/06", 180, 400, 1300)]
@@ -54,7 +57,7 @@ def maps_master():
     def ly(k, x): return y_top + k * bh + (slope / 2 - slope * x / W if 0 < k < bands else 0) if k < bands else H
     for k, rel in enumerate(MAPS):
         a, b = int(min(ly(k, 0), ly(k, W))), int(max(ly(k + 1, 0), ly(k + 1, W))) + 1
-        layer = Image.new("RGB", (W, H)); layer.paste(cover(grade(frame(rel)), W, b - a, 0.5, (0.85, 0.62, 0.42, 0.85)[k]), (0, a))
+        layer = Image.new("RGB", (W, H)); layer.paste(cover(grade(frame(rel)), W, b - a, 0.5, (0.9, 0.85, 0.6, 0.9)[k]), (0, a))
         mask = Image.new("L", (W, H), 0)
         ImageDraw.Draw(mask).polygon([(0, ly(k, 0)), (W, ly(k, W)), (W, ly(k + 1, W)), (0, ly(k + 1, 0))], fill=255)
         canvas.paste(layer, (0, 0), mask)
@@ -63,19 +66,23 @@ def maps_master():
     for k in range(1, bands): d.line([(0, ly(k, 0)), (W, ly(k, W))], fill=CREAM, width=14)
     return canvas
 
-def skins_master():
-    """Nine looks, one cell each."""
-    W, H = 1600, 2560; top = int(H * 0.205); gap = 12
+def goals_master():
+    """A goal being hit (real HUD) over the looks its stars unlock."""
+    W, H = 1600, 2560; top = int(H * 0.205); gap = 14; gh = 1430; n = len(LOOKS)
     canvas = caption_sky(SKINS[1], W, H); d = ImageDraw.Draw(canvas); d.rectangle((0, top - gap, W, H), fill=CREAM)
-    cw = (W - 2 * gap) // 3 + 1; ch = (H - top - 2 * gap) // 3 + 1
-    for k, rel in enumerate(SKINS):
-        im = grade(frame(rel)); w = int(im.width * 0.86); h = int(w * ch / cw); y = im.height - h - int(im.height * 0.02)
-        x = int((im.width - w) * 0.5); canvas.paste(im.crop((x, y, x + w, y + h)).resize((cw, ch), Image.LANCZOS), ((k % 3) * (cw + gap), top + (k // 3) * (ch + gap)))
+    canvas.paste(grade(frame(GOAL)).crop((0, GOAL_Y, W, GOAL_Y + gh)), (0, top))
+    y0 = top + gh + gap; x0 = 80; cw = (W - 2 * x0 - (n - 1) * gap) // n + 1; ch = H - y0
+    for k, rel in enumerate(LOOKS):
+        im = grade(frame(rel)); ww = int(im.width * LOOK_W); hh = int(ww * ch / cw); hh = min(hh, im.height); x = int(min(max(im.width * LOOK_X[k] - ww / 2, 0), im.width - ww)); y = int(im.height * 0.93) - hh
+        cell = im.crop((x, y, x + ww, y + hh)).resize((cw, ch), Image.LANCZOS); px = x0 + k * (cw + gap)
+        canvas.paste(cell, (px, y0))
+        if k == 0: canvas.paste(cell.crop((0, 0, 1, ch)).resize((x0, ch)), (0, y0)); canvas.paste(cell, (px, y0))
+        if k == n - 1: canvas.paste(cell.crop((cw - 1, 0, cw, ch)).resize((W - px - cw + 1, ch)), (px + cw - 1, y0))
     return canvas
 
 def master(slot):
     if slot == 6: return maps_master()
-    if slot == 8: return skins_master()
+    if slot == 8: return goals_master()
     if slot == 2: return disasters_master()
     return grade(frame(PICK[slot]))
 
@@ -99,11 +106,11 @@ def parse(line):
 def caption(im, text, lang):
     W, H = im.size
     lines = text.split("\n")
-    px = int(W * (0.112 if lang == "th" else 0.106 if lang == "vi" else 0.098))
+    px = int(W * (0.112 if lang == "th" else 0.106 if lang == "vi" else 0.1))
     while True:
         f = font_for(lang, px)
         widths = [sum(f.getlength(p) for p, _ in parse(l)) for l in lines]
-        if max(widths) <= W * 0.88 or px < 30: break
+        if max(widths) <= W * 0.93 or px < 30: break
         px -= 4
     # legibility: soft navy gradient behind the caption
     grad = Image.new("L", (1, 256)); grad.putdata([int(150 * max(0, 1 - i / 255) ** 1.6) for i in range(256)])
@@ -124,18 +131,17 @@ def caption(im, text, lang):
     return Image.alpha_composite(im, layer).convert("RGB")
 
 def offline_badge(im, lang):
+    """A flat label in the corner (not a button): works without a connection."""
     W, H = im.size
-    words = {"en-US": "PLAY OFFLINE", "es-419": "SIN INTERNET", "pt-BR": "JOGUE OFFLINE", "fr-FR": "HORS LIGNE", "id": "MAIN OFFLINE",
-             "th": "เล่นออฟไลน์", "vi": "CHƠI OFFLINE"}
+    words = {"en-US": "WORKS OFFLINE", "es-419": "SIN INTERNET", "pt-BR": "SEM INTERNET", "fr-FR": "HORS LIGNE", "id": "TANPA INTERNET",
+             "th": "ไม่ต้องใช้เน็ต", "vi": "KHÔNG CẦN MẠNG"}
     t = words.get(lang, "OFFLINE")
-    f = font_for(lang, int(W * (0.052 if lang in ("th", "vi") else 0.036)))
-    tw = f.getlength(t); ph = int(W * 0.075); pw = int(tw + ph * 1.1)
-    x = W - pw - int(W * 0.05); y = H - ph - int(H * 0.035)
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((x, y + 8, x + pw, y + ph + 8), radius=ph // 2, fill=NAVY)
-    d.rounded_rectangle((x, y, x + pw, y + ph), radius=ph // 2, fill=YELLOW, outline=NAVY, width=max(4, ph // 14))
-    bb = f.getbbox(t); d.text((x + (pw - tw) / 2, y + (ph - (bb[3] - bb[1])) / 2 - bb[1]), t, font=f, fill=NAVY)
-    return im
+    f = font_for(lang, int(W * (0.050 if lang in ("th", "vi") else 0.034)))
+    tw = f.getlength(t); ph = int(W * 0.078); pw = int(tw + ph * 1.0); y = H - ph - int(H * 0.03)
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
+    d.polygon([(0, y), (pw + ph // 3, y), (pw, y + ph), (0, y + ph)], fill=NAVY + (225,))
+    bb = f.getbbox(t); d.text((ph * 0.42, y + (ph - (bb[3] - bb[1])) / 2 - bb[1]), t, font=f, fill=CREAM)
+    return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
 
 caps = json.load(open(caps_path))
 masters = {s: master(s) for s in ORDER}

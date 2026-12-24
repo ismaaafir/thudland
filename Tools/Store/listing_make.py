@@ -7,11 +7,11 @@ L["en-US"] = ("Offline ragdoll playground: grab, swing and throw Thud into 4 wil
 GRAB. SWING. THROW.
 Put one finger on Thud and drag. He flops, swings and spins with real ragdoll physics, then flies across the map the moment you let go. He dusts himself off, gets back on his feet and looks right at you, ready for the next throw.
 
-Thudland is a physics sandbox game made for experiments. Mix weapons, animals, vehicles and disasters on one map and see what happens to Thud.
+Thudland is a ragdoll sandbox made for experiments. There are 34 things in the tray and up to 60 fit on one map: mix weapons, animals, vehicles and disasters and see what happens to Thud.
 
 FOUR WILD DISASTERS
 • A tornado that sucks up everything in reach
-• A tsunami that sweeps across the whole map
+• A tsunami that sweeps across the play area
 • Meteor rain from a burning sky
 • A black hole that pulls in everything nearby
 
@@ -38,7 +38,7 @@ FAIR AND SIMPLE
 • Plays fully offline, no connection needed
 • One-thumb controls
 • No banner ads and no forced ads while you play on a map. An ad may show when you change map
-• Free starter items; unlock more by playing or by choosing to watch an ad
+• 15 things and the Toy Park map are open from the start. The rest unlock as you play, or sooner if you choose to watch an ad
 
 HOW TO PLAY
 1. Press on Thud, or on anything else, and drag to swing it
@@ -48,7 +48,7 @@ HOW TO PLAY
 WHAT MAKES IT DIFFERENT
 • A 3D ragdoll who stands on his own two feet, gets knocked over and gets up again
 • Goofy toy-box action with ragdoll physics: no blood, just bumps, squeaks and confetti
-• One ragdoll playground where everything reacts to everything else
+• One ragdoll sandbox where everything reacts to everything else
 
 Thud is a soft vinyl toy with ball joints and a big face, built to be thrown around his own ragdoll playground.""")
 L["es-419"] = ("Parque ragdoll sin conexión: agarra, gira y lanza a Thud a 4 desastres", """Thudland es un ragdoll sandbox en 3D: agarra a Thud, hazlo girar y suéltalo. Física blandita, cuatro desastres locos, animales, vehículos y cuatro mapas, todo sin conexión.
@@ -56,11 +56,11 @@ L["es-419"] = ("Parque ragdoll sin conexión: agarra, gira y lanza a Thud a 4 de
 AGARRA. GIRA. LANZA.
 Pon un dedo sobre Thud y arrastra. Se tambalea, se balancea y da vueltas con física ragdoll de verdad, y vuela por el mapa en cuanto lo sueltas. Después se levanta solo y te mira, listo para el siguiente lanzamiento.
 
-Thudland es un juego de física hecho para experimentar: mezcla armas, animales, vehículos y desastres en un mismo mapa y mira qué le pasa a Thud.
+Thudland es un juego de física ragdoll hecho para experimentar, un ragdoll playground de bolsillo. Hay 34 cosas en la bandeja y caben hasta 60 en un mapa: mezcla armas, animales, vehículos y desastres en un mismo mapa y mira qué le pasa a Thud.
 
 CUATRO DESASTRES LOCOS
 • Un tornado que se traga todo lo que tiene cerca
-• Un tsunami que barre todo el mapa
+• Un tsunami que barre la zona de juego
 • Lluvia de meteoritos desde un cielo en llamas
 • Un agujero negro que atrae todo lo que está cerca
 
@@ -87,7 +87,7 @@ SIMPLE Y JUSTO
 • Se juega totalmente sin conexión
 • Controles con un solo pulgar
 • Sin banners y sin anuncios obligatorios mientras juegas en un mapa. Puede aparecer un anuncio al cambiar de mapa
-• Objetos iniciales gratis; desbloquea más jugando o eligiendo ver un anuncio
+• 15 cosas y el mapa Parque de juguetes están abiertos desde el inicio. El resto se desbloquea jugando, o antes si eliges ver un anuncio
 
 CÓMO SE JUEGA
 1. Mantén el dedo sobre Thud, o sobre cualquier otra cosa, y arrastra para balancearlo
@@ -107,11 +107,11 @@ L["pt-BR"] = ("Parquinho ragdoll offline: agarre, gire e arremesse o Thud em 4 d
 AGARRE. GIRE. ARREMESSE.
 Coloque um dedo no Thud e arraste. Ele balança, gira e rodopia com física ragdoll de verdade e sai voando pelo mapa assim que você solta. Depois ele se levanta sozinho e olha para você, pronto para o próximo arremesso.
 
-Thudland é um jogo de física feito para experimentos: misture armas, animais, veículos e desastres no mesmo mapa e veja o que acontece com o Thud.
+Thudland é um jogo de física ragdoll feito para experimentos, um ragdoll playground de bolso. São 34 coisas na bandeja e cabem até 60 em um mapa: misture armas, animais, veículos e desastres no mesmo mapa e veja o que acontece com o Thud.
 
 QUATRO DESASTRES MALUCOS
 • Um tornado que suga tudo o que está por perto
-• Um tsunami que varre o mapa inteiro
+• Um tsunami que varre a área de jogo
 • Chuva de meteoros de um céu em chamas
 • Um buraco negro que puxa tudo o que está perto
 
@@ -138,7 +138,7 @@ SIMPLES E JUSTO
 • Funciona totalmente offline, sem precisar de internet
 • Controles com um polegar
 • Sem banners e sem anúncios obrigatórios enquanto você joga em um mapa. Um anúncio pode aparecer ao trocar de mapa
-• Itens iniciais grátis; desbloqueie mais jogando ou escolhendo assistir a um anúncio
+• 15 coisas e o mapa Parque de brinquedos já vêm abertos. O resto é desbloqueado jogando, ou antes, se você escolher assistir a um anúncio
 
 COMO JOGAR
 1. Segure o Thud, ou qualquer outra coisa, e arraste para balançar
@@ -158,11 +158,11 @@ L["fr-FR"] = ("Bac à sable ragdoll hors ligne : attrape, balance et lance Thud 
 ATTRAPE. BALANCE. LANCE.
 Pose un doigt sur Thud et fais glisser. Il ballotte, se balance et tournoie avec une vraie physique ragdoll, puis s'envole à travers la carte dès que tu le lâches. Ensuite il se relève tout seul et te regarde, prêt pour le prochain lancer.
 
-Thudland est un jeu de physique fait pour expérimenter : mélange armes, animaux, véhicules et catastrophes sur une même carte et regarde ce qui arrive à Thud.
+Thudland est un jeu de physique ragdoll fait pour expérimenter, un ragdoll playground de poche. 34 choses dans la barre, jusqu'à 60 sur une carte : mélange armes, animaux, véhicules et catastrophes sur une même carte et regarde ce qui arrive à Thud.
 
 QUATRE CATASTROPHES DÉCHAÎNÉES
 • Une tornade qui aspire tout ce qui passe à sa portée
-• Un tsunami qui balaie toute la carte
+• Un tsunami qui balaie la zone de jeu
 • Une pluie de météores tombée d'un ciel en feu
 • Un trou noir qui attire tout ce qui est proche
 
@@ -189,7 +189,7 @@ SIMPLE ET HONNÊTE
 • Se joue entièrement hors ligne, sans connexion
 • Commandes à un seul pouce
 • Aucune bannière, et pas de pub imposée pendant que tu joues sur une carte. Une pub peut s'afficher quand tu changes de carte
-• Objets de départ gratuits ; débloque-en plus en jouant ou en choisissant de regarder une pub
+• 15 choses et la carte Parc à jouets sont ouvertes dès le départ. Le reste se débloque en jouant, ou plus vite si tu choisis de regarder une pub
 
 COMMENT JOUER
 1. Appuie sur Thud, ou sur n'importe quel objet, et fais glisser pour le balancer
@@ -209,11 +209,11 @@ L["id"] = ("Taman ragdoll offline: pegang, ayun, dan lempar Thud ke 4 bencana gi
 PEGANG. AYUN. LEMPAR.
 Taruh satu jari di Thud lalu tarik. Dia terkulai, berayun, dan berputar dengan fisika ragdoll sungguhan, lalu terbang melintasi peta begitu kamu melepaskannya. Setelah itu dia bangun sendiri dan menatapmu, siap dilempar lagi.
 
-Thudland adalah game fisika untuk bereksperimen: gabungkan senjata, hewan, kendaraan, dan bencana di satu peta, lalu lihat apa yang terjadi pada Thud.
+Thudland adalah game fisika ragdoll untuk bereksperimen, sebuah ragdoll playground di sakumu. Ada 34 benda di baki dan sampai 60 muat di satu peta: gabungkan senjata, hewan, kendaraan, dan bencana di satu peta, lalu lihat apa yang terjadi pada Thud.
 
 EMPAT BENCANA GILA
 • Tornado yang menyedot semua yang ada di dekatnya
-• Tsunami yang menyapu seluruh peta
+• Tsunami yang menyapu area bermain
 • Hujan meteor dari langit yang membara
 • Lubang hitam yang menarik semua benda di sekitarnya
 
@@ -240,7 +240,7 @@ SEDERHANA DAN ADIL
 • Bisa dimainkan sepenuhnya offline, tanpa internet
 • Kontrol dengan satu jempol
 • Tanpa iklan banner, dan tanpa iklan paksa saat kamu bermain di sebuah peta. Iklan bisa muncul saat kamu berganti peta
-• Item awal gratis; buka lebih banyak dengan bermain atau dengan memilih menonton iklan
+• 15 benda dan peta Taman Mainan terbuka sejak awal. Sisanya terbuka saat kamu bermain, atau lebih cepat jika kamu memilih menonton iklan
 
 CARA BERMAIN
 1. Tekan Thud, atau benda apa pun, lalu tarik untuk mengayunkannya
@@ -260,11 +260,11 @@ L["th"] = ("สนามเล่น ragdoll ออฟไลน์: จับ �
 จับ เหวี่ยง โยน
 วางนิ้วบน Thud แล้วลาก เขาจะห้อยต่องแต่ง แกว่ง และหมุนด้วยฟิสิกส์ ragdoll ของจริง แล้วลอยข้ามแผนที่ทันทีที่คุณปล่อยมือ จากนั้นเขาจะลุกขึ้นยืนเองและหันมามองคุณ พร้อมสำหรับการโยนครั้งต่อไป
 
-Thudland คือเกมฟิสิกส์สำหรับการทดลอง: ผสมอาวุธ สัตว์ ยานพาหนะ และภัยพิบัติไว้ในแผนที่เดียวกัน แล้วดูว่าจะเกิดอะไรขึ้นกับ Thud
+Thudland คือเกมฟิสิกส์ ragdoll สำหรับการทดลอง เป็น ragdoll playground ในมือคุณ มีของในถาด 34 อย่าง และวางในแผนที่เดียวได้ถึง 60 ชิ้น: ผสมอาวุธ สัตว์ ยานพาหนะ และภัยพิบัติไว้ในแผนที่เดียวกัน แล้วดูว่าจะเกิดอะไรขึ้นกับ Thud
 
 ภัยพิบัติสุดป่วนสี่แบบ
 • พายุทอร์นาโดที่ดูดทุกอย่างที่อยู่ใกล้
-• สึนามิที่กวาดทั้งแผนที่
+• สึนามิที่กวาดทั่วลานเล่น
 • ฝนดาวตกจากท้องฟ้าที่ลุกเป็นไฟ
 • หลุมดำที่ดึงทุกอย่างรอบตัวเข้าไป
 
@@ -291,7 +291,7 @@ Thudland คือเกมฟิสิกส์สำหรับการท�
 • เล่นออฟไลน์ได้เต็มรูปแบบ ไม่ต้องใช้อินเทอร์เน็ต
 • ควบคุมด้วยนิ้วเดียว
 • ไม่มีโฆษณาแบนเนอร์ และไม่มีโฆษณาบังคับดูขณะเล่นในแผนที่ อาจมีโฆษณาเมื่อคุณเปลี่ยนแผนที่
-• มีไอเท็มเริ่มต้นฟรี ปลดล็อกเพิ่มได้ด้วยการเล่นหรือเลือกดูโฆษณาเอง
+• เปิดให้เล่นตั้งแต่แรก 15 อย่างและแผนที่สวนของเล่น ที่เหลือปลดล็อกได้ด้วยการเล่น หรือเร็วขึ้นถ้าคุณเลือกดูโฆษณา
 
 วิธีเล่น
 1. กดค้างที่ Thud หรือสิ่งของใดก็ได้ แล้วลากเพื่อเหวี่ยง
@@ -311,11 +311,11 @@ L["vi"] = ("Sân chơi ragdoll offline: nắm, vung và ném Thud vào 4 thảm 
 NẮM. VUNG. NÉM.
 Đặt một ngón tay lên Thud và kéo. Cậu ấy lắc lư, đung đưa và xoay tròn với vật lý ragdoll thật, rồi bay vút qua bản đồ ngay khi bạn thả tay. Sau đó cậu ấy tự đứng dậy và nhìn bạn, sẵn sàng cho cú ném tiếp theo.
 
-Thudland là game vật lý để thỏa sức thí nghiệm: kết hợp vũ khí, động vật, xe cộ và thảm họa trên cùng một bản đồ rồi xem chuyện gì xảy ra với Thud.
+Thudland là game vật lý ragdoll để thỏa sức thí nghiệm, một ragdoll playground trong túi bạn. Có 34 món trong khay và tối đa 60 món trên một bản đồ: kết hợp vũ khí, động vật, xe cộ và thảm họa trên cùng một bản đồ rồi xem chuyện gì xảy ra với Thud.
 
 BỐN THẢM HỌA ĐIÊN RỒ
 • Lốc xoáy cuốn bay mọi thứ ở gần
-• Sóng thần quét qua toàn bộ bản đồ
+• Sóng thần quét qua khu vực chơi
 • Mưa thiên thạch từ bầu trời rực lửa
 • Hố đen hút mọi thứ ở gần
 
@@ -342,7 +342,7 @@ THAY ĐỒ CHO THUD
 • Chơi hoàn toàn offline, không cần mạng
 • Điều khiển bằng một ngón tay
 • Không có banner, không có quảng cáo ép xem khi bạn đang chơi trong một bản đồ. Quảng cáo có thể xuất hiện khi bạn đổi bản đồ
-• Vật phẩm khởi đầu miễn phí; mở khóa thêm bằng cách chơi hoặc tự chọn xem quảng cáo
+• 15 món và bản đồ Công viên đồ chơi mở sẵn từ đầu. Phần còn lại mở khóa khi bạn chơi, hoặc sớm hơn nếu bạn chọn xem quảng cáo
 
 CÁCH CHƠI
 1. Giữ ngón tay lên Thud hoặc bất kỳ món đồ nào rồi kéo để vung
