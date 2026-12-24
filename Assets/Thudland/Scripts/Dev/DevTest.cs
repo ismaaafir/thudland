@@ -34,6 +34,7 @@ namespace Vibeskill.Thudland
         public static string StoreShots() => StartSuite("storeshots");    // bursts for the store screenshots
         public static string StoreTarget() => StartSuite("storetarget");
         public static string FaceDiag() => StartSuite("facediag");
+        public static string Bodies() => StartSuite("bodies");           // are Thud and the animals in one piece?
 
         static string StartSuite(string suite)
         {
@@ -90,6 +91,7 @@ namespace Vibeskill.Thudland
             if (suite == "skins") yield return SkinsRun();
             if (suite == "trailer" || suite == "trailerwide") yield return TrailerRun(suite == "trailerwide");
             if (suite == "storeshots" || suite == "storetarget") yield return StoreShotsRun();
+            if (suite == "bodies") yield return BodiesRun();
             if (suite == "facediag") { SetUi(false); yield return FaceScene("toy_park", 4f, 5f, 0f); Skins.Apply(Targets.Hero, 5); yield return new WaitForSeconds(0.3f); Shot("face_a"); CameraRig.Instance.yaw += 180f; yield return new WaitForSeconds(1.2f); Shot("face_b"); Skins.Apply(Targets.Hero, 0); SetUi(true); }
             report.Add($"errors: {errors.Count}");
             report.AddRange(errors.Distinct().Take(40));
@@ -531,13 +533,57 @@ namespace Vibeskill.Thudland
             foreach (var rb in Targets.Hero.GetComponentsInChildren<Rigidbody>()) rb.angularVelocity = Random.insideUnitSphere * 4f;
         }
 
-        // Camera heading that looks at Thud's face (his face points along the Head's local -Z; rig.yaw is the camera heading).
+        /// <summary>Largest gap between neighbouring parts (m): 0 = touching or overlapping. Uses real mesh vertices.</summary>
+        static float WorstGap(Transform root, out string where)
+        {
+            float worst = 0f; where = "-";
+            foreach (var j in root.GetComponentsInChildren<Joint>())
+            {
+                if (j.connectedBody == null) continue;
+                var a = j.GetComponent<MeshFilter>(); var b = j.connectedBody.GetComponent<MeshFilter>();
+                if (a == null || b == null) continue;
+                Vector3 pivot = j.transform.position;                 // the joint must lie on (or in) the parent's surface
+                var lp = b.transform.InverseTransformPoint(pivot);
+                float inside = Vector3.Distance(b.sharedMesh.bounds.ClosestPoint(lp), lp) * b.transform.lossyScale.x;
+                if (inside > worst) { worst = inside; where = j.name + " off " + j.connectedBody.name; }
+            }
+            return worst;
+        }
+
+        IEnumerator BodiesRun()
+        {
+            SetUi(false);
+            yield return FaceScene("toy_park", 4.2f, 6f, 20f);
+            var hb = Targets.Hero.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((x, y) => { x.Encapsulate(y); return x; });
+            report.Add($"Thud height {hb.size.y:F2} width {hb.size.x:F2} gap {WorstGap(Targets.Hero.transform, out var w0):F3} ({w0})");
+            Shot("thud_front"); CameraRig.Instance.yaw += 90f; yield return new WaitForSeconds(1.2f); Shot("thud_side");
+            Targets.Hero.Release(Vector3.zero);
+            yield return new WaitForSeconds(2f); report.Add($"after falling: gap {WorstGap(Targets.Hero.transform, out var w1):F3} ({w1})"); Shot("thud_fallen");
+            Targets.Hero.AddImpulse((Vector3.up * 9f + CamRight * 7f) * Targets.Hero.TotalMass);
+            yield return new WaitForSeconds(0.5f); report.Add($"in flight: gap {WorstGap(Targets.Hero.transform, out var w2):F3} ({w2})"); Shot("thud_flying");
+            foreach (var id in new[] { "bull", "goat", "ostrich" })
+            {
+                yield return FaceScene("farm", 5.5f, 10f, 25f);
+                Vector3 p = HeroPos; p.y = 0;
+                var it = Item.Spawn(id, p + CamFwd * 1.2f + CamRight * 1.6f, Quaternion.LookRotation(-CamFwd + CamRight * 0.7f));
+                Focus(p + CamRight * 0.8f + Vector3.up * 0.9f);
+                yield return new WaitForSeconds(1.5f);
+                var ab = it.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((x, y) => { x.Encapsulate(y); return x; });
+                report.Add($"{id}: size {ab.size:F2} lowest {ab.min.y:F2} gap {WorstGap(it.transform, out var wa):F3} ({wa}) up {it.GetComponentInChildren<AnimalBody>().body.transform.up.y:F2}");
+                Shot("animal_" + id);
+                Targets.Hero.Release(Vector3.zero); it.Activate(); yield return new WaitForSeconds(1.0f); Shot("animal_" + id + "_act");
+            }
+            if (heroFollow != null) CameraRig.Instance.target = heroFollow;
+            SetUi(true);
+        }
+
+        // Camera heading that looks at Thud's face (his face points along the Head's local +Z; rig.yaw is the camera heading).
         float FaceYaw()
         {
             var head = Targets.Hero.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Head");
             if (head == null) return trailerYaw;
             var f = head.forward; f.y = 0; if (f.sqrMagnitude < 1e-4f) return trailerYaw;
-            return Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+            return Mathf.Atan2(-f.x, -f.z) * Mathf.Rad2Deg;
         }
 
         IEnumerator FaceScene(string map, float dist, float pitch, float yawOff, int timeCycles = 0)
@@ -548,7 +594,7 @@ namespace Vibeskill.Thudland
             CameraRig.Instance.target = heroFollow; CameraRig.Instance.followYawOf = null;
             MapManager.Instance.Load(map, false);
             yield return null;
-            ResetHero(); Targets.Hero.Freeze(); StandUp();   // the prefab's rest pose lies along +Z: stand it up, frozen, until the action starts
+            ResetHero(); Targets.Hero.Freeze(); StandUp();   // rest pose, frozen, soles on the ground until the action starts
             for (int c = 0; c < timeCycles; c++) MapManager.Instance.CycleTime();
             var rig = CameraRig.Instance; rig.distance = dist; rig.pitch = pitch;
             yield return null;
@@ -563,20 +609,13 @@ namespace Vibeskill.Thudland
             report.Add($"  face {map}: frozen {Targets.Hero.Frozen} pelvis y {HeroPos.y:F2} head up {head.up:F2} fwd {head.forward:F2} right {head.right:F2} faceYaw {FaceYaw():F0} rig.yaw {rig.yaw:F0} cam fwd {Camera.main.transform.forward:F2}");
         }
 
+        /// <summary>Puts the frozen, standing hero's soles on the ground.</summary>
         void StandUp()
         {
             var t = Targets.Hero.transform;
-            Vector3 piv = Targets.Hero.pelvis.position;
-            t.RotateAround(piv, Vector3.right, -90f);
-            float minY = float.MaxValue;
-            foreach (var r in t.GetComponentsInChildren<Renderer>()) minY = Mathf.Min(minY, r.bounds.min.y);
-            float groundY = 0f;
-            foreach (var h in Physics.RaycastAll(piv + Vector3.up * 3f, Vector3.down, 10f))
-                if (h.rigidbody == null || !h.rigidbody.transform.IsChildOf(t)) { groundY = Mathf.Max(groundY == 0f ? -99f : groundY, h.point.y); }
-            if (groundY < -50f) groundY = 0f;
-            t.position += Vector3.up * (groundY + 0.02f - minY);
+            float minY = t.GetComponentsInChildren<Renderer>().Min(r => r.bounds.min.y);
+            t.position += Vector3.up * (0.01f - minY);
             Physics.SyncTransforms();
-            foreach (var rb in t.GetComponentsInChildren<Rigidbody>()) { rb.position = rb.transform.position; rb.rotation = rb.transform.rotation; }
         }
 
         void ResetDay() { int guard = 0; while (MapManager.Instance.TimeOfDay != "day" && guard++ < 3) MapManager.Instance.CycleTime(); }

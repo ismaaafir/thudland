@@ -5,6 +5,8 @@ can animate it (walk, charge, kick) and turn it into a ragdoll on impact, like T
 Facing -Y, Z up, metres. Exports <out>/<animal>.fbx/.glb + animals.blend + animals_report.txt.
 Usage: python3 build_animals.py -- <outdir>"""
 import bpy, bmesh, math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fbx_hier
 from mathutils import Vector
 
 OUT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "/home/claude/thud/out/animals"
@@ -226,10 +228,9 @@ for i, (name, rig) in enumerate(rigs.items()):
     pts = [o.matrix_world @ Vector(c) for o in obs if o.type == "MESH" for c in o.bound_box]
     mn = Vector([min(p[k] for p in pts) for k in range(3)]); mx = Vector([max(p[k] for p in pts) for k in range(3)])
     report.append(f"{name}: {len(obs) - 1} parts, {tris} tris, {mx.x - mn.x:.2f} x {mx.y - mn.y:.2f} x {mx.z - mn.z:.2f} m, feet at z={mn.z:.3f}")
+    fbx_hier.export(rig, f"{OUT}/{name}.fbx")        # nested parts: never bake_space_transform (see fbx_hier.py)
     bpy.ops.object.select_all(action="DESELECT")
     for o in obs: o.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=f"{OUT}/{name}.fbx", use_selection=True, apply_scale_options="FBX_SCALE_ALL",
-                             axis_forward="-Z", axis_up="Y", bake_space_transform=True, mesh_smooth_type="FACE")
     bpy.ops.export_scene.gltf(filepath=f"{OUT}/{name}.glb", use_selection=True, export_format="GLB")
 for i, rig in enumerate(rigs.values()):
     rig.location.x = (i - 1) * 2.0
