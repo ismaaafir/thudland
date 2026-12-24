@@ -76,7 +76,19 @@ namespace Vibeskill.Thudland.EditorTools
             PlayerSettings.Android.blitType = AndroidBlitType.Auto;
             PlayerSettings.runInBackground = true;
             PlayerSettings.Android.startInFullscreen = true;
-            PlayerSettings.Android.renderOutsideSafeArea = false;
+            PlayerSettings.Android.renderOutsideSafeArea = true;           // the HUD keeps clear of the cut-out itself (UiKit.SafeRoot)
+            // OpenGL ES 3 first: same picture on every phone we can test; Vulkan stays as the fallback
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3, GraphicsDeviceType.Vulkan });
+            // launch picture instead of a blank screen, and no Unity splash on top of it
+            PlayerSettings.SplashScreen.show = false;
+            var launch = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Art/Launch/launch.png");
+            var psa = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").FirstOrDefault();
+            if (launch != null && psa != null)
+            {
+                var pso = new SerializedObject(psa); var lp = pso.FindProperty("androidSplashScreen"); if (lp != null) lp.objectReferenceValue = launch;
+                pso.ApplyModifiedPropertiesWithoutUndo(); PlayerSettings.Android.splashScreenScale = AndroidSplashScreenScale.ScaleToFill;
+            } else Notes.Append("no launch picture; ");
         }
 
         static void UseLegacyInput()

@@ -9,18 +9,20 @@ B = os.path.join(proj, "Bridge")
 FONTS = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts")
 NAVY, YELLOW, CREAM, ORANGE = (27, 42, 74), (255, 210, 63), (255, 244, 226), (255, 122, 26)
 F = "store4_final/"
-PICK = {1: F + "01_throw/14", 3: F + "03_animals/18", 4: F + "04_toys/10", 5: F + "05_vehicles/13", 7: F + "07_dominoes/23"}
-PHONE = {4: F + "04_toysp/10", 7: F + "07_dominoesp/23"}          # screens with game UI are rendered at the phone's own 9:16 as well
+PICK = {1: F + "01_throw/12", 3: F + "03_animals/16", 4: F + "04_toys/10", 5: F + "05_vehicles/16", 7: F + "07_dominoes/22"}
+PHONE = {4: F + "04_toysp/10", 7: F + "07_dominoesp/22"}          # screens with game UI are rendered at the phone's own 9:16 as well
+# the game's pop-up messages are English: other languages use the neighbouring frame, taken without the message
+PICK_LOC, PHONE_LOC = {7: F + "07_dominoes/23"}, {7: F + "07_dominoesp/23"}
 MAPS = [F + "06_map_0/05", F + "06_map_1/06", F + "06_map_2/04", F + "06_map_3/05"]                 # 1600x760 each
-GOAL, GOAL_Y = F + "08_goal/09", 575
+GOAL, GOAL_LOC, GOAL_Y = F + "08_goal/10", F + "08_goal/11", 440
 SKINS = [F + f"10_skin_{k}/05" for k in range(9)]                                                   # 786x1004 each
 LOOKS, LOOK_W = [SKINS[k] for k in (1, 2, 3, 6)], 0.56
 LOOK_X = (0.58, 0.42, 0.55, 0.47)                                                                   # where the head is in each look frame
 # disaster cell: frame, crop box (left, top, width) in the 1600x2560 frame
 DISASTERS = [(F + "02_tornado/07", 160, 520, 1300), (F + "02_tsunami/10", 180, 500, 1300),
              (F + "02_meteor_rain/12", 0, 420, 1500), (F + "02_black_hole/06", 180, 400, 1300)]
-CROP = {1: (0.03, 0.12, 0.87), 3: (0.03, 0.12, 0.88), 5: (0.02, 0.04, 0.96)}      # tighter framing: left, top, size (part of the frame)
-RING = (0.673, 0.396)                                               # centre of the touch ring in the shot 1 frame
+CROP = {1: (0.045, 0.10, 0.90), 3: (0.04, 0.10, 0.90), 5: (0.02, 0.03, 0.97)}      # tighter framing: left, top, size (part of the frame)
+RING = (0.76, 0.444)                                                # centre of the touch ring in the shot 1 frame
 ORDER = [1, 2, 3, 4, 5, 6, 7, 8]
 OFFLINE = {1}
 SIZES = {"phone": (1080, 1920), "tablet7": (1200, 1920), "tablet10": (1600, 2560)}
@@ -68,11 +70,11 @@ def maps_master():
     for k in range(1, bands): d.line([(0, ly(k, 0)), (W, ly(k, W))], fill=CREAM, width=14)
     return canvas
 
-def goals_master():
+def goals_master(goal):
     """A goal being hit (real HUD) over the looks its stars unlock."""
     W, H = 1600, 2560; top = int(H * 0.205); gap = 14; gh = 1430; n = len(LOOKS)
     canvas = caption_sky(SKINS[1], W, H); d = ImageDraw.Draw(canvas); d.rectangle((0, top - gap, W, H), fill=CREAM)
-    canvas.paste(grade(frame(GOAL)).crop((0, GOAL_Y, W, GOAL_Y + gh)), (0, top))
+    canvas.paste(grade(frame(goal)).crop((0, GOAL_Y, W, GOAL_Y + gh)), (0, top))
     y0 = top + gh + gap; x0 = 80; cw = (W - 2 * x0 - (n - 1) * gap) // n + 1; ch = H - y0
     for k, rel in enumerate(LOOKS):
         im = grade(frame(rel)); ww = int(im.width * LOOK_W); hh = int(ww * ch / cw); hh = min(hh, im.height); x = int(min(max(im.width * LOOK_X[k] - ww / 2, 0), im.width - ww)); y = int(im.height * 0.93) - hh
@@ -82,14 +84,14 @@ def goals_master():
         if k == n - 1: canvas.paste(cell.crop((cw - 1, 0, cw, ch)).resize((W - px - cw + 1, ch)), (px + cw - 1, y0))
     return canvas
 
-def master(slot):
+def master(slot, loc=False):
     if slot == 6: return maps_master()
-    if slot == 8: return goals_master()
+    if slot == 8: return goals_master(GOAL_LOC if loc else GOAL)
     if slot == 2: return disasters_master()
-    im = grade(frame(PICK[slot]))
+    im = grade(frame(PICK_LOC.get(slot, PICK[slot]) if loc else PICK[slot]))
     if slot not in CROP: return im
     W, H = im.size; x, y, k = CROP[slot]; im = im.crop((round(x * W), round(y * H), round((x + k) * W), round((y + k) * H))).resize((W, H), Image.LANCZOS)
-    if slot == 1: im = touch_hand(im, (RING[0] - x) / k * W, (RING[1] - y) / k * H, W * 0.38)
+    if slot == 1: im = touch_hand(im, (RING[0] - x) / k * W, (RING[1] - y) / k * H, W * 0.32)
     return im
 
 def touch_hand(im, x, y, size):
@@ -103,7 +105,7 @@ def touch_hand(im, x, y, size):
         d.line([(66 * k, 128 * k), (102 * k, 170 * k)], fill=fill, width=int((26 + 2 * g) * k)); d.ellipse(((53 - g) * k, (115 - g) * k, (79 + g) * k, (141 + g) * k), fill=fill)      # thumb
     a = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(a); shapes(d, 8, NAVY + (255,)); shapes(d, 0, (255, 255, 255, 255))
     for lx, y0, y1 in ((122, 124, 146), (149, 122, 146), (174, 126, 148)): d.line([(lx * k, y0 * k), (lx * k, y1 * k)], fill=NAVY + (255,), width=int(5 * k))
-    a = a.rotate(18, resample=Image.BICUBIC, center=(107 * k, 42 * k)); a = a.resize((int(size), int(size)), Image.LANCZOS)
+    a = a.rotate(3, resample=Image.BICUBIC, center=(107 * k, 42 * k)); a = a.resize((int(size), int(size)), Image.LANCZOS)
     tip = (107 / 260 * size, 46 / 260 * size); pos = (int(x - tip[0]), int(y - tip[1]))
     base = im.convert("RGBA"); lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh = Image.new("RGBA", a.size, NAVY + (0,)); sh.putalpha(a.getchannel("A").point(lambda v: v * 110 // 255))
     lay.paste(sh, (pos[0] + 10, pos[1] + 18)); lay = lay.filter(ImageFilter.GaussianBlur(8)); lay.alpha_composite(a, pos) if min(pos) >= 0 else lay.paste(a, pos, a)
@@ -167,15 +169,18 @@ def offline_badge(im, lang):
     return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
 
 caps = json.load(open(caps_path))
-masters = {s: master(s) for s in ORDER}
-phones = {s: grade(frame(rel)) for s, rel in PHONE.items()}
+M, PH = {}, {}
+for loc in (False, True):
+    for k in ORDER: M[loc, k] = master(k, loc) if not loc or k in PICK_LOC or k == 8 else M[False, k]
+    for k, rel in PHONE.items(): PH[loc, k] = grade(frame(PHONE_LOC.get(k, rel) if loc else rel))
 for lang, texts in caps.items():
     if lang == "ru-RU" or lang.startswith("_"): continue
     for kind, size in SIZES.items():
         d = os.path.join(out, lang, kind); os.makedirs(d, exist_ok=True)
         for n, slot in enumerate(ORDER, 1):
             if kind == "tablet10" and slot in TABLET10_SKIP: continue
-            im = fit(phones[slot] if kind == "phone" and slot in phones else masters[slot], size)
+            loc = lang != "en-US"
+            im = fit(PH[loc, slot] if kind == "phone" and (loc, slot) in PH else M[loc, slot], size)
             im = caption(im, texts[slot - 1], lang)
             if slot in OFFLINE: im = offline_badge(im, lang)
             im.save(os.path.join(d, f"{n:02d}_ss{slot}.jpg"), quality=92)

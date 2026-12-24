@@ -28,7 +28,7 @@ namespace Vibeskill.Thudland
             var lt = (RectTransform)go.transform; lt.SetParent(canvas, false);
             lt.anchorMin = Vector2.zero; lt.anchorMax = Vector2.one; lt.offsetMin = lt.offsetMax = Vector2.zero;
             var g = go;
-            var dim = UiKit.Rect("Dim", lt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            var dim = UiKit.Rect("Dim", lt, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(900, 900)).gameObject.AddComponent<Image>();
             dim.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.6f);
             dim.gameObject.AddComponent<Button>().onClick.AddListener(() => Object.Destroy(g));
             return lt;

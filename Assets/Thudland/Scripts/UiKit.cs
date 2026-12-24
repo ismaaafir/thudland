@@ -51,10 +51,21 @@ namespace Vibeskill.Thudland
             var go = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = order;
             var s = go.GetComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            s.referenceResolution = new Vector2(1080, 1920); s.matchWidthOrHeight = 0.5f;
+            s.referenceResolution = new Vector2(1080, 1920);
+            s.matchWidthOrHeight = Screen.width * 16 <= Screen.height * 9 ? 0f : 1f;      // tall phones: fit the width, so no button hangs over the edge; tablets: fit the height
             if (Object.FindFirstObjectByType<EventSystem>() == null)
                 new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             return c;
+        }
+
+        /// <summary>Full-screen root inside the canvas that stays clear of camera cut-outs and rounded corners.</summary>
+        public static RectTransform SafeRoot(Canvas c)
+        {
+            var rt = Rect("Safe", c.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            UnityEngine.Rect a = Screen.safeArea; float w = Mathf.Max(1, Screen.width), h = Mathf.Max(1, Screen.height);
+            if (a.width > w * 0.5f && a.height > h * 0.5f) { rt.anchorMin = new Vector2(a.xMin / w, a.yMin / h); rt.anchorMax = new Vector2(a.xMax / w, a.yMax / h); }
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            return rt;
         }
 
         public static RectTransform Rect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pos, Vector2 size)

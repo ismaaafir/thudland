@@ -18,10 +18,10 @@ def text(layer_im, xy, t, f, fill, stroke, shadow=10):
     ImageDraw.Draw(layer_im).text(xy, t, font=f, fill=fill, stroke_width=stroke, stroke_fill=NAVY); return layer_im
 r = im.convert("RGBA")
 f1 = ImageFont.truetype(os.path.join(F, "Unbounded-Black.ttf"), 82 * S)
-while f1.getlength("THUDLAND") > W * 0.475: f1 = ImageFont.truetype(f1.path, f1.size - 4)
+while f1.getlength("THUDLAND") > W * 0.50: f1 = ImageFont.truetype(f1.path, f1.size - 4)
 logo = Image.new("RGBA", (W, H), (0, 0, 0, 0)); x, y = 44 * S, 84 * S
 logo = text(logo, (x, y), "THUD", f1, YELLOW, 9 * S, 12); logo = text(logo, (x + f1.getlength("THUD"), y), "LAND", f1, CREAM, 9 * S, 12)
-f2 = ImageFont.truetype(os.path.join(F, "Nunito-Black.ttf"), 34 * S)
+f2 = ImageFont.truetype(os.path.join(F, "Nunito-Black.ttf"), 41 * S)
 logo = text(logo, (x + 6 * S, y + f1.size + 26 * S), "RAGDOLL SANDBOX 3D", f2, CREAM, 5 * S, 8)
 logo = logo.rotate(2.5, resample=Image.BICUBIC, center=(x + 250 * S, y + 60 * S))
 r = Image.alpha_composite(r, logo).convert("RGB").resize((1024, 500), Image.LANCZOS); r.save(out)

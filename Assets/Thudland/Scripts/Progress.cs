@@ -97,7 +97,7 @@ namespace Vibeskill.Thudland
             var layer = new GameObject("UnlockOffer", typeof(RectTransform));
             var lt = (RectTransform)layer.transform; lt.SetParent(canvas, false);
             lt.anchorMin = Vector2.zero; lt.anchorMax = Vector2.one; lt.offsetMin = lt.offsetMax = Vector2.zero;
-            var dim = UiKit.Rect("Dim", lt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            var dim = UiKit.Rect("Dim", lt, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(900, 900)).gameObject.AddComponent<Image>();
             dim.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.55f);
             dim.gameObject.AddComponent<Button>().onClick.AddListener(() => Object.Destroy(layer));
             var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(820, 900));

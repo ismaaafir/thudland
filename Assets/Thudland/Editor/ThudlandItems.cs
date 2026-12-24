@@ -256,6 +256,7 @@ namespace Vibeskill.Thudland.EditorTools
                             if (ms[i] == null) continue;
                             string mp = KitMats + "/" + ms[i].name + "_noshadow.mat"; var nm = AssetDatabase.LoadAssetAtPath<Material>(mp);
                             if (nm == null) { nm = new Material(ms[i]); AssetDatabase.CreateAsset(nm, mp); } else nm.CopyPropertiesFromMaterial(ms[i]);
+                            if (ms[i].name.Contains("teal")) { var ws = Shader.Find("Thudland/Wave"); if (ws != null) { nm.shader = ws; EditorUtility.SetDirty(nm); ms[i] = nm; continue; } }      // moving water
                             nm.SetFloat("_ReceiveShadows", 0f); nm.EnableKeyword("_RECEIVE_SHADOWS_OFF"); EditorUtility.SetDirty(nm); ms[i] = nm;
                         }
                         r.sharedMaterials = ms;

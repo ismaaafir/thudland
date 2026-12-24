@@ -25,8 +25,8 @@ SHOTS = [
     ("02_bull", 0.6, 1.6, "BULL CHARGE!", [("bull", 0.0, 0.9), ("impact", 0.65, 0.9), ("squeak_0", 0.75, 0.6)]),
     ("03_kart", 0.7, 1.7, "CRASH KARTS!", [("engine", 0.0, 0.5), ("impact", 1.0, 1.0), ("whoosh", 1.05, 0.7)]),
     ("05_meteors", 0.2, 1.3, "METEOR RAIN!", [("whistle", 0.0, 0.5), ("boom", 0.5, 0.9), ("boom", 0.85, 1.0), ("boom", 1.2, 0.7)]),
-    ("12_tray", 0.0, 1.9, "34 THINGS TO TRY!", [("ui_tap", 0.367 * i, 0.8) for i in range(5)] + [("spawn", 0.367 * i + 0.05, 0.7) for i in range(4)]),
-    ("09_ui", 0.1, 2.0, "TAP, DROP, BONK!", [("ui_tap", 0.1, 0.8), ("spawn", 0.2, 0.8), ("thwock", 1.2, 0.9), ("squeak_2", 1.3, 0.9)]),
+    ("12_tray", 0.0, 1.5, "34 THINGS TO TRY!", [("ui_tap", 0.3 * i, 0.8) for i in range(5)] + [("spawn", 0.3 * i + 0.05, 0.7) for i in range(4)]),
+    ("09_ui", 0.5, 1.6, "TAP, DROP, BONK!", [("ui_tap", 0.05, 0.8), ("thwock", 0.8, 0.9), ("squeak_2", 0.9, 0.9)]),
     ("06_blackhole", 0.0, 1.5, "BLACK HOLES!", [("hum", 0.0, 0.8), ("implode", 1.0, 0.7)]),
     ("07_tsunami", 0.0, 1.35, "TSUNAMIS!", [("wave", 0.0, 1.0), ("splash", 0.8, 0.8)]),
     ("11_goal", 0.2, 1.3, "WIN STARS!", [("whoosh", 0.2, 0.7), ("thwock", 0.45, 1.0), ("chime", 0.55, 0.9)]),
@@ -52,6 +52,28 @@ def caption_png(text, path, room=0.88):
     im = im.rotate(3.5, resample=Image.BICUBIC, expand=True)
     im.save(path)
     return im.size
+
+def hand(size):
+    """The same pointing hand as in the first screenshot (fingertip = where it is placed)."""
+    S = 1040; k = S / 260.0; W3 = (255, 255, 255, 255); NV = (27, 42, 74, 255)
+    def shapes(d, g, fill):
+        def rr(a, b, c, e, r): a, b, c, e = a + 30, b + 20, c + 30, e + 20; d.rounded_rectangle(((a - g) * k, (b - g) * k, (c + g) * k, (e + g) * k), radius=(r + g) * k, fill=fill)
+        rr(62, 14, 92, 130, 15); rr(92, 74, 120, 130, 14); rr(119, 80, 146, 134, 13); rr(144, 90, 168, 138, 12); rr(62, 100, 168, 178, 30)
+        d.line([(66 * k, 128 * k), (102 * k, 170 * k)], fill=fill, width=int((26 + 2 * g) * k)); d.ellipse(((53 - g) * k, (115 - g) * k, (79 + g) * k, (141 + g) * k), fill=fill)
+    a = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(a); shapes(d, 8, NV); shapes(d, 0, W3)
+    for lx, y0, y1 in ((122, 124, 146), (149, 122, 146), (174, 126, 148)): d.line([(lx * k, y0 * k), (lx * k, y1 * k)], fill=NV, width=int(5 * k))
+    a = a.rotate(3, resample=Image.BICUBIC, center=(107 * k, 42 * k)).resize((size, size), Image.LANCZOS)
+    return a, (int(107 / 260 * size), int(46 / 260 * size))
+
+def with_hand(src, rings, out_dir):
+    """Copies of a clip's frames with the hand following the touch ring."""
+    os.makedirs(out_dir, exist_ok=True); h, tip = hand(int((W * 0.40) if tall else (H * 0.40)))
+    pos = [None if l.strip() == "-" else tuple(float(v) for v in l.split()) for l in open(rings)]
+    for n, p in enumerate(pos):
+        im = Image.open(os.path.join(src, f"{n:04d}.jpg")).convert("RGB")
+        if p and -0.1 < p[0] < 1.1: im.paste(h, (int(p[0] * im.width) - tip[0], int((1 - p[1]) * im.height) - tip[1]), h)
+        im.save(os.path.join(out_dir, f"{n:04d}.jpg"), quality=93)
+    return out_dir
 
 def end_card(path):
     im = Image.new("RGB", (W, H), TEAL)
@@ -84,6 +106,7 @@ caps = []
 for i, (clip, ss, ln, cap, sfx) in enumerate(SHOTS):
     phone = False            # the game is portrait: show the real phone screen, over a blurred copy
     src = os.path.join(B, "tall", clip) if phone else os.path.join(CLIPS, clip)
+    if clip in ("00_close", "00_grab") and os.path.exists(src + ".rings.txt"): src = with_hand(src, src + ".rings.txt", os.path.join(WORK, clip))
     inputs += ["-framerate", "30", "-start_number", str(round(ss * 30)), "-t", f"{ln}", "-i", os.path.join(src, "%04d.jpg")]
     if phone:                                       # full-height portrait capture; its own picture, blurred, fills the sides
         pw = round(H * 1080 / 1920 / 2) * 2; px = int(W * 0.70 - pw / 2)

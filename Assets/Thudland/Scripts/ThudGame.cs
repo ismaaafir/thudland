@@ -17,14 +17,14 @@ namespace Vibeskill.Thudland
 
         enum State { Age, Title, Sandbox }
         State state;
-        Canvas ui;
+        Canvas ui; RectTransform uiRoot;
         GameObject ageLayer, titleLayer, hudLayer;
         Text hint, toast; RectTransform toastPill;
         float toastUntil;
         ItemBar bar;
         MapManager maps;
         Goals goals;
-        bool reviewQueued;
+        bool reviewQueued; float playTick;
         Text timeLabel, weatherLabel;
         readonly List<(Transform t, Vector3 p, Quaternion r)> restPose = new List<(Transform, Vector3, Quaternion)>();
         float titleTime;
@@ -46,11 +46,11 @@ namespace Vibeskill.Thudland
 
         void Start()
         {
-            ui = UiKit.MakeCanvas("UI", 10);
+            ui = UiKit.MakeCanvas("UI", 10); uiRoot = UiKit.SafeRoot(ui); Immersive.Apply();
             maps = GetComponent<MapManager>();
             if (maps != null) maps.Load(MapManager.Saved);
             Skins.Apply(hero, Skins.Current);
-            Settings.OpenSkins = () => Skins.ShowPicker(ui.transform, hero, Toast);
+            Settings.OpenSkins = () => Skins.ShowPicker(uiRoot, hero, Toast);
             hero.Freeze();
             PlaceHeroAtSpawn();
             grab.enabled = false;
@@ -64,7 +64,7 @@ namespace Vibeskill.Thudland
         {
             state = State.Age;
             ageLayer = new GameObject("AgeLayer", typeof(RectTransform)); Stretch(ageLayer.transform);
-            var dim = UiKit.Rect("Dim", ageLayer.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var dim = UiKit.Rect("Dim", ageLayer.transform, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(900, 900));
             dim.gameObject.AddComponent<Image>().color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.55f);
             var card = UiKit.Panel(ageLayer.transform, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(860, 1240));
             var ct = card.transform;
@@ -101,7 +101,7 @@ namespace Vibeskill.Thudland
             UiKit.Label(t, "THUDLAND", UiKit.Display, 124, UiKit.Orange, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(1040, 220), outline: 7f);
             UiKit.Label(t, "RAGDOLL SANDBOX", UiKit.UiBlack, 58, UiKit.Cream, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -400), new Vector2(1000, 90), outline: 4f);
             UiKit.Button(t, "PLAY", UiKit.Yellow, new Vector2(0.5f, 0), new Vector2(0, 300), new Vector2(620, 180), StartSandbox, 78);
-            UiKit.Label(t, "v" + version, UiKit.Ui, 30, new Color(1, 1, 1, 0.8f), new Vector2(0, 0), new Vector2(0, 0), new Vector2(110, 50), new Vector2(200, 50), TextAnchor.MiddleLeft);
+            UiKit.Label(t, "v" + Application.version, UiKit.Ui, 30, new Color(1, 1, 1, 0.8f), new Vector2(0, 0), new Vector2(0, 0), new Vector2(110, 50), new Vector2(200, 50), TextAnchor.MiddleLeft);
         }
 
         void StartSandbox()
@@ -119,10 +119,10 @@ namespace Vibeskill.Thudland
             UiKit.Button(h, "MENU", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -150), new Vector2(260, 132), ShowMenu, 40);
             UiKit.Button(h, "GOAL", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -310), new Vector2(260, 132), () => { Fx.PlayUi("ui_tap"); goals.StartNext(); }, 40);
             bar = ItemBar.Build(h, rig.GetComponent<Camera>());
-            bar.canvas = ui.transform; bar.toast = Toast;
+            bar.canvas = uiRoot; bar.toast = Toast;
             ProgressBar.Build(h);
             if (!TryGetComponent(out goals)) goals = gameObject.AddComponent<Goals>();
-            goals.canvas = ui.transform; goals.toast = Toast;
+            goals.canvas = uiRoot; goals.toast = Toast;
             Progress.OnUnlocked = OnUnlocked;
             Ads.I?.WarmRewarded("sandbox");      // locked tiles with a video offer are visible from the first second
             UiKit.Button(h, "MAP", UiKit.Teal, new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(300, 132), ShowMaps, 44);
@@ -134,10 +134,10 @@ namespace Vibeskill.Thudland
             weatherLabel = wb.GetComponentInChildren<Text>();
             var drive = gameObject.GetComponent<DriveMode>();
             if (drive == null) drive = gameObject.AddComponent<DriveMode>();
-            drive.hero = hero; drive.rig = rig; drive.grab = grab; drive.hud = hudLayer; drive.canvas = ui.transform;
+            drive.hero = hero; drive.rig = rig; drive.grab = grab; drive.hud = hudLayer; drive.canvas = uiRoot;
             drive.restPose = () => restPose; drive.toast = Toast;
             hint = UiKit.Label(h, "Drag Thud. Swing. Let go!", UiKit.UiBlack, 54, UiKit.Cream, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 520), new Vector2(1000, 90), outline: 4f);
-            toastPill = UiKit.Rect("Toast", ui.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -478), new Vector2(600, 104));
+            toastPill = UiKit.Rect("Toast", uiRoot, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -478), new Vector2(600, 104));
             var pill = toastPill.gameObject.AddComponent<Image>(); pill.sprite = UiKit.Fill; pill.type = Image.Type.Sliced; pill.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.92f); pill.raycastTarget = false;
             toast = UiKit.Label(toastPill, "", UiKit.UiBlack, 44, UiKit.Cream, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-40, 0)); toast.horizontalOverflow = HorizontalWrapMode.Overflow;
             toastPill.gameObject.SetActive(false);
@@ -157,7 +157,7 @@ namespace Vibeskill.Thudland
             Fx.PlayUi("ui_tap");
             var layer = new GameObject("MapPicker", typeof(RectTransform)); Stretch(layer.transform);
             var lt = layer.transform;
-            var dim = UiKit.Rect("Dim", lt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            var dim = UiKit.Rect("Dim", lt, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(900, 900)).gameObject.AddComponent<Image>();
             dim.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.6f);
             dim.gameObject.AddComponent<Button>().onClick.AddListener(() => Destroy(layer));
             var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(980, 1120));
@@ -189,7 +189,7 @@ namespace Vibeskill.Thudland
                 {
                     Destroy(layer);
                     if (maps == null) return;
-                    if (Progress.IsLocked(id)) { Progress.ShowOffer(ui.transform, id, Toast, () => SwitchMap(id)); return; }
+                    if (Progress.IsLocked(id)) { Progress.ShowOffer(uiRoot, id, Toast, () => SwitchMap(id)); return; }
                     SwitchMap(id);
                 });
             }
@@ -213,13 +213,13 @@ namespace Vibeskill.Thudland
         void OnUnlocked(string id)
         {
             bar?.Refresh();
-            UnlockCelebration.Show(ui.transform, id, () =>
+            UnlockCelebration.Show(uiRoot, id, () =>
             {
                 if (System.Array.IndexOf(MapManager.Ids, id) >= 0) SwitchMap(id);
                 else { var d = Catalog.Get(id); if (d != null) bar.Spawn(d); }
             });
-            // in-app review ask: once, from the 3rd session, after a good moment, never right after a full-screen ad
-            if (!reviewQueued && PlayerPrefs.GetInt("sessions", 0) >= 3 && PlayerPrefs.GetInt("review_asked", 0) == 0 && (Ads.I == null || Ads.I.Rules.ReviewAllowed()))
+            // in-app review ask: once, from the 3rd session and ten minutes of real play, after a good moment, never right after a full-screen ad
+            if (!reviewQueued && PlayerPrefs.GetInt("sessions", 0) >= 3 && PlayerPrefs.GetFloat("play_seconds", 0f) >= 600f && PlayerPrefs.GetInt("review_asked", 0) == 0 && (Ads.I == null || Ads.I.Rules.ReviewAllowed()))
             { reviewQueued = true; StartCoroutine(AskReviewLater()); }
         }
 
@@ -227,13 +227,13 @@ namespace Vibeskill.Thudland
         {
             yield return new WaitForSeconds(7f);
             PlayerPrefs.SetInt("review_asked", 1); PlayerPrefs.Save();
-            Settings.AskReview(ui.transform);
+            Settings.AskReview(uiRoot);
         }
 
         void ShowMenu()
         {
             Fx.PlayUi("ui_tap");
-            Settings.Show(ui.transform, Toast);
+            Settings.Show(uiRoot, Toast);
         }
 
         void Toast(string msg)
@@ -261,6 +261,7 @@ namespace Vibeskill.Thudland
         {
             if (toast != null && toast.text.Length > 0 && Time.time > toastUntil) { toast.text = ""; toastPill.gameObject.SetActive(false); }
             if (state == State.Sandbox) Progress.AddXp(Time.deltaTime);
+            if (state == State.Sandbox && (playTick += Time.deltaTime) > 10f) { PlayerPrefs.SetFloat("play_seconds", PlayerPrefs.GetFloat("play_seconds", 0f) + playTick); playTick = 0f; }
             if (state == State.Title && hero.Frozen && hero.pelvis != null)
             {
                 titleTime += Time.deltaTime;   // idle bob while posed on the title screen
@@ -268,9 +269,11 @@ namespace Vibeskill.Thudland
             }
         }
 
+        void OnApplicationFocus(bool on) { if (on) Immersive.Apply(); }
+
         void Stretch(Transform tr)
         {
-            tr.SetParent(ui.transform, false);
+            tr.SetParent(uiRoot, false);
             var rt = (RectTransform)tr; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
     }
