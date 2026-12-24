@@ -7,12 +7,12 @@ L["en-US"] = ("Offline ragdoll playground: grab, swing and throw Thud into 4 wil
 GRAB. SWING. THROW.
 Put one finger on Thud and drag. He flops, swings and spins with real ragdoll physics, then flies across the map the moment you let go. He dusts himself off, gets back on his feet and looks right at you, ready for the next throw.
 
-The tray holds 34 things and up to 60 fit on one map: mix weapons, animals, vehicles and disasters and see what happens to Thud.
+Thudland is a ragdoll physics game made for experiments, a ragdoll playground for your pocket. The tray holds 34 things and up to 60 fit on one map: mix weapons, animals, vehicles and disasters and see what happens to Thud.
 
 FOUR WILD DISASTERS
 • A tornado that sucks up everything in reach
 • A tsunami that sweeps across the play area
-• Meteor rain from a burning sky
+• Meteor rain: flaming rocks that smash everything they hit
 • A black hole that pulls in everything nearby
 
 12 TOY WEAPONS
@@ -63,7 +63,7 @@ Thudland es un juego de física ragdoll hecho para experimentar, un ragdoll play
 CUATRO DESASTRES LOCOS
 • Un tornado que se traga todo lo que tiene cerca
 • Un tsunami que barre la zona de juego
-• Lluvia de meteoritos desde un cielo en llamas
+• Lluvia de meteoritos: rocas en llamas que rompen todo lo que tocan
 • Un agujero negro que atrae todo lo que está cerca
 
 12 ARMAS DE JUGUETE
@@ -116,7 +116,7 @@ Thudland é um jogo de física ragdoll feito para experimentos, um ragdoll playg
 QUATRO DESASTRES MALUCOS
 • Um tornado que suga tudo o que está por perto
 • Um tsunami que varre a área de jogo
-• Chuva de meteoros de um céu em chamas
+• Chuva de meteoros: rochas em chamas que quebram tudo o que atingem
 • Um buraco negro que puxa tudo o que está perto
 
 12 ARMAS DE BRINQUEDO
@@ -169,7 +169,7 @@ Thudland est un jeu de physique ragdoll fait pour expérimenter, un ragdoll play
 QUATRE CATASTROPHES DÉCHAÎNÉES
 • Une tornade qui aspire tout ce qui passe à sa portée
 • Un tsunami qui balaie la zone de jeu
-• Une pluie de météores tombée d'un ciel en feu
+• Une pluie de météores : des rochers en feu qui cassent tout ce qu'ils touchent
 • Un trou noir qui attire tout ce qui est proche
 
 12 ARMES JOUETS
@@ -222,7 +222,7 @@ Thudland adalah game fisika ragdoll untuk bereksperimen, sebuah ragdoll playgrou
 EMPAT BENCANA GILA
 • Tornado yang menyedot semua yang ada di dekatnya
 • Tsunami yang menyapu area bermain
-• Hujan meteor dari langit yang membara
+• Hujan meteor: batu menyala yang menghancurkan semua yang terkena
 • Lubang hitam yang menarik semua benda di sekitarnya
 
 12 SENJATA MAINAN
@@ -275,7 +275,7 @@ Thudland คือเกมฟิสิกส์ ragdoll สำหรับก�
 ภัยพิบัติสุดป่วนสี่แบบ
 • พายุทอร์นาโดที่ดูดทุกอย่างที่อยู่ใกล้
 • สึนามิที่กวาดทั่วลานเล่น
-• ฝนดาวตกจากท้องฟ้าที่ลุกเป็นไฟ
+• ฝนดาวตก: หินติดไฟที่พังทุกอย่างที่โดน
 • หลุมดำที่ดึงทุกอย่างรอบตัวเข้าไป
 
 อาวุธของเล่น 12 ชิ้น
@@ -328,7 +328,7 @@ Thudland là game vật lý ragdoll để thỏa sức thí nghiệm, một ragd
 BỐN THẢM HỌA ĐIÊN RỒ
 • Lốc xoáy cuốn bay mọi thứ ở gần
 • Sóng thần quét qua khu vực chơi
-• Mưa thiên thạch từ bầu trời rực lửa
+• Mưa thiên thạch: những tảng đá bốc lửa đập vỡ mọi thứ chúng chạm vào
 • Hố đen hút mọi thứ ở gần
 
 12 VŨ KHÍ ĐỒ CHƠI

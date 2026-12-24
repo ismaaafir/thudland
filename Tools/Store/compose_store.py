@@ -9,8 +9,8 @@ B = os.path.join(proj, "Bridge")
 FONTS = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts")
 NAVY, YELLOW, CREAM, ORANGE = (27, 42, 74), (255, 210, 63), (255, 244, 226), (255, 122, 26)
 F = "store4_final/"
-PICK = {1: F + "01_throw/14", 3: F + "03_animals/18", 4: F + "04_toys/06", 5: F + "05_vehicles/15", 7: F + "07_dominoes/23"}
-PHONE = {4: F + "04_toysp/06", 7: F + "07_dominoesp/23"}          # screens with game UI are rendered at the phone's own 9:16 as well
+PICK = {1: F + "01_throw/14", 3: F + "03_animals/18", 4: F + "04_toys/10", 5: F + "05_vehicles/13", 7: F + "07_dominoes/23"}
+PHONE = {4: F + "04_toysp/10", 7: F + "07_dominoesp/23"}          # screens with game UI are rendered at the phone's own 9:16 as well
 MAPS = [F + "06_map_0/05", F + "06_map_1/06", F + "06_map_2/04", F + "06_map_3/05"]                 # 1600x760 each
 GOAL, GOAL_Y = F + "08_goal/09", 575
 SKINS = [F + f"10_skin_{k}/05" for k in range(9)]                                                   # 786x1004 each
@@ -19,7 +19,7 @@ LOOK_X = (0.58, 0.42, 0.55, 0.47)                                               
 # disaster cell: frame, crop box (left, top, width) in the 1600x2560 frame
 DISASTERS = [(F + "02_tornado/07", 160, 520, 1300), (F + "02_tsunami/10", 180, 500, 1300),
              (F + "02_meteor_rain/12", 0, 420, 1500), (F + "02_black_hole/06", 180, 400, 1300)]
-CROP = {1: (0.03, 0.12, 0.87), 3: (0.03, 0.12, 0.88), 5: (0.02, 0.06, 0.93)}      # tighter framing: left, top, size (part of the frame)
+CROP = {1: (0.03, 0.12, 0.87), 3: (0.03, 0.12, 0.88), 5: (0.02, 0.04, 0.96)}      # tighter framing: left, top, size (part of the frame)
 RING = (0.673, 0.396)                                               # centre of the touch ring in the shot 1 frame
 ORDER = [1, 2, 3, 4, 5, 6, 7, 8]
 OFFLINE = {1}
@@ -129,7 +129,7 @@ def parse(line):
 def caption(im, text, lang):
     W, H = im.size
     lines = text.split("\n")
-    px = int(W * (0.112 if lang == "th" else 0.106 if lang == "vi" else 0.1))
+    px = int(W * (0.122 if lang == "th" else 0.112 if lang == "vi" else 0.1))
     while True:
         f = font_for(lang, px)
         widths = [sum(f.getlength(p) for p, _ in parse(l)) for l in lines]
@@ -143,12 +143,12 @@ def caption(im, text, lang):
     y0 = int(H * (0.030 if kanit else 0.045))
     layer = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)
-    stroke = max(6, px // 9)
+    stroke = max(6, px // 9); fat = 0
     for i, l in enumerate(lines):
         x = (W - widths[i]) / 2; y = y0 + i * lh
         for part, hl in parse(l):
             ds.text((x + stroke * 0.6, y + stroke * 1.1), part, font=f, fill=NAVY + (170,), stroke_width=stroke, stroke_fill=NAVY + (170,))
-            d.text((x, y), part, font=f, fill=YELLOW if hl else CREAM, stroke_width=stroke, stroke_fill=NAVY)
+            d.text((x, y), part, font=f, fill=NAVY, stroke_width=stroke + fat, stroke_fill=NAVY); d.text((x, y), part, font=f, fill=YELLOW if hl else CREAM, stroke_width=fat, stroke_fill=YELLOW if hl else CREAM)
             x += f.getlength(part)
     im = Image.alpha_composite(im.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(stroke)))
     return Image.alpha_composite(im, layer).convert("RGB")

@@ -25,7 +25,7 @@ SHOTS = [
     ("02_bull", 0.6, 1.6, "BULL CHARGE!", [("bull", 0.0, 0.9), ("impact", 0.65, 0.9), ("squeak_0", 0.75, 0.6)]),
     ("03_kart", 0.7, 1.7, "CRASH KARTS!", [("engine", 0.0, 0.5), ("impact", 1.0, 1.0), ("whoosh", 1.05, 0.7)]),
     ("05_meteors", 0.2, 1.3, "METEOR RAIN!", [("whistle", 0.0, 0.5), ("boom", 0.5, 0.9), ("boom", 0.85, 1.0), ("boom", 1.2, 0.7)]),
-    ("12_rain", 0.1, 1.85, "34 THINGS TO TRY!", [("spawn", 0.1, 0.8), ("spawn", 0.4, 0.7), ("spawn", 0.7, 0.7), ("impact", 1.0, 0.8), ("boom", 1.5, 0.9)]),
+    ("12_tray", 0.0, 1.9, "34 THINGS TO TRY!", [("ui_tap", 0.367 * i, 0.8) for i in range(5)] + [("spawn", 0.367 * i + 0.05, 0.7) for i in range(4)]),
     ("09_ui", 0.1, 2.0, "TAP, DROP, BONK!", [("ui_tap", 0.1, 0.8), ("spawn", 0.2, 0.8), ("thwock", 1.2, 0.9), ("squeak_2", 1.3, 0.9)]),
     ("06_blackhole", 0.0, 1.5, "BLACK HOLES!", [("hum", 0.0, 0.8), ("implode", 1.0, 0.7)]),
     ("07_tsunami", 0.0, 1.35, "TSUNAMIS!", [("wave", 0.0, 1.0), ("splash", 0.8, 0.8)]),
@@ -37,7 +37,7 @@ END = 2.0
 def font(path, size): return ImageFont.truetype(path, size)
 
 def caption_png(text, path, room=0.88):
-    size = 104 if tall else 96
+    size = 104 if tall else 126
     f = font(FONT, size)
     while f.getbbox(text)[2] > W * room: size -= 4; f = font(FONT, size)
     pad = 60
@@ -90,7 +90,7 @@ for i, (clip, ss, ln, cap, sfx) in enumerate(SHOTS):
         vf.append(f"[{i}:v]fps=30,split[pa{i}][pb{i}];[pa{i}]scale={W // 8}:-2,crop={W // 8}:{H // 8},gblur=sigma=5,eq=brightness=-0.10:saturation=1.1,scale={W}:{H}[bg{i}];[pb{i}]scale={pw}:{H}[fg{i}];[bg{i}][fg{i}]overlay=x={px}:y=0,setsar=1,format=yuv420p[v{i}]")
     else: vf.append(f"[{i}:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[v{i}]")
     p = os.path.join(WORK, f"cap{i}.png"); size = caption_png(cap, p, 0.88)
-    caps.append((p, t + 0.08, t + ln - 0.05, size, (0.235 if tall else 0.10) if clip == "09_ui" else (0.12 if clip == "11_goal" else 0.16 if tall else 0.10)))
+    caps.append((p, t + 0.08, t + ln - 0.05, size, (0.235 if tall else 0.07) if clip in ("09_ui", "12_tray") else ((0.12 if clip == "11_goal" else 0.16) if tall else 0.74 if clip == "06_blackhole" else 0.07)))
     t += ln
 nclip = len(SHOTS)
 endp = os.path.join(WORK, "end.png"); end_card(endp)
