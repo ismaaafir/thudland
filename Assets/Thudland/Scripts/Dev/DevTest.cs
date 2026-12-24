@@ -520,7 +520,7 @@ namespace Vibeskill.Thudland
                 hp = HeroPos; hp.y = 0;
                 string[] stuff = { "crate", "beach_ball", "barrel", "foam_block", "present", "beach_ball", "crate", "present" };
                 for (int i = 0; i < stuff.Length; i++) Put(stuff[i], hp + CamFwd * (0.8f + (i % 4) * 0.8f) + CamRight * ((i % 2 == 0 ? -1f : 1f) * ((n == 3 ? 1.7f : 0.9f) + (i / 2) * 0.45f)) + Vector3.up * 0.6f, CamFwd);
-                Targets.Hero.Release(Vector3.zero);
+                if (n != 3) Targets.Hero.Release(Vector3.zero);
                 yield return new WaitForSeconds(0.7f);
                 Disaster.Begin(dis[n]);
                 var fallT = typeof(Disaster).GetMethod("Meteor", Priv);

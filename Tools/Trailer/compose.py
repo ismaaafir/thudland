@@ -28,7 +28,7 @@ SHOTS = [
     ("07_tsunami", 0.3, 1.8, "TSUNAMIS!", [("wave", 0.0, 1.0), ("splash", 0.9, 0.8)]),
     ("08_skins", 0.0, 1.45, "18 LOOKS!", [("pop", 0.267 * i, 0.8) for i in range(5)]),
     ("09_ui", 0.1, 2.4, "34 THINGS TO TRY!", [("ui_tap", 0.1, 0.8), ("spawn", 0.2, 0.8), ("thwock", 1.2, 0.9), ("squeak_2", 1.3, 0.9)]),
-    ("10_up", 0.95, 1.45, "HE GETS BACK UP!", [("boing", 0.15, 0.6), ("squeak_1", 0.6, 0.5)]),
+    ("10_up", 0.55, 1.75, "HE GETS BACK UP!", [("boing", 0.4, 0.6), ("squeak_1", 0.9, 0.5)]),
 ]
 END = 1.7
 def font(path, size): return ImageFont.truetype(path, size)
@@ -84,12 +84,12 @@ def phone_art(bg, mask, px, py, pw, ph):
     """Brand background with the real item pictures from the tray, and a rounded phone body."""
     im = Image.new("RGB", (W, H), TEAL); g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse((-200, -300, W * 0.75, H * 1.3), fill=150)
     im.paste(Image.new("RGB", (W, H), "#BFEAFF"), (0, 0), g.filter(ImageFilter.GaussianBlur(220))); im = im.convert("RGBA")
-    ids = ["spring_glove", "bull", "monster_truck", "party_bomb", "chicken_flail", "trampoline", "go_kart", "ostrich", "toy_hammer", "present", "tornado", "goat"]
+    ids = ["spring_glove", "bull", "monster_truck", "party_bomb", "chicken_flail", "go_kart", "ostrich", "toy_hammer", "trampoline", "tornado"]
     c = 172
     for k, n in enumerate(ids):
-        x, y = 78 + (k % 6) * (c + 18), (110 if k < 6 else H - 110 - c)
+        x, y = 78 + (k % 5) * (c + 18), (110 if k < 5 else H - 110 - c)
         d = ImageDraw.Draw(im); d.rounded_rectangle((x, y + 7, x + c, y + c + 7), radius=34, fill=NAVY); d.rounded_rectangle((x, y, x + c, y + c), radius=34, fill="#E9F8FF", outline=NAVY, width=6)
-        t = Image.open(os.path.join(proj, "Assets", "Thudland", "Resources", "Thumbs", n + ".png")).convert("RGBA").resize((c - 26, c - 26), Image.LANCZOS); im.paste(t, (x + 13, y + 13), t)
+        t = Image.open(os.path.join(proj, "Assets", "Thudland", "Resources", "Thumbs", n + ".png")).convert("RGBA"); t = t.crop(t.getchannel("A").getbbox() or (0, 0) + t.size); t.thumbnail((c - 34, c - 34), Image.LANCZOS); im.paste(t, (x + (c - t.width) // 2, y + (c - t.height) // 2), t)
     d = ImageDraw.Draw(im); b = 16
     d.rounded_rectangle((px - b + 10, py - b + 16, px + pw + b + 10, py + ph + b + 16), radius=64, fill=(27, 42, 74, 90)); d.rounded_rectangle((px - b, py - b, px + pw + b, py + ph + b), radius=62, fill=NAVY)
     im.convert("RGB").save(bg)
@@ -109,7 +109,7 @@ for i, (clip, ss, ln, cap, sfx) in enumerate(SHOTS):
         extra.append((bgp, mkp, i, px, py, pw, ph, ln))
         vf.append(f"[{i}:v]scale={pw}:{ph},fps=30,format=rgba[pc{i}]")
     else: vf.append(f"[{i}:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[v{i}]")
-    p = os.path.join(WORK, f"cap{i}.png"); size = caption_png(cap, p, 0.46 if clip == "09_ui" and not tall else 0.88)
+    p = os.path.join(WORK, f"cap{i}.png"); size = caption_png(cap, p, 0.42 if clip == "09_ui" and not tall else 0.88)
     caps.append((p, t + 0.08, t + ln - 0.05, size, 0.235 if clip == "09_ui" else (0.16 if tall else 0.10)))
     t += ln
 nclip = len(SHOTS)
@@ -126,7 +126,7 @@ last = "base"; idx = ex
 for k, (p, a, b, (cw, ch), yf) in enumerate(caps):
     inputs += ["-loop", "1", "-t", f"{b - a:.2f}", "-i", p]
     side = SHOTS[k][0] == "09_ui" and not tall
-    x = "W*0.305-w/2" if side else "(W-w)/2"; y = "(H-h)/2" if side else f"{int(H * yf)}"
+    x = "W*0.285-w/2" if side else "(W-w)/2"; y = "(H-h)/2" if side else f"{int(H * yf)}"
     # pop: scale 0.55 -> 1.1 -> 1.0 over the first 0.25 s
     vf.append(f"[{idx}:v]format=rgba,scale=w='trunc({cw}*if(lt(t,0.12),0.55+t/0.12*0.55,if(lt(t,0.25),1.1-(t-0.12)/0.13*0.1,1))/2)*2':h=-2:eval=frame,fade=out:st={b - a - 0.12:.2f}:d=0.12:alpha=1,setpts=PTS+{a:.3f}/TB[c{k}]")
     vf.append(f"[{last}][c{k}]overlay=x='{x}':y='{y}':eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[o{k}]")
