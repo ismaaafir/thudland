@@ -8,11 +8,27 @@ namespace Vibeskill.Thudland
 {
     public static class Fx
     {
-        static Material solid, soft;
+        static Material solid, soft, blob;
         static readonly Color[] Party = { UiKit.Orange, UiKit.Teal, UiKit.Yellow, UiKit.Hex("#FF5F2E"), UiKit.Cream };
         static readonly Dictionary<string, Queue<ParticleSystem>> pools = new Dictionary<string, Queue<ParticleSystem>>();
 
         public static Material SoftMaterial { get { EnsureMats(); return soft; } }
+        public static Material SolidMaterial { get { EnsureMats(); return solid; } }
+        /// <summary>Crisp round blob with a light-blue lower edge (foam).</summary>
+        public static Material BlobMaterial
+        {
+            get
+            {
+                EnsureMats(); if (blob != null) return blob;
+                blob = new Material(solid); const int N = 96; var tex = new Texture2D(N, N, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp }; var px = new Color32[N * N];
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), Vector2.one * N / 2f) / (N / 2f), l = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(N * 0.46f, N * 0.6f)) / (N / 2f);
+                    var c = Color.Lerp(Color.white, UiKit.Hex("#BFE6F7"), Mathf.SmoothStep(0f, 1f, (l - 0.72f) * 4f)); c.a = Mathf.Clamp01((0.96f - d) * 24f); px[y * N + x] = c;
+                }
+                tex.SetPixels32(px); tex.Apply(true, true); blob.SetTexture("_BaseMap", tex); blob.mainTexture = tex; return blob;
+            }
+        }
 
         static void EnsureMats()
         {

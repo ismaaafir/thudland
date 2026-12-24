@@ -7,7 +7,6 @@ F = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts")
 NAVY, YELLOW, CREAM, ORANGE = (27, 42, 74), (255, 210, 63), (255, 244, 226), (255, 122, 26)
 S = 2; W, H = 1024 * S, 500 * S
 im = Image.open(src).convert("RGB")
-bx, by, bw = 330, 40, 1450; im = im.crop((bx, by, bx + bw, by + round(bw * 500 / 1024)))      # closer on Thud
 im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS); im = im.crop((0, 0, W, H))
 im = ImageEnhance.Color(im).enhance(1.14); im = ImageEnhance.Contrast(im).enhance(1.06)
 # soft navy shade on the left so the logo reads

@@ -46,23 +46,80 @@ def toypark():
     n = np.kron(tnoise(24, 1), np.ones((2, 2)))[..., None]
     return arr * (0.95 + 0.06 * n) + grain
 save("ground_toypark", toypark())
-# grass: two greens + darker clumps
-n1, n2 = tnoise(18, 2), tnoise(70, 3)
-img = mixc(hexc("#7DB35E"), hexc("#9CCB72"), n1 * 0.7 + n2 * 0.3)
-img = mixc(img, hexc("#6A9F50"), (tnoise(120, 4) > 0.72).astype(float) * 0.35)
+# natural grounds: flat stylised base, large crisp-edged patches, small drawn details (2048 px, tileable, no blur)
+def up(n, M):
+    im = Image.fromarray((np.tile(n, (3, 3)) * 255).astype(np.uint8)).resize((M * 3, M * 3), Image.BICUBIC)
+    return np.asarray(im)[M:2 * M, M:2 * M].astype(float) / 255
+def patches(M, base, cols):
+    """cols: (colour, noise scale, seed, threshold); edges are one soft pixel wide"""
+    img = np.ones((M, M, 3)) * hexc(base)
+    for col, sc, sd, th in cols:
+        n = up(tnoise(sc, sd), M); g = 0.006
+        a = np.clip((n - th) / g + 0.5, 0, 1)[..., None]; img = img * (1 - a) + hexc(col) * a
+    return img
+def ink(img, draw, n, seed):
+    """draw(ctx, rnd) n times at random places, wrapped over the tile edges"""
+    import cairocffi as cairo
+    M = img.shape[0]; buf = np.zeros((M, M, 4), np.uint8); buf[..., :3] = np.clip(img, 0, 255)[..., ::-1]; buf[..., 3] = 255
+    sf = cairo.ImageSurface.create_for_data(bytearray(buf.tobytes()), cairo.FORMAT_RGB24, M, M); c = cairo.Context(sf)
+    r = np.random.default_rng(seed)
+    for _ in range(n):
+        x, y = r.random(2) * M; sd = int(r.integers(1 << 30))
+        for dx in (-M, 0, M):
+            for dy in (-M, 0, M):
+                if not (-120 < x + dx < M + 120 and -120 < y + dy < M + 120): continue
+                c.save(); c.translate(x + dx, y + dy); draw(c, np.random.default_rng(sd)); c.restore()
+    return np.ndarray((M, M, 4), np.uint8, bytes(sf.get_data()))[..., 2::-1].astype(float)
+def src(c, h): c.set_source_rgb(*[v / 255 for v in hexc(h)])
+def blob(c, r, rad, squash=0.7):
+    import math
+    k = 9; a0 = r.random() * 6.28; pts = [(math.cos(a0 + i / k * 6.283) * rad * r.uniform(0.82, 1.1), math.sin(a0 + i / k * 6.283) * rad * squash * r.uniform(0.82, 1.1)) for i in range(k)]
+    mid = [((pts[i][0] + pts[(i + 1) % k][0]) / 2, (pts[i][1] + pts[(i + 1) % k][1]) / 2) for i in range(k)]
+    c.move_to(*mid[-1])
+    for i in range(k):
+        p0 = mid[i - 1]; p = pts[i]; q = mid[i]
+        c.curve_to(p0[0] + (p[0] - p0[0]) * 2 / 3, p0[1] + (p[1] - p0[1]) * 2 / 3, q[0] + (p[0] - q[0]) * 2 / 3, q[1] + (p[1] - q[1]) * 2 / 3, *q)
+    c.close_path()
+def tuft(cols, h=(26, 44)):
+    def f(c, r):
+        src(c, cols[int(r.integers(len(cols)))]); c.set_line_cap(1)
+        for k in range(int(r.integers(3, 6))):
+            dx = (k - 1.8) * r.uniform(7, 11); L = r.uniform(*h); c.set_line_width(r.uniform(5, 8))
+            c.move_to(dx * 0.4, 0); c.curve_to(dx * 0.6, -L * 0.5, dx, -L * 0.8, dx * 1.7, -L); c.stroke()
+    return f
+def pebble(light, dark, rad):
+    def f(c, r):
+        q = r.uniform(*rad); s = int(r.integers(1 << 30))
+        c.save(); c.translate(q * 0.12, q * 0.2); blob(c, np.random.default_rng(s), q); src(c, dark); c.fill(); c.restore()
+        blob(c, np.random.default_rng(s), q); src(c, light); c.fill()
+    return f
+def flower(c, r):
+    import math
+    col = ["#FFF4E2", "#FFD23F", "#FFF4E2"][int(r.integers(3))]; q = r.uniform(7, 10)
+    for i in range(5): c.arc(math.cos(i * 1.2566) * q, math.sin(i * 1.2566) * q, q * 0.62, 0, 6.2832); src(c, col); c.fill()
+    c.arc(0, 0, q * 0.55, 0, 6.2832); src(c, "#F2A23A" if col != "#FFD23F" else "#D98324"); c.fill()
+M2 = 2048
+img = patches(M2, "#8BC167", [("#97CB70", 6, 2, 0.52), ("#A3D37A", 9, 21, 0.66), ("#7FB55C", 7, 3, 0.68)])
+img = ink(img, tuft(["#74AB52", "#6CA24C", "#B2DC88"]), 330, 5); img = ink(img, flower, 34, 6)
 save("ground_grass", img)
-# sand: warm cream speckles
-img = mixc(hexc("#DDBE86"), hexc("#E9CF9E"), tnoise(25, 5) * 0.8 + tnoise(140, 6) * 0.2)
-img = mixc(img, hexc("#D9BD86"), (rng.random((N, N)) > 0.985).astype(float) * 0.6)
+img = patches(M2, "#E3C88F", [("#EAD2A0", 5, 5, 0.50), ("#DDBF84", 7, 6, 0.67)])
+def ripple(c, r):
+    src(c, "#D6B77B"); c.set_line_width(r.uniform(5, 8)); c.set_line_cap(1); L = r.uniform(60, 150)
+    c.move_to(-L, 0); c.curve_to(-L * 0.5, -16, -L * 0.2, 14, L * 0.2, 2); c.curve_to(L * 0.5, -8, L * 0.7, 8, L, 0); c.stroke()
+img = ink(img, ripple, 90, 7); img = ink(img, pebble("#F4E6C6", "#CDAE74", (5, 11)), 120, 8)
 save("ground_sand", img)
-# snow: white with cool blue drifts
-img = mixc(hexc("#DCE8F1"), hexc("#B9D1E3"), np.clip(tnoise(16, 7) * 1.3 - 0.3, 0, 1))
+img = patches(M2, "#DCE8F1", [("#CFE0EC", 5, 7, 0.52), ("#C1D6E6", 6, 71, 0.66), ("#EAF2F8", 7, 72, 0.70)])
+def glint(c, r):
+    src(c, "#FFFFFF"); q = r.uniform(7, 15); c.move_to(0, -q); c.curve_to(q * 0.15, -q * 0.15, q * 0.15, -q * 0.15, q, 0); c.curve_to(q * 0.15, q * 0.15, q * 0.15, q * 0.15, 0, q)
+    c.curve_to(-q * 0.15, q * 0.15, -q * 0.15, q * 0.15, -q, 0); c.curve_to(-q * 0.15, -q * 0.15, -q * 0.15, -q * 0.15, 0, -q); c.fill()
+img = ink(img, glint, 90, 9); img = ink(img, pebble("#EFF5FA", "#B4CBDD", (9, 20)), 46, 10)
 save("ground_snow", img)
 # water: teal with light ripples
 r = np.sin((xx / N) * 2 * np.pi * 6 + tnoise(30, 8) * 6) * 0.5 + 0.5
 img = mixc(hexc("#1FA9D6"), hexc("#5FD0F0"), np.clip(r ** 6, 0, 1) * 0.6 + tnoise(40, 9) * 0.25)
 save("ground_water", img)
-# dirt path for the farm
-img = mixc(hexc("#B9835A"), hexc("#C99A6E"), tnoise(20, 10))
+# dirt path for the farm: packed earth, pebbles, a few dry tufts
+img = patches(M2, "#C08B60", [("#C99A6E", 5, 10, 0.52), ("#B57F55", 7, 101, 0.67)])
+img = ink(img, pebble("#D8B48C", "#A06E48", (7, 20)), 190, 12); img = ink(img, pebble("#B9835A", "#99683F", (10, 26)), 60, 13); img = ink(img, tuft(["#A9B565", "#96A557"], (22, 34)), 22, 14)
 save("ground_dirt", img)
 print("ok")

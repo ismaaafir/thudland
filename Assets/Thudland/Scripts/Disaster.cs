@@ -58,6 +58,9 @@ namespace Vibeskill.Thudland
                     duration = 12f;
                     transform.position = Targets.Clamp(HeroPos + Quaternion.Euler(0, Random.Range(-60f, 60f), 0) * CamFwd * 4.5f);
                     visual = Visual("tornado");
+                    foreach (var r in visual.GetComponentsInChildren<Renderer>()) foreach (var m in r.materials) { bool pale = m.color.r > 0.9f; var c = pale ? UiKit.Hex("#E2F3FA") : UiKit.Hex("#6FBFE0"); c.a = 0.8f; m.color = c; m.SetColor("_BaseColor", c); }
+                    Swirl(0.9f, 0.5f, 0.42f, 34, UiKit.Hex("#EADFC9"), Color.white, true);      // dust skirt
+                    Swirl(1.7f, 3.0f, 0.15f, 26, UiKit.Hex("#9A6A45"), UiKit.Yellow, false);    // twigs and bits in the funnel
                     loop = Fx.Loop(gameObject, "wind", 0.9f);
                     StartCoroutine(Dust());
                     break;
@@ -69,6 +72,8 @@ namespace Vibeskill.Thudland
                     transform.rotation = Quaternion.LookRotation(-dir);   // the curl faces the model's -Z
                     visual = Visual("tsunami");
                     visual.localScale = new Vector3(1f, 1.7f, 1.2f);       // taller than Thud: reads as a wall of water
+                    Foam(new Vector3(0f, 3.75f, -CrestAhead + 0.35f), 0.8f, 120, 0.3f);    // tumbling crest
+                    Foam(new Vector3(0f, 0.25f, -CrestAhead - 0.3f), 0.85f, 60, 0.15f);    // churn at its foot
                     Fx.Play("wave", HeroPos, 1f);
                     break;
                 case Kind.MeteorRain:
@@ -85,6 +90,39 @@ namespace Vibeskill.Thudland
                     break;
             }
             if (visual != null) StartCoroutine(Grow(visual));
+        }
+
+        /// <summary>Particles that circle the tornado while they climb.</summary>
+        void Swirl(float radius, float climb, float size, int rate, Color a, Color b, bool soft)
+        {
+            var go = new GameObject("Swirl"); go.transform.SetParent(transform, false); go.transform.localPosition = Vector3.up * 0.15f; go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main; main.simulationSpace = ParticleSystemSimulationSpace.Local; main.startLifetime = soft ? 1.3f : 2.1f; main.startSpeed = 0f; main.maxParticles = 120;
+            main.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size * 1.5f); main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f); main.startColor = new ParticleSystem.MinMaxGradient(a, b);
+            var em = ps.emission; em.rateOverTime = rate;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = radius; sh.radiusThickness = 0.35f;
+            var v = ps.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.Local; v.orbitalX = v.orbitalY = new ParticleSystem.MinMaxCurve(0f); v.orbitalZ = new ParticleSystem.MinMaxCurve(5.5f); v.radial = new ParticleSystem.MinMaxCurve(soft ? 0.9f : 0.35f);
+            v.x = v.y = new ParticleSystem.MinMaxCurve(0f); v.z = new ParticleSystem.MinMaxCurve(climb);
+            var rot = ps.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(5f);
+            var col = ps.colorOverLifetime; col.enabled = true; var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.15f), new GradientAlphaKey(1, 0.7f), new GradientAlphaKey(0, 1) }); col.color = g;
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = soft ? Fx.SoftMaterial : Fx.SolidMaterial;
+            ps.Play();
+        }
+
+        /// <summary>A line of white foam blobs across the wave (local position on the wave).</summary>
+        void Foam(Vector3 at, float size, int rate, float up)
+        {
+            var go = new GameObject("Foam"); go.transform.SetParent(transform, false); go.transform.localPosition = at;
+            var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main; main.simulationSpace = ParticleSystemSimulationSpace.Local; main.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1.1f); main.startSpeed = 0f; main.maxParticles = 160; main.prewarm = true; main.loop = true;
+            main.startSize = new ParticleSystem.MinMaxCurve(size * 0.55f, size * 1.25f); main.startColor = new ParticleSystem.MinMaxGradient(Color.white, UiKit.Hex("#D9F4FF"));
+            var em = ps.emission; em.rateOverTime = rate;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(13f, 0.35f, 0.5f);
+            var v = ps.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.Local; v.x = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f); v.y = new ParticleSystem.MinMaxCurve(-0.2f, up * 2f); v.z = new ParticleSystem.MinMaxCurve(-1.4f, -0.3f);
+            var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0, 0.3f), new Keyframe(0.35f, 1f), new Keyframe(1, 0.2f)));
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Fx.BlobMaterial;
+            ps.Play();
         }
 
         IEnumerator Grow(Transform v)
@@ -160,7 +198,7 @@ namespace Vibeskill.Thudland
             if (animal != null && stunned.Add(animal)) animal.Stun(duration - (Time.time - started) + 1f);
             var hero = rb.GetComponentInParent<RagdollBody>();
             if (hero != null) hero.GoLimp(1.2f);
-            if (hero != null && Random.value < 0.02f) hero.SetFace(Random.value < 0.5f ? "wow" : "dizzy", 1f);
+            if (hero != null && Random.value < 0.02f) hero.SetFace(Random.value < 0.6f ? "shock" : "dizzy", 1f);
         }
 
         void TornadoForce(Rigidbody rb)
@@ -220,6 +258,7 @@ namespace Vibeskill.Thudland
             rock.position = from; rock.rotation = Random.rotation;
             rock.localScale *= Random.Range(0.7f, 1.2f);
             var trail = Fx.Stream(rock, Vector3.zero, Vector3.up, true);
+            GrabFx.Comet(rock);
             Fx.Play("whistle", from, 0.45f, Random.Range(0.9f, 1.15f));
             Vector3 v = (target - from) / 0.75f;
             Vector3 spin = Random.onUnitSphere * 360f;

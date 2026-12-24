@@ -56,7 +56,11 @@ namespace Vibeskill.Thudland
             Color hor = night ? UiKit.Hex("#38508A") : dusk ? UiKit.Hex("#FFC79B") : Color.Lerp(sky, Color.white, 0.55f);
             if (weather == "rain") { top = Color.Lerp(top, UiKit.Hex("#6E8196"), 0.6f); hor = Color.Lerp(hor, UiKit.Hex("#A9B8C6"), 0.6f); }
             else if (weather == "snow" && !night) { top = Color.Lerp(top, UiKit.Hex("#8FB2D6"), 0.45f); hor = Color.Lerp(hor, UiKit.Hex("#DCE8F2"), 0.5f); }
-            if (skyMat != null) { skyMat.SetColor("_Top", top); skyMat.SetColor("_Horizon", hor); skyMat.SetFloat("_Stars", night && weather == "clear" ? 1f : 0f); }
+            if (skyMat != null) { skyMat.SetColor("_Top", top); skyMat.SetColor("_Horizon", hor); skyMat.SetFloat("_Stars", night && weather == "clear" ? 1f : 0f);
+                Color disc = night ? UiKit.Hex("#FFF4D6") : UiKit.Hex("#FFF0C2"); disc.a = weather == "clear" && (night || dusk) ? 1f : 0f;
+                skyMat.SetColor("_Disc", disc);
+                skyMat.SetVector("_DiscDir", night ? new Vector4(0.24f, 0.36f, 0.9f, 0.9965f) : new Vector4(-0.22f, 0.13f, 0.95f, 0.9945f));   // moon high right, sun low left of the barn
+            }
             if (cloudMat != null)
             {
                 Color c = night ? UiKit.Hex("#7486B8") : dusk ? UiKit.Hex("#FFE3D0") : weather == "rain" ? UiKit.Hex("#B4C0CC") : Color.white;

@@ -28,7 +28,7 @@ namespace Vibeskill.Thudland
         {
             GetComponentsInChildren(true, bodies);
             if (headRenderer != null) headMat = headRenderer.material;   // instance so expressions don't touch the asset
-            foreach (var n in new[] { "grin", "wow", "ouch", "dizzy" })
+            foreach (var n in new[] { "grin", "wow", "shock", "ouch", "dizzy" })
             {
                 var t = Resources.Load<Texture2D>("Faces/face_" + n);
                 if (t != null) faces[n] = t;

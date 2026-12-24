@@ -19,7 +19,7 @@ namespace Vibeskill.Thudland
         State state;
         Canvas ui;
         GameObject ageLayer, titleLayer, hudLayer;
-        Text hint, toast;
+        Text hint, toast; RectTransform toastPill;
         float toastUntil;
         ItemBar bar;
         MapManager maps;
@@ -137,7 +137,10 @@ namespace Vibeskill.Thudland
             drive.hero = hero; drive.rig = rig; drive.grab = grab; drive.hud = hudLayer; drive.canvas = ui.transform;
             drive.restPose = () => restPose; drive.toast = Toast;
             hint = UiKit.Label(h, "Drag Thud. Swing. Let go!", UiKit.UiBlack, 54, UiKit.Cream, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 520), new Vector2(1000, 90), outline: 4f);
-            toast = UiKit.Label(ui.transform, "", UiKit.UiBlack, 46, UiKit.Cream, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -470), new Vector2(1000, 80), outline: 4f);
+            toastPill = UiKit.Rect("Toast", ui.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -478), new Vector2(600, 104));
+            var pill = toastPill.gameObject.AddComponent<Image>(); pill.sprite = UiKit.Fill; pill.type = Image.Type.Sliced; pill.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.92f); pill.raycastTarget = false;
+            toast = UiKit.Label(toastPill, "", UiKit.UiBlack, 44, UiKit.Cream, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-40, 0)); toast.horizontalOverflow = HorizontalWrapMode.Overflow;
+            toastPill.gameObject.SetActive(false);
             grab.OnThrow = _ => { Progress.AddXp(3f); if (hint != null) { Destroy(hint.gameObject); hint = null; } };
             bar.OnSpawned = d =>
             {
@@ -235,9 +238,11 @@ namespace Vibeskill.Thudland
 
         void Toast(string msg)
         {
-            if (toast != null) toast.rectTransform.anchoredPosition = new Vector2(0, DriveMode.Active ? -300 : -470);   // no HUD rows while driving
             if (toast == null) return;
             toast.text = msg; toastUntil = Time.time + 1.8f;
+            toastPill.anchoredPosition = new Vector2(0, DriveMode.Active ? -308 : -478);   // no HUD rows while driving
+            toastPill.sizeDelta = new Vector2(Mathf.Min(1020f, toast.preferredWidth + 96f), 104f);
+            toastPill.gameObject.SetActive(msg.Length > 0); toastPill.SetAsLastSibling();
         }
 
         void ResetHero()
@@ -254,7 +259,7 @@ namespace Vibeskill.Thudland
 
         void Update()
         {
-            if (toast != null && toast.text.Length > 0 && Time.time > toastUntil) toast.text = "";
+            if (toast != null && toast.text.Length > 0 && Time.time > toastUntil) { toast.text = ""; toastPill.gameObject.SetActive(false); }
             if (state == State.Sandbox) Progress.AddXp(Time.deltaTime);
             if (state == State.Title && hero.Frozen && hero.pelvis != null)
             {

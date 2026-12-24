@@ -88,6 +88,7 @@ namespace Vibeskill.Thudland
             joint.xDrive = joint.yDrive = joint.zDrive = d;
             joint.targetPosition = Vector3.zero;
             if (heldRagdoll != null) heldRagdoll.SetGrabbed(true);
+            GrabFx.Hold(rb, point);
             listener = rb.GetComponentInParent<IGrabListener>();
             listener?.OnGrabbed(true, Vector3.zero);
             OnGrab?.Invoke(rb);
@@ -105,13 +106,14 @@ namespace Vibeskill.Thudland
             fingerVel = Vector3.Lerp(fingerVel, (p - lastAnchor) / dt, 0.35f);
             lastAnchor = p;
             anchor.MovePosition(p);
+            GrabFx.Move(p);
         }
 
         void End()
         {
             if (IsGrabbing)
             {
-                var rb = held;
+                var rb = held; GrabFx.Release();
                 Destroy(joint); joint = null; held = null;
                 float slop = TapSlopPx * Screen.width / 1080f;
                 if (Time.unscaledTime - downTime < TapTime && (lastPos - downPos).magnitude < slop && rb != null)
@@ -129,10 +131,11 @@ namespace Vibeskill.Thudland
                 {
                     foreach (var b in heldRagdoll.Bodies) b.linearVelocity = Vector3.Lerp(b.linearVelocity, v, 0.7f);
                     heldRagdoll.SetGrabbed(false);
-                    if (v.magnitude > 8f) heldRagdoll.SetFace("wow", 1.0f);
+                    if (v.magnitude > 8f) heldRagdoll.SetFace("shock", 1.4f);
                 }
                 else if (rb != null && listener == null) rb.linearVelocity = Vector3.Lerp(rb.linearVelocity, v, 0.8f);
                 listener?.OnGrabbed(false, v);
+                if (v.magnitude > 7f && rb != null) GrabFx.Trail(heldRagdoll != null && heldRagdoll.pelvis != null ? heldRagdoll.pelvis : rb, 0.9f);
                 if (v.magnitude > 7f && rb != null) Fx.Play("whoosh", rb.position, Mathf.Clamp01(v.magnitude / 20f));
                 OnThrow?.Invoke(rb);
                 heldRagdoll = null; listener = null;

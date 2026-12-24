@@ -247,6 +247,19 @@ namespace Vibeskill.Thudland.EditorTools
             if (Visuals.Contains(id))
             {
                 foreach (var r in root.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = id == "meteor" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (id == "tsunami")      // huts and palms must not print their shadows on a wall of water
+                    foreach (var r in root.GetComponentsInChildren<Renderer>())
+                    {
+                        var ms = r.sharedMaterials;
+                        for (int i = 0; i < ms.Length; i++)
+                        {
+                            if (ms[i] == null) continue;
+                            string mp = KitMats + "/" + ms[i].name + "_noshadow.mat"; var nm = AssetDatabase.LoadAssetAtPath<Material>(mp);
+                            if (nm == null) { nm = new Material(ms[i]); AssetDatabase.CreateAsset(nm, mp); } else nm.CopyPropertiesFromMaterial(ms[i]);
+                            nm.SetFloat("_ReceiveShadows", 0f); nm.EnableKeyword("_RECEIVE_SHADOWS_OFF"); EditorUtility.SetDirty(nm); ms[i] = nm;
+                        }
+                        r.sharedMaterials = ms;
+                    }
                 var vp = PrefabUtility.SaveAsPrefabAsset(root, DisasterDir + "/" + id + ".prefab");
                 Object.DestroyImmediate(root);
                 return vp;

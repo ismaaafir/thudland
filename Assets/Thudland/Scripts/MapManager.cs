@@ -89,16 +89,16 @@ namespace Vibeskill.Thudland
         {
             if (Current == null) return;
             Color sky = Current.sky, aSky = Current.ambientSky, aEq = Current.ambientEquator, aGr = Current.ambientGround, kc = Current.keyColor;
-            float ki = Current.keyIntensity, ri = 0.85f, keyPitch = 52f;
+            float ki = Current.keyIntensity, ri = 1.15f, keyPitch = 52f;
             if (TimeOfDay == "dusk")
             {
                 sky = Color.Lerp(sky, UiKit.Hex("#FFB98A"), 0.6f); aSky = Color.Lerp(aSky, UiKit.Hex("#FFC9A8"), 0.5f); aEq = Color.Lerp(aEq, UiKit.Hex("#F5B89A"), 0.5f);
-                kc = UiKit.Hex("#FFB070"); ki *= 0.85f; keyPitch = 18f; ri = 0.6f;
+                kc = UiKit.Hex("#FFB070"); ki *= 0.85f; keyPitch = 18f; ri = 0.85f;
             }
             else if (TimeOfDay == "night")
             {
                 sky = UiKit.Hex("#22345C"); aSky = UiKit.Hex("#8292BE"); aEq = UiKit.Hex("#7079A0"); aGr = UiKit.Hex("#4A4C66");
-                kc = UiKit.Hex("#DDE3FF"); ki = 0.95f; keyPitch = 60f; ri = 0.45f;
+                kc = UiKit.Hex("#DDE3FF"); ki = 0.95f; keyPitch = 60f; ri = 0.7f;
             }
             if (Weather != "clear") { sky = Color.Lerp(sky, UiKit.Hex("#9FB3C8"), Weather == "rain" ? 0.45f : 0.25f); ki *= Weather == "rain" ? 0.7f : 0.85f; }
             if (cam == null) cam = Camera.main;
