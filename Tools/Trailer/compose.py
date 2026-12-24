@@ -33,7 +33,7 @@ SHOTS = [
     ("08_skins", 0.0, 1.7, "UNLOCK LOOKS!", [("pop", 0.2 * i, 0.8) for i in range(8)]),
     ("10_up", 0.45, 1.5, "HE GETS BACK UP!", [("boing", 0.4, 0.6), ("squeak_1", 0.8, 0.5)]),
 ]
-END = 1.35
+END = 2.0
 def font(path, size): return ImageFont.truetype(path, size)
 
 def caption_png(text, path, room=0.88):
@@ -82,15 +82,15 @@ def end_card(path):
 inputs, vf, t = [], [], 0.0
 caps = []
 for i, (clip, ss, ln, cap, sfx) in enumerate(SHOTS):
-    phone = clip == "09_ui" and not tall            # the game is portrait: show the real phone screen, over a blurred copy
+    phone = False            # the game is portrait: show the real phone screen, over a blurred copy
     src = os.path.join(B, "tall", clip) if phone else os.path.join(CLIPS, clip)
     inputs += ["-framerate", "30", "-start_number", str(round(ss * 30)), "-t", f"{ln}", "-i", os.path.join(src, "%04d.jpg")]
     if phone:                                       # full-height portrait capture; its own picture, blurred, fills the sides
         pw = round(H * 1080 / 1920 / 2) * 2; px = int(W * 0.70 - pw / 2)
         vf.append(f"[{i}:v]fps=30,split[pa{i}][pb{i}];[pa{i}]scale={W // 8}:-2,crop={W // 8}:{H // 8},gblur=sigma=5,eq=brightness=-0.10:saturation=1.1,scale={W}:{H}[bg{i}];[pb{i}]scale={pw}:{H}[fg{i}];[bg{i}][fg{i}]overlay=x={px}:y=0,setsar=1,format=yuv420p[v{i}]")
     else: vf.append(f"[{i}:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[v{i}]")
-    p = os.path.join(WORK, f"cap{i}.png"); size = caption_png(cap, p, 0.42 if clip == "09_ui" and not tall else 0.88)
-    caps.append((p, t + 0.08, t + ln - 0.05, size, 0.235 if clip == "09_ui" else (0.12 if clip == "11_goal" else 0.16 if tall else 0.10)))
+    p = os.path.join(WORK, f"cap{i}.png"); size = caption_png(cap, p, 0.88)
+    caps.append((p, t + 0.08, t + ln - 0.05, size, (0.235 if tall else 0.10) if clip == "09_ui" else (0.12 if clip == "11_goal" else 0.16 if tall else 0.10)))
     t += ln
 nclip = len(SHOTS)
 endp = os.path.join(WORK, "end.png"); end_card(endp)
@@ -102,7 +102,7 @@ vf.append("".join(f"[v{i}]" for i in range(nclip + 1)) + f"concat=n={nclip + 1}:
 last = "base"; idx = ex
 for k, (p, a, b, (cw, ch), yf) in enumerate(caps):
     inputs += ["-loop", "1", "-t", f"{b - a:.2f}", "-i", p]
-    side = SHOTS[k][0] == "09_ui" and not tall
+    side = False
     x = "W*0.27-w/2" if side else "(W-w)/2"; y = "(H-h)/2" if side else f"{int(H * yf)}"
     # pop: scale 0.55 -> 1.1 -> 1.0 over the first 0.25 s
     vf.append(f"[{idx}:v]format=rgba,scale=w='trunc({cw}*if(lt(t,0.12),0.55+t/0.12*0.55,if(lt(t,0.25),1.1-(t-0.12)/0.13*0.1,1))/2)*2':h=-2:eval=frame,fade=out:st={b - a - 0.12:.2f}:d=0.12:alpha=1,setpts=PTS+{a:.3f}/TB[c{k}]")

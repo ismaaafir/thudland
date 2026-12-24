@@ -252,7 +252,7 @@ namespace Vibeskill.Thudland.EditorTools
                     Place("sc_sled", -6f, 3f, 30f); Place("sc_sled", 7f, 1f, -50f); Place("sc_rocks_snow", 13f, 11f, 0f); Place("sc_rocks_snow", -14f, -6f, 90f);
                     Ring(new[] { "sc_pine_snow_a", "sc_pine_snow_b" }, Half + 3.5f, 32, 2f, false, 0.9f, 1.3f);
                     info.sky = Hex("#C9E9F6"); info.ambientSky = Hex("#DDF2FF"); info.ambientEquator = Hex("#CFE6F2"); info.ambientGround = Hex("#E9F1F7");
-                    info.keyColor = Hex("#FFF6EA"); info.keyIntensity = 1.2f; info.weather = "snow";
+                    info.keyColor = Hex("#FFF6EA"); info.keyIntensity = 1.05f; info.weather = "snow";
                     info.defaults = "present:-3,5,20;present:2.5,6,-10;present:0,9.5,0;foam_block:-5,0,0,0.05;foam_block:-5,0,0,0.67;tree_pine_snow:8,-6,0";
                     break;
             }

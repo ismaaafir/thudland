@@ -9,7 +9,7 @@ B = os.path.join(proj, "Bridge")
 FONTS = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts")
 NAVY, YELLOW, CREAM, ORANGE = (27, 42, 74), (255, 210, 63), (255, 244, 226), (255, 122, 26)
 F = "store4_final/"
-PICK = {1: F + "01_throw/12", 3: F + "03_animals/16", 4: F + "04_toys/06", 5: F + "05_vehicles/14", 7: F + "07_dominoes/23"}
+PICK = {1: F + "01_throw/14", 3: F + "03_animals/18", 4: F + "04_toys/06", 5: F + "05_vehicles/15", 7: F + "07_dominoes/23"}
 PHONE = {4: F + "04_toysp/06", 7: F + "07_dominoesp/23"}          # screens with game UI are rendered at the phone's own 9:16 as well
 MAPS = [F + "06_map_0/05", F + "06_map_1/06", F + "06_map_2/04", F + "06_map_3/05"]                 # 1600x760 each
 GOAL, GOAL_Y = F + "08_goal/09", 575
@@ -19,6 +19,8 @@ LOOK_X = (0.58, 0.42, 0.55, 0.47)                                               
 # disaster cell: frame, crop box (left, top, width) in the 1600x2560 frame
 DISASTERS = [(F + "02_tornado/07", 160, 520, 1300), (F + "02_tsunami/10", 180, 500, 1300),
              (F + "02_meteor_rain/12", 0, 420, 1500), (F + "02_black_hole/06", 180, 400, 1300)]
+CROP = {1: (0.03, 0.12, 0.87), 3: (0.03, 0.12, 0.88), 5: (0.02, 0.06, 0.93)}      # tighter framing: left, top, size (part of the frame)
+RING = (0.673, 0.396)                                               # centre of the touch ring in the shot 1 frame
 ORDER = [1, 2, 3, 4, 5, 6, 7, 8]
 OFFLINE = {1}
 SIZES = {"phone": (1080, 1920), "tablet7": (1200, 1920), "tablet10": (1600, 2560)}
@@ -28,7 +30,7 @@ def frame(rel):
     return Image.open(os.path.join(B, rel + ".jpg")).convert("RGB")
 
 def grade(im):
-    im = ImageEnhance.Color(im).enhance(1.12); im = ImageEnhance.Contrast(im).enhance(1.06)
+    im = ImageEnhance.Color(im).enhance(1.04); im = ImageEnhance.Contrast(im).enhance(1.02)          # the game grades its own picture now
     return im
 
 def disasters_master():
@@ -84,7 +86,28 @@ def master(slot):
     if slot == 6: return maps_master()
     if slot == 8: return goals_master()
     if slot == 2: return disasters_master()
-    return grade(frame(PICK[slot]))
+    im = grade(frame(PICK[slot]))
+    if slot not in CROP: return im
+    W, H = im.size; x, y, k = CROP[slot]; im = im.crop((round(x * W), round(y * H), round((x + k) * W), round((y + k) * H))).resize((W, H), Image.LANCZOS)
+    if slot == 1: im = touch_hand(im, (RING[0] - x) / k * W, (RING[1] - y) / k * H, W * 0.38)
+    return im
+
+def touch_hand(im, x, y, size):
+    """A pointing hand whose fingertip sits on the ring: shows that the ring is your finger."""
+    u = 4; S = int(size) * u // 2; k = S / 260.0
+    def shapes(d, g, fill):
+        def rr(a, b, c, e, r): a, b, c, e = a + 30, b + 20, c + 30, e + 20; d.rounded_rectangle(((a - g) * k, (b - g) * k, (c + g) * k, (e + g) * k), radius=(r + g) * k, fill=fill)
+        rr(62, 14, 92, 130, 15)                                       # index finger
+        rr(92, 74, 120, 130, 14); rr(119, 80, 146, 134, 13); rr(144, 90, 168, 138, 12)      # folded fingers
+        rr(62, 100, 168, 178, 30)                                     # palm
+        d.line([(66 * k, 128 * k), (102 * k, 170 * k)], fill=fill, width=int((26 + 2 * g) * k)); d.ellipse(((53 - g) * k, (115 - g) * k, (79 + g) * k, (141 + g) * k), fill=fill)      # thumb
+    a = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(a); shapes(d, 8, NAVY + (255,)); shapes(d, 0, (255, 255, 255, 255))
+    for lx, y0, y1 in ((122, 124, 146), (149, 122, 146), (174, 126, 148)): d.line([(lx * k, y0 * k), (lx * k, y1 * k)], fill=NAVY + (255,), width=int(5 * k))
+    a = a.rotate(18, resample=Image.BICUBIC, center=(107 * k, 42 * k)); a = a.resize((int(size), int(size)), Image.LANCZOS)
+    tip = (107 / 260 * size, 46 / 260 * size); pos = (int(x - tip[0]), int(y - tip[1]))
+    base = im.convert("RGBA"); lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh = Image.new("RGBA", a.size, NAVY + (0,)); sh.putalpha(a.getchannel("A").point(lambda v: v * 110 // 255))
+    lay.paste(sh, (pos[0] + 10, pos[1] + 18)); lay = lay.filter(ImageFilter.GaussianBlur(8)); lay.alpha_composite(a, pos) if min(pos) >= 0 else lay.paste(a, pos, a)
+    return Image.alpha_composite(base, lay).convert("RGB")
 
 def fit(im, size):
     W, H = size; w, h = im.size
@@ -139,8 +162,8 @@ def offline_badge(im, lang):
     f = font_for(lang, int(W * (0.050 if lang in ("th", "vi") else 0.034)))
     tw = f.getlength(t); ph = int(W * 0.078); pw = int(tw + ph * 1.0); y = H - ph - int(H * 0.03)
     layer = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
-    d.polygon([(0, y), (pw + ph // 3, y), (pw, y + ph), (0, y + ph)], fill=NAVY + (225,))
-    bb = f.getbbox(t); d.text((ph * 0.42, y + (ph - (bb[3] - bb[1])) / 2 - bb[1]), t, font=f, fill=CREAM)
+    x0 = W - pw; d.polygon([(x0, y), (W, y), (W, y + ph), (x0 - ph // 3, y + ph)], fill=NAVY + (225,))
+    bb = f.getbbox(t); d.text((x0 + ph * 0.42, y + (ph - (bb[3] - bb[1])) / 2 - bb[1]), t, font=f, fill=CREAM)
     return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
 
 caps = json.load(open(caps_path))

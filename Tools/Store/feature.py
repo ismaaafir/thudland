@@ -8,7 +8,7 @@ NAVY, YELLOW, CREAM, ORANGE = (27, 42, 74), (255, 210, 63), (255, 244, 226), (25
 S = 2; W, H = 1024 * S, 500 * S
 im = Image.open(src).convert("RGB")
 im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS); im = im.crop((0, 0, W, H))
-im = ImageEnhance.Color(im).enhance(1.14); im = ImageEnhance.Contrast(im).enhance(1.06)
+im = ImageEnhance.Color(im).enhance(1.04); im = ImageEnhance.Contrast(im).enhance(1.02)
 # soft navy shade on the left so the logo reads
 g = Image.new("L", (256, 1)); g.putdata([int(120 * max(0, 1 - i / 150) ** 1.4) for i in range(256)])
 im.paste(Image.new("RGB", (W, H), NAVY), (0, 0), g.resize((W, H)))
@@ -19,7 +19,7 @@ def text(layer_im, xy, t, f, fill, stroke, shadow=10):
 r = im.convert("RGBA")
 f1 = ImageFont.truetype(os.path.join(F, "Unbounded-Black.ttf"), 82 * S)
 while f1.getlength("THUDLAND") > W * 0.52: f1 = ImageFont.truetype(f1.path, f1.size - 4)
-logo = Image.new("RGBA", (W, H), (0, 0, 0, 0)); x, y = 44 * S, 160 * S
+logo = Image.new("RGBA", (W, H), (0, 0, 0, 0)); x, y = 44 * S, 84 * S
 logo = text(logo, (x, y), "THUD", f1, YELLOW, 9 * S, 12); logo = text(logo, (x + f1.getlength("THUD"), y), "LAND", f1, CREAM, 9 * S, 12)
 f2 = ImageFont.truetype(os.path.join(F, "Nunito-Black.ttf"), 34 * S)
 logo = text(logo, (x + 6 * S, y + f1.size + 26 * S), "RAGDOLL SANDBOX 3D", f2, CREAM, 5 * S, 8)

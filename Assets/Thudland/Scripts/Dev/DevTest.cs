@@ -489,7 +489,7 @@ namespace Vibeskill.Thudland
             hp = HeroPos; hp.y = 0;
             var glove = Item.Spawn("spring_glove", hp + CamRight * 1.75f + Vector3.up * 1.0f, Quaternion.LookRotation(CamFwd) * Quaternion.Euler(0, 0, 90f), false);
             glove.GetComponent<Rigidbody>().isKinematic = true;
-            for (int y = 0; y < 4; y++) for (int z = 0; z < 3; z++) Put((y + z) % 3 == 0 ? "crate" : "foam_block", hp - CamRight * (wide ? 2.6f : 1.75f) + CamFwd * (z + (wide ? 0.15f : -0.6f)) * 0.72f + Vector3.up * (0.35f + y * 0.7f), CamRight);
+            for (int y = 0; y < 4; y++) for (int z = 0; z < 3; z++) Put((y + z) % 3 == 0 ? "crate" : "foam_block", hp - CamRight * (wide ? 2.6f : 1.9f) + CamFwd * (z + (wide ? 0.15f : 0.55f)) * 0.72f + Vector3.up * (0.35f + y * 0.7f), CamRight);
             Targets.Hero.Release(Vector3.zero);
             yield return new WaitForSeconds(0.9f);
             yield return Clip("01_punch", 2.4f, f => { if (f == 9) glove.Activate(); });
@@ -587,15 +587,15 @@ namespace Vibeskill.Thudland
             });
 
             // 9. the real screen: pick a toy from the tray, tap it
-            yield return FaceScene("toy_park", d0 * k, p0, 0f);
-            if (heroFollow != null) rig.target = heroFollow;
+            yield return FaceScene("toy_park", wide ? 4.4f : d0 * k, wide ? 8f : p0, 0f);
+            if (wide) { hp = HeroPos; hp.y = 0; Focus(hp + Vector3.up * 0.45f); } else if (heroFollow != null) rig.target = heroFollow;
             Targets.Hero.Release(Vector3.zero);
-            TopHud(true); SetUi(true); HideHint(); capUi = true; ShowTab(Cat.Toys);
+            TopHud(!wide); SetUi(true); HideHint(); capUi = true; ShowTab(Cat.Toys);
             yield return new WaitForSeconds(0.6f);
             Item spawned = null; hp = HeroPos; hp.y = 0;
             yield return Clip("09_ui", 3.0f, f =>
             {
-                if (f == 8) { spawned = Item.Spawn("toy_hammer", hp + CamRight * 1.7f + CamFwd * 0.4f + Vector3.up * 1.3f, Quaternion.identity); }
+                if (f == 8) { spawned = Item.Spawn("toy_hammer", hp + CamRight * (wide ? 1.45f : 1.7f) + CamFwd * 0.4f + Vector3.up * 1.3f, Quaternion.identity); }
                 if (f == 34) spawned?.Activate();
             });
             capUi = false; SetUi(false);
@@ -813,11 +813,11 @@ namespace Vibeskill.Thudland
             {
             // 1. GRAB, SWING & THROW: a real grab by the hand, swung through a block tower
             Clouds(false);
-            yield return FaceScene("toy_park", 3.95f, 0f, 14f);
+            yield return FaceScene("toy_park", 3.45f, 0f, 14f);
             hp = HeroPos; hp.y = 0;
             Vector3 tw = hp + CamFwd * 3.4f + CamRight * 1.15f;       // the target: a whole tower in the background
             for (int y = 0; y < 4; y++) for (int x = 0; x < 2; x++) wall.Add(Put((x + y) % 2 == 0 ? "foam_block" : "crate", tw + CamRight * (x - 0.5f) * 0.7f + Vector3.up * (0.35f + y * 0.68f), CamFwd, (x + y) % 3));
-            Focus(hp + Vector3.up * 1.72f + CamRight * 0.12f); capRoll = -4f;
+            Focus(hp + Vector3.up * 1.78f + CamRight * 0.1f); capRoll = -4f;
             Targets.Hero.Release(Vector3.zero);
             yield return new WaitForSeconds(1.0f);
             {
@@ -827,7 +827,7 @@ namespace Vibeskill.Thudland
                     FlyTo(hp + Vector3.up * 1.42f - CamRight * 0.3f, 0.46f, -2.3f);
                     GrabFx.Hold(arm, arm.worldCenterOfMass); GrabFx.Trail(Targets.Hero.pelvis, 0.9f);
                     for (int i = 2; i < wall.Count; i++) { var rb = wall[i] != null ? wall[i].GetComponent<Rigidbody>() : null; if (rb == null) continue; float sx = i % 2 == 0 ? -1f : 1f; rb.linearVelocity = CamRight * sx * (0.7f + i * 0.12f) + Vector3.up * (1.0f + i * 0.3f); rb.angularVelocity = Random.insideUnitSphere * 6f; }
-                }, 1, f => { KeepFacing(0.4f); arm.linearVelocity += CamRight * 0.45f + Vector3.up * 1.15f; GrabFx.Move(arm.worldCenterOfMass + CamRight * 0.3f + Vector3.up * 0.72f); });
+                }, 1, f => { KeepFacing(0.4f); arm.linearVelocity += CamRight * 0.3f + Vector3.up * 1.5f; GrabFx.Move(arm.worldCenterOfMass + CamRight * 0.2f + Vector3.up * 0.8f); });
                 GrabFx.Release();
             }
             capRoll = 0f;
@@ -891,16 +891,16 @@ namespace Vibeskill.Thudland
             Clouds(false); capRoll = 4f;
             yield return FaceScene("farm", 5.3f, 1.5f, 18f);
             hp = HeroPos; hp.y = 0; Vector3 bd = (-CamRight * 0.78f - CamFwd * 0.62f).normalized;      // the charge crosses the picture toward the lower left
-            var bull4 = Put("bull", hp - bd * 4.2f + Vector3.up * 0.1f, bd);
-            var goat4 = Put("goat", hp + CamFwd * 1.3f - CamRight * 1.55f + Vector3.up * 0.1f, CamRight * 0.8f - CamFwd * 0.6f);
-            var ost4 = Put("ostrich", hp + CamFwd * 3.1f + CamRight * 0.25f + Vector3.up * 0.1f, -CamRight * 0.5f - CamFwd);
+            var bull4 = Put("bull", hp + CamRight * 0.4f - bd * 4.2f + Vector3.up * 0.1f, bd);
+            var goat4 = Put("goat", hp + CamFwd * 1.5f - CamRight * 1.15f + Vector3.up * 0.1f, CamRight * 0.45f - CamFwd * 0.9f);
+            var ost4 = Put("ostrich", hp + CamFwd * 4.6f + CamRight * 1.5f + Vector3.up * 0.1f, -CamRight * 0.8f - CamFwd * 0.6f);
             Focus(hp + CamRight * 0.12f + Vector3.up * 1.42f); rig.distance = 5.3f; rig.pitch = 1.5f;
             Targets.Hero.Release(Vector3.zero);
             yield return new WaitForSeconds(1.0f);
             bool tossed = false;
             yield return Burst("03_animals", 0.4f, 44, () => bull4.Activate(), 1, f =>
             {
-                if (f == 12) ost4.Activate(); if (f == 18) goat4.Activate();
+                if (f == 24) ost4.Activate(); if (f == 30) goat4.Activate();
                 if (tossed) KeepFacing(0.4f);
                 if (!tossed && Vector3.Dot(hp - bull4.GetComponentInChildren<Rigidbody>().worldCenterOfMass, bd) < 1.25f)
                 { tossed = true; FlyTo(hp + Vector3.up * 2.25f - CamRight * 0.35f, 0.42f, 1.6f); GrabFx.Trail(Targets.Hero.pelvis, 0.8f); Fx.Puff(hp + Vector3.up * 0.3f, UiKit.Cream, 8); Fx.Sparkle(hp + Vector3.up * 0.8f, UiKit.Yellow); }
@@ -938,10 +938,10 @@ namespace Vibeskill.Thudland
             Clouds(false); capRoll = -4f;
             yield return FaceScene("toy_park", 6.4f, 3f, 196f);
             hp = HeroPos; hp.y = 0; float yaw6 = rig.yaw; Vector3 cf = CamFwd, cr = CamRight;
-            Vector3 h6 = (-cf * 0.84f + cr * 0.54f).normalized, s6 = Vector3.Cross(Vector3.up, h6), t6 = hp + cf * 4.7f - cr * 0.75f;      // truck: heading, its right, where it hits
+            Vector3 h6 = (-cf * 0.84f + cr * 0.54f).normalized, s6 = Vector3.Cross(Vector3.up, h6), t6 = hp + cf * 5.0f - cr * 0.85f;      // truck: heading, its right, where it hits
             var truck = Put("monster_truck", t6 - h6 * 1.5f + Vector3.up * 0.2f, h6);
-            Put("go_kart", hp + cf * 2.3f + cr * 0.3f + Vector3.up * 0.15f, -cf * 0.75f - cr * 0.66f);
-            var rocket6 = Put("rocket_cart", hp + cf * 5.6f + cr * 1.2f + Vector3.up * 3.75f, (cr * 0.62f - cf * 0.55f + Vector3.up * 0.5f).normalized);      // jumping over them
+            Put("go_kart", hp + cf * 2.4f + cr * 0.32f + Vector3.up * 0.15f, -cf * 0.75f - cr * 0.66f);
+            var rocket6 = Put("rocket_cart", hp + cf * 5.6f + cr * 1.15f + Vector3.up * 3.05f, (cr * 0.62f - cf * 0.55f + Vector3.up * 0.5f).normalized);      // jumping over them
             foreach (var rb in rocket6.GetComponentsInChildren<Rigidbody>()) rb.isKinematic = true;
             var stack6 = new List<Item>();
             for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) stack6.Add(Put((x + y) % 2 == 0 ? "crate" : "foam_block", t6 + h6 * 1.75f + s6 * (x - 1f) * 0.72f + Vector3.up * (0.36f + y * 0.7f), h6, 1 + (x + y) % 2));
@@ -949,7 +949,7 @@ namespace Vibeskill.Thudland
             yield return new WaitForSeconds(1.0f);
             Targets.Hero.transform.position -= Vector3.up * 40f;
             truck.Activate(); yield return new WaitForSeconds(0.1f);
-            Focus(hp + cf * 1.6f + Vector3.up * 1.62f);
+            Focus(hp + cf * 1.6f + Vector3.up * 1.52f);
             void Hold6() { rig.followYawOf = null; rig.distance = 5.1f; rig.pitch = 5f; rig.yaw = yaw6; rig.target = focusT; }
             Hold6(); yield return new WaitForSeconds(0.7f);
             Fx.Stream(rocket6.transform, new Vector3(0, 0.6f, -1f), Vector3.back, true); Fx.Stream(rocket6.transform, new Vector3(0, 0.6f, -1.15f), Vector3.back, true);
@@ -961,7 +961,7 @@ namespace Vibeskill.Thudland
                 if (crash6 >= 0) { foreach (var rb in truck.GetComponentsInChildren<Rigidbody>()) rb.linearVelocity = Vector3.Lerp(rb.linearVelocity, h6 * 2.4f, 0.3f); return; }
                 if (Vector3.Dot(kb.worldCenterOfMass - t6, h6) < 0.1f && f < 20) return;
                 crash6 = f;                                                   // the truck goes through the wall
-                foreach (var it in stack6) { var rb = it != null ? it.GetComponent<Rigidbody>() : null; if (rb == null) continue; Vector3 o = rb.position - (t6 + h6 * 1.75f); float sx = Vector3.Dot(o, s6); rb.linearVelocity = s6 * (sx * 4.2f + (sx >= 0f ? 1.2f : -1.2f)) + Vector3.up * (1.6f + rb.position.y * 2.1f) + h6 * 1.2f; rb.angularVelocity = Random.insideUnitSphere * 8f; }
+                foreach (var it in stack6) { var rb = it != null ? it.GetComponent<Rigidbody>() : null; if (rb == null) continue; Vector3 o = rb.position - (t6 + h6 * 1.75f); float sx = Vector3.Dot(o, s6); rb.linearVelocity = s6 * (sx * 6.5f + (sx >= 0f ? 2.6f : -2.6f)) + Vector3.up * (1.4f + rb.position.y * 1.9f) + h6 * 1.2f; rb.angularVelocity = Random.insideUnitSphere * 8f; }
                 Fx.Puff(t6 + h6 * 1.6f + Vector3.up * 0.6f, UiKit.Cream, 9);
             });
             if (DriveMode.Active) DriveMode.Instance.Exit(false);
@@ -971,7 +971,7 @@ namespace Vibeskill.Thudland
             {
             // 7. BUILD, SAVE & SMASH IT: props tray, a domino run into a tower
             capRoll = 0f; Clouds(false); altW = 1440; altH = 2560;
-            yield return FaceScene("snow_town", 6.8f, 14f, 205f);
+            yield return FaceScene("farm", 6.8f, 14f, -38f);
             Targets.Hero.transform.rotation = Quaternion.LookRotation(-CamFwd); Physics.SyncTransforms();
             hp = HeroPos; hp.y = 0;
             Vector3 dir = (CamFwd * 0.85f + CamRight * 0.5f).normalized; Vector3 side = Vector3.Cross(Vector3.up, dir);
@@ -1030,26 +1030,28 @@ namespace Vibeskill.Thudland
             // 9. FEATURE GRAPHIC: a wide frame, room for the logo on the left
             capW = 2048; capH = 1000;
             lockFace = "shock";
-            Clouds(true); yield return FaceScene("toy_park", 1.95f, 1f, 12f);
+            Clouds(true); yield return FaceScene("toy_park", 1.5f, 1f, 12f);
             hp = HeroPos; hp.y = 0; wall.Clear();
-            Focus(hp - CamRight * 1.4f + Vector3.up * 1.26f); Item bull9 = null;
+            Focus(hp - CamRight * 1.16f + Vector3.up * 1.3f); Item bull9 = null;
             yield return new WaitForSeconds(0.6f);
             Disaster.Begin("tornado");
             Vector3 td = hp + CamFwd * 3.4f + CamRight * 1.7f; Disaster.Current.transform.position = td;
             for (int i = 0; i < 0; i++) wall.Add(Put(i % 2 == 0 ? "crate" : "foam_block", td + Quaternion.Euler(0, i * 71f, 0) * CamRight * (0.8f + (i % 3) * 0.3f) + CamFwd * 0.4f + Vector3.up * (0.5f + i * 0.3f), CamFwd));
             yield return new WaitForSeconds(1.1f);
-            Vector3 bd9 = (CamRight * 0.72f - CamFwd * 0.7f).normalized;
-            bull9 = Put("bull", hp + CamFwd * 4.4f - CamRight * 5.4f + Vector3.up * 0.05f, bd9); var fall9 = typeof(Disaster).GetMethod("Meteor", Priv);
+            Vector3 bd9 = (CamRight * 0.9f - CamFwd * 0.42f).normalized; Transform rock9 = null; Vector3 r9 = hp + CamFwd * 4.5f + CamRight * 5.4f + Vector3.up * 5.0f, rv9 = -CamRight * 3.5f - Vector3.up * 6.5f;
+            bull9 = Put("bull", hp + CamFwd * 2.9f - CamRight * 4.7f + Vector3.up * 0.05f, bd9); var vis9 = typeof(Disaster).GetMethod("Visual", Priv);
             yield return null; bull9.Activate();
             yield return Burst("09_feature", 0.7f, 24, null, 1, f =>
             {
                 if (Disaster.Current != null) Disaster.Current.transform.position = td;
                 if (f == 13) { FlyTo(hp + Vector3.up * 1.42f + CamRight * 0.12f, 0.42f, 1.5f); GrabFx.Trail(Targets.Hero.pelvis, 0.9f); }
-                if (f == 15) Disaster.Current.StartCoroutine((IEnumerator)fall9.Invoke(Disaster.Current, new object[] { hp + CamFwd * 9f - CamRight * 8.2f }));
+                if (f == 12) { rock9 = (Transform)vis9.Invoke(Disaster.Current, new object[] { "meteor" }); rock9.position = r9 - rv9 * 0.1f; rock9.localScale *= 1.15f; Fx.Stream(rock9, Vector3.zero, Vector3.up, true); GrabFx.Comet(rock9); }
+                if (f >= 12) { rock9.position = r9 + rv9 * ((f - 15) / 30f); rock9.Rotate(200f * Time.deltaTime, 90f * Time.deltaTime, 0f, Space.World); }
                 foreach (var rb in bull9.GetComponentsInChildren<Rigidbody>()) { var v = bd9 * 3.4f; v.y = rb.linearVelocity.y; rb.linearVelocity = Vector3.Lerp(rb.linearVelocity, v, 0.25f); }
                 if (f % 2 == 0) Fx.Puff(bull9.GetComponentInChildren<Rigidbody>().worldCenterOfMass - bd9 * 0.8f - Vector3.up * 0.1f, UiKit.Hex("#EADFC9"), 3);
             });
             }
+            foreach (var c9 in Resources.FindObjectsOfTypeAll<Transform>().Where(t => t.name.StartsWith("meteor") && t.gameObject.scene.IsValid()).ToList()) if (c9 != null) Destroy(c9.gameObject);
             if (Disaster.Current != null) Disaster.Current.Stop(false);
 
             Time.captureFramerate = 0; lockFace = null;

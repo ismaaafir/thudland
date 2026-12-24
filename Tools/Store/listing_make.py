@@ -7,7 +7,7 @@ L["en-US"] = ("Offline ragdoll playground: grab, swing and throw Thud into 4 wil
 GRAB. SWING. THROW.
 Put one finger on Thud and drag. He flops, swings and spins with real ragdoll physics, then flies across the map the moment you let go. He dusts himself off, gets back on his feet and looks right at you, ready for the next throw.
 
-Thudland is a ragdoll sandbox made for experiments. There are 34 things in the tray and up to 60 fit on one map: mix weapons, animals, vehicles and disasters and see what happens to Thud.
+The tray holds 34 things and up to 60 fit on one map: mix weapons, animals, vehicles and disasters and see what happens to Thud.
 
 FOUR WILD DISASTERS
 • A tornado that sucks up everything in reach
@@ -50,7 +50,9 @@ WHAT MAKES IT DIFFERENT
 • Goofy toy-box action with ragdoll physics: no blood, just bumps, squeaks and confetti
 • One ragdoll sandbox where everything reacts to everything else
 
-Thud is a soft vinyl toy with ball joints and a big face, built to be thrown around his own ragdoll playground.""")
+Thud is a soft vinyl toy with ball joints and a big face, built to be thrown around his own ragdoll playground.
+
+If you like ragdoll games, physics sandbox games or a ragdoll simulator you can pick up for five minutes without a connection, Thudland is made for you. Throw first, ask questions later.""")
 L["es-419"] = ("Parque ragdoll sin conexión: agarra, gira y lanza a Thud a 4 desastres", """Thudland es un ragdoll sandbox en 3D: agarra a Thud, hazlo girar y suéltalo. Física blandita, cuatro desastres locos, animales, vehículos y cuatro mapas, todo sin conexión.
 
 AGARRA. GIRA. LANZA.
@@ -101,7 +103,9 @@ QUÉ LO HACE DIFERENTE
 
 Los textos dentro del juego están en inglés.
 
-Thud es un muñeco de vinilo suave con articulaciones esféricas y una cara grande, hecho para salir volando por su propio parque de juegos.""")
+Thud es un muñeco de vinilo suave con articulaciones esféricas y una cara grande, hecho para salir volando por su propio parque de juegos.
+
+Si te gustan los juegos de ragdoll, los simuladores de física y los juegos sin internet para partidas cortas, Thudland es para ti.""")
 L["pt-BR"] = ("Parquinho ragdoll offline: agarre, gire e arremesse o Thud em 4 desastres", """Thudland é um ragdoll sandbox em 3D: agarre o Thud, gire ele no ar e solte. Física molenga, quatro desastres malucos, animais, veículos e quatro mapas, tudo offline.
 
 AGARRE. GIRE. ARREMESSE.
@@ -152,7 +156,9 @@ O QUE FAZ DIFERENÇA
 
 Os textos dentro do jogo estão em inglês.
 
-Thud é um boneco de vinil macio com articulações esféricas e um rosto grande, feito para ser arremessado pelo seu próprio parquinho.""")
+Thud é um boneco de vinil macio com articulações esféricas e um rosto grande, feito para ser arremessado pelo seu próprio parquinho.
+
+Se você gosta de jogos de ragdoll, simuladores de física e jogos offline para partidas curtas, o Thudland é para você.""")
 L["fr-FR"] = ("Bac à sable ragdoll hors ligne : attrape, balance et lance Thud au chaos", """Thudland est un ragdoll sandbox en 3D : attrape Thud, fais-le tournoyer et lâche-le. Physique toute molle, quatre catastrophes déchaînées, des animaux, des véhicules et quatre cartes. Tout se joue hors ligne.
 
 ATTRAPE. BALANCE. LANCE.
@@ -203,7 +209,9 @@ CE QUI CHANGE TOUT
 
 Les textes du jeu sont en anglais.
 
-Thud est un jouet en vinyle tout doux avec des articulations à rotule et un grand visage, conçu pour voler à travers son propre terrain de jeu.""")
+Thud est un jouet en vinyle tout doux avec des articulations à rotule et un grand visage, conçu pour voler à travers son propre terrain de jeu.
+
+Si tu aimes les jeux de ragdoll, les simulateurs de physique et les jeux hors ligne pour des parties courtes, Thudland est fait pour toi.""")
 L["id"] = ("Taman ragdoll offline: pegang, ayun, dan lempar Thud ke 4 bencana gila", """Thudland adalah ragdoll sandbox 3D: pegang Thud, ayunkan dia, lalu lepaskan. Fisika yang lentur, empat bencana gila, hewan, kendaraan, dan empat peta. Semuanya bisa dimainkan offline.
 
 PEGANG. AYUN. LEMPAR.
@@ -254,7 +262,9 @@ YANG MEMBUATNYA BEDA
 
 Teks di dalam game berbahasa Inggris.
 
-Thud adalah mainan vinyl lembut dengan sendi bola dan wajah besar, dibuat untuk dilempar ke seluruh taman bermainnya sendiri.""")
+Thud adalah mainan vinyl lembut dengan sendi bola dan wajah besar, dibuat untuk dilempar ke seluruh taman bermainnya sendiri.
+
+Kalau kamu suka game ragdoll, simulator fisika, dan game offline untuk main sebentar, Thudland cocok untukmu.""")
 L["th"] = ("สนามเล่น ragdoll ออฟไลน์: จับ เหวี่ยง โยน Thud ใส่ภัยพิบัติ 4 แบบ", """Thudland คือเกม ragdoll sandbox แบบ 3D: จับ Thud เหวี่ยงไปมา แล้วปล่อยมือ ฟิสิกส์ตัวอ่อนปวกเปียก ภัยพิบัติสุดป่วนสี่แบบ สัตว์ ยานพาหนะ และแผนที่สี่แบบ เล่นออฟไลน์ได้ทั้งหมด
 
 จับ เหวี่ยง โยน
@@ -305,7 +315,9 @@ Thudland คือเกมฟิสิกส์ ragdoll สำหรับก�
 
 ข้อความในเกมเป็นภาษาอังกฤษ
 
-Thud คือของเล่นไวนิลนุ่ม ๆ ที่มีข้อต่อแบบลูกบอลและใบหน้าใหญ่ ถูกสร้างมาเพื่อโดนโยนไปทั่วสนามเด็กเล่นของเขาเอง""")
+Thud คือของเล่นไวนิลนุ่ม ๆ ที่มีข้อต่อแบบลูกบอลและใบหน้าใหญ่ ถูกสร้างมาเพื่อโดนโยนไปทั่วสนามเด็กเล่นของเขาเอง
+
+ถ้าคุณชอบเกม ragdoll เกมจำลองฟิสิกส์ และเกมออฟไลน์ที่เล่นได้ในไม่กี่นาที Thudland เหมาะกับคุณ""")
 L["vi"] = ("Sân chơi ragdoll offline: nắm, vung và ném Thud vào 4 thảm họa điên rồ", """Thudland là game ragdoll sandbox 3D: nắm lấy Thud, vung cậu ấy thật mạnh rồi thả tay. Vật lý ragdoll mềm dẻo, bốn thảm họa điên rồ, động vật, xe cộ và bốn bản đồ, chơi hoàn toàn offline.
 
 NẮM. VUNG. NÉM.
@@ -356,7 +368,9 @@ CÁCH CHƠI
 
 Chữ trong game là tiếng Anh.
 
-Thud là một món đồ chơi vinyl mềm có khớp cầu và khuôn mặt to, sinh ra để bị ném khắp sân chơi của riêng mình.""")
+Thud là một món đồ chơi vinyl mềm có khớp cầu và khuôn mặt to, sinh ra để bị ném khắp sân chơi của riêng mình.
+
+Nếu bạn thích game ragdoll, game mô phỏng vật lý và game offline chơi nhanh vài phút, Thudland dành cho bạn.""")
 for k, (s, f) in L.items():
     assert len(T) <= 30 and len(s) <= 80 and len(f) <= 4000, (k, len(s), len(f))
     json.dump({"locale": k, "title": T, "short": s, "full": f, "version": "1.0"}, open(f"{out}/{k}.json", "w"), ensure_ascii=False, indent=1)

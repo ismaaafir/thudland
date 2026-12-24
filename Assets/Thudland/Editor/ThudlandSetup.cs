@@ -101,6 +101,10 @@ namespace Vibeskill.Thudland.EditorTools
                 urp = UniversalRenderPipelineAsset.Create(rd);
                 AssetDatabase.CreateAsset(urp, urpPath);
             }
+            // post-processing data (a renderer made from code has none, and then the pass silently does nothing)
+            var rend = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(SettingsDir + "/URP_Renderer.asset");
+            var ppd = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+            if (rend != null && ppd != null) { rend.postProcessData = ppd; EditorUtility.SetDirty(rend); } else Notes.Append("no post data; ");
             var so = new SerializedObject(urp);
             void Set(string n, int v) { var p = so.FindProperty(n); if (p != null) p.intValue = v; }
             void SetB(string n, bool v) { var p = so.FindProperty(n); if (p != null) p.boolValue = v; }
@@ -118,6 +122,21 @@ namespace Vibeskill.Thudland.EditorTools
             QualitySettings.SetQualityLevel(cur, false);
             EditorUtility.SetDirty(urp);
             Notes.Append("urp ok; ");
+        }
+
+        /// <summary>Colour grade, soft glow and vignette used by every map (see PostFx.cs for which phones run it).</summary>
+        static VolumeProfile PostProfile()
+        {
+            string path = SettingsDir + "/Post.asset";
+            var vp = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (vp == null) { vp = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(vp, path); }
+            T Get<T>() where T : VolumeComponent { if (!vp.TryGet<T>(out var c)) { c = vp.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, vp); } return c; }
+            var ca = Get<ColorAdjustments>(); ca.postExposure.Override(0.04f); ca.contrast.Override(14f); ca.saturation.Override(9f);
+            var wb = Get<WhiteBalance>(); wb.temperature.Override(5f); wb.tint.Override(0f);
+            var bl = Get<Bloom>(); bl.threshold.Override(0.93f); bl.intensity.Override(0.28f); bl.scatter.Override(0.62f); bl.highQualityFiltering.Override(false); bl.downscale.Override(BloomDownscaleMode.Quarter);
+            var vg = Get<Vignette>(); vg.color.Override(Hex("#1B2A4A")); vg.intensity.Override(0.2f); vg.smoothness.Override(0.5f);
+            EditorUtility.SetDirty(vp); AssetDatabase.SaveAssets();
+            return vp;
         }
 
         // ---------------- import ----------------
@@ -406,6 +425,8 @@ namespace Vibeskill.Thudland.EditorTools
             var cam = camGo.GetComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Hex("#9FE3F7"); cam.fieldOfView = 52f;   // 40 gave a ~24° horizontal view in portrait
             cam.nearClipPlane = 0.1f; cam.farClipPlane = 80f;
+            camGo.AddComponent<PostFx>();
+            var vol = new GameObject("Post", typeof(Volume)).GetComponent<Volume>(); vol.isGlobal = true; vol.sharedProfile = PostProfile();
             var rig = camGo.AddComponent<CameraRig>();
             var body = hero.GetComponent<RagdollBody>();
             rig.target = body != null && body.pelvis != null ? body.pelvis.transform : hero.transform;
