@@ -10,7 +10,7 @@ namespace Vibeskill.Thudland
         public float yaw = 0f, pitch = 26f, minPitch = 6f, maxPitch = 65f;
         public float followSharpness = 4f, orbitSpeed = 0.18f;
         public Vector3 offset = new Vector3(0f, 0.9f, 0f);
-        public bool titleMode;
+        public bool titleMode; public float titleYaw;
         public Transform followYawOf;           // drive mode: swing behind the car
 
         public static CameraRig Instance { get; private set; }
@@ -49,7 +49,7 @@ namespace Vibeskill.Thudland
 #if UNITY_EDITOR || UNITY_STANDALONE
             distance = Mathf.Clamp(distance - Input.mouseScrollDelta.y * 0.6f, minDist, maxDist);
 #endif
-            if (titleMode) yaw += Time.deltaTime * 6f;
+            if (titleMode) yaw = titleYaw + 34f * Mathf.Sin(Time.time * 0.32f);      // sways round his front
             if (followYawOf != null && !orbiting) yaw = Mathf.LerpAngle(yaw, followYawOf.eulerAngles.y, 1f - Mathf.Exp(-2.5f * Time.deltaTime));
             Vector3 goal = (target != null ? target.position : Vector3.zero) + offset;
             goal.y = Mathf.Max(goal.y, 0.6f);

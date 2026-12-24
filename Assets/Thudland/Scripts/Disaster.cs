@@ -58,7 +58,6 @@ namespace Vibeskill.Thudland
                     duration = 12f;
                     transform.position = Targets.Clamp(HeroPos + Quaternion.Euler(0, Random.Range(-60f, 60f), 0) * CamFwd * 4.5f);
                     visual = Visual("tornado");
-                    foreach (var r in visual.GetComponentsInChildren<Renderer>()) foreach (var m in r.materials) { bool pale = m.color.r > 0.9f; var c = pale ? UiKit.Hex("#E2F3FA") : UiKit.Hex("#6FBFE0"); c.a = 0.8f; m.color = c; m.SetColor("_BaseColor", c); }
                     Swirl(0.9f, 0.5f, 0.42f, 34, UiKit.Hex("#EADFC9"), Color.white, true);      // dust skirt
                     Swirl(1.7f, 3.0f, 0.15f, 26, UiKit.Hex("#9A6A45"), UiKit.Yellow, false);    // twigs and bits in the funnel
                     loop = Fx.Loop(gameObject, "wind", 0.9f);

@@ -97,6 +97,11 @@ namespace Vibeskill.Thudland
     sealed class TrailStop : MonoBehaviour
     {
         public float at;
-        void Update() { if (Time.time > at) { var t = GetComponent<TrailRenderer>(); if (t != null) t.emitting = false; } }
+        void LateUpdate()
+        {
+            var cam = Camera.main;                       // the ribbon runs behind the body, never across his legs
+            if (cam != null && transform.parent != null) transform.position = transform.parent.position + cam.transform.forward * 0.55f;
+            if (Time.time > at) { var t = GetComponent<TrailRenderer>(); if (t != null) t.emitting = false; }
+        }
     }
 }

@@ -96,11 +96,11 @@ namespace Vibeskill.Thudland.EditorTools
 
         static void ImportThumbs()
         {
-            foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { Thumbs, Root + "/Resources/MapThumbs" }.Where(AssetDatabase.IsValidFolder).ToArray()))
+            foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { Thumbs, Root + "/Resources/MapThumbs", Root + "/Resources/Icons" }.Where(AssetDatabase.IsValidFolder).ToArray()))
             {
                 var p = AssetDatabase.GUIDToAssetPath(g);
                 var ti = AssetImporter.GetAtPath(p) as TextureImporter;
-                bool map = p.Contains("/MapThumbs/"); int max = map ? 512 : 256;
+                bool map = p.Contains("/MapThumbs/"); int max = map ? 512 : p.EndsWith("wordmark.png") ? 2048 : 256;
                 if (ti == null || (ti.textureType == TextureImporterType.Sprite && ti.spriteImportMode == SpriteImportMode.Single && ti.maxTextureSize == max)) continue;   // Unity 6 defaults to Multiple = no sprite
                 ti.textureType = TextureImporterType.Sprite; ti.spriteImportMode = SpriteImportMode.Single; ti.alphaIsTransparency = true;
                 ti.mipmapEnabled = false; ti.maxTextureSize = max; ti.textureCompression = TextureImporterCompression.Compressed;
@@ -261,6 +261,16 @@ namespace Vibeskill.Thudland.EditorTools
                         }
                         r.sharedMaterials = ms;
                     }
+                if (id == "tornado")
+                {
+                    var fs = Shader.Find("Thudland/Funnel"); string fp = KitMats + "/Funnel.mat"; var fm = AssetDatabase.LoadAssetAtPath<Material>(fp);
+                    if (fs != null)
+                    {
+                        if (fm == null) { fm = new Material(fs); AssetDatabase.CreateAsset(fm, fp); }
+                        fm.shader = fs; EditorUtility.SetDirty(fm);
+                        foreach (var r in root.GetComponentsInChildren<Renderer>()) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = fm; r.sharedMaterials = ms; }
+                    }
+                }
                 var vp = PrefabUtility.SaveAsPrefabAsset(root, DisasterDir + "/" + id + ".prefab");
                 Object.DestroyImmediate(root);
                 return vp;

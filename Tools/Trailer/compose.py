@@ -20,11 +20,13 @@ ORANGE, TEAL, YELLOW, NAVY, CREAM = "#FF7A1A", "#22B8E0", "#FFD23F", "#1B2A4A", 
 SHOTS = [
     ("00_close", 0.0, 1.0, "GRAB HIM...", [("squeak_1", 0.35, 0.7), ("whoosh", 0.6, 0.5)]),
     ("00_grab", 0.45, 2.2, "...& THROW!", [("squeak_2", 0.1, 0.6), ("whoosh", 0.45, 0.6), ("whoosh", 1.0, 1.0), ("impact", 1.75, 1.0)]),
-    ("04_tornado", 0.0, 1.8, "TORNADOES!", [("wind", 0.0, 0.9), ("whoosh", 0.8, 0.6)]),
-    ("01_punch", 0.15, 1.3, "TOY WEAPONS!", [("punch", 0.35, 1.0), ("squeak_0", 0.5, 0.7), ("impact", 0.8, 0.8)]),
+    ("04_tornado", 0.7, 1.7, "TORNADOES!", [("wind", 0.0, 0.9), ("whoosh", 0.8, 0.6)]),
+    ("01_punch", 0.15, 1.05, "TOY WEAPONS!", [("punch", 0.35, 1.0), ("squeak_0", 0.5, 0.7), ("impact", 0.8, 0.8)]),
+    ("01_cannon", 0.1, 0.95, "", [("confetti", 0.13, 1.0), ("whoosh", 0.2, 0.7), ("squeak_2", 0.4, 0.6)]),
+    ("01_bomb", 0.85, 1.1, "", [("boom", 0.4, 0.9), ("confetti", 0.45, 0.8), ("squeak_1", 0.6, 0.6)]),
     ("02_bull", 0.5, 1.6, "BULL CHARGE!", [("bull", 0.0, 0.9), ("impact", 0.75, 0.9), ("squeak_0", 0.85, 0.6)]),
-    ("03_kart", 0.7, 1.7, "CRASH KARTS!", [("engine", 0.0, 0.5), ("impact", 1.0, 1.0), ("whoosh", 1.05, 0.7)]),
-    ("03_rocket", 0.3, 1.4, "ROCKET RIDES!", [("rocket", 0.0, 0.8), ("impact", 0.9, 1.0)]),
+    ("03_kart", 0.7, 1.7, "CRASH KARTS!", [("engine", 0.0, 0.5), ("impact", 0.8, 1.0), ("whoosh", 0.85, 0.7)]),
+    ("03_rocket", 0.1, 1.3, "ROCKET RIDES!", [("rocket", 0.0, 0.8), ("impact", 0.7, 1.0)]),
     ("05_meteors", 0.1, 2.0, "METEOR RAIN!", [("whistle", 0.0, 0.5), ("boom", 0.6, 0.9), ("boom", 0.95, 1.0), ("boom", 1.3, 0.7)]),
     ("12_tray", 0.0, 1.8, "34 THINGS TO TRY!", [("ui_tap", 0.3 * i, 0.8) for i in range(5)] + [("spawn", 0.3 * i + 0.05, 0.7) for i in range(4)]),
     ("06_blackhole", 0.0, 2.0, "BLACK HOLES!", [("hum", 0.0, 0.8), ("implode", 1.4, 0.7)]),
@@ -33,7 +35,7 @@ SHOTS = [
     ("08_skins", 0.0, 1.7, "UNLOCK LOOKS!", [("pop", 0.2 * i, 0.8) for i in range(8)]),
     ("10_up", 0.45, 1.5, "HE GETS BACK UP!", [("boing", 0.4, 0.6), ("squeak_1", 0.8, 0.5)]),
 ]
-END = 2.8
+END = 2.0
 def font(path, size): return ImageFont.truetype(path, size)
 
 def caption_png(text, path, room=0.88):
@@ -93,7 +95,8 @@ def end_card(path):
     def ctext(t, y, f, fill, stroke=0):
         bb = d.textbbox((0, 0), t, font=f, stroke_width=stroke); d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], y), t, font=f, fill=fill, stroke_width=stroke, stroke_fill=NAVY)
     y = cy + isz // 2 + (70 if tall else 40)
-    ctext("THUDLAND", y, font(FONT, 128 if tall else 104), CREAM, 12)
+    wm = Image.open(os.path.join(proj, "Assets", "Thudland", "Resources", "Icons", "wordmark.png")).convert("RGBA"); ww = int(W * (0.86 if tall else 0.42)); wm = wm.resize((ww, round(ww * wm.height / wm.width)), Image.LANCZOS)
+    im.paste(wm, ((W - ww) // 2, y - 6), wm); d = ImageDraw.Draw(im)
     y += 170 if tall else 135
     ctext("RAGDOLL SANDBOX 3D", y, font(FONT2, 64 if tall else 54), NAVY)
     y += 130 if tall else 95
@@ -112,8 +115,10 @@ for i, (clip, ss, ln, cap, sfx) in enumerate(SHOTS):
         pw = round(H * 1080 / 1920 / 2) * 2; px = int(W * 0.70 - pw / 2)
         vf.append(f"[{i}:v]fps=30,split[pa{i}][pb{i}];[pa{i}]scale={W // 8}:-2,crop={W // 8}:{H // 8},gblur=sigma=5,eq=brightness=-0.10:saturation=1.1,scale={W}:{H}[bg{i}];[pb{i}]scale={pw}:{H}[fg{i}];[bg{i}][fg{i}]overlay=x={px}:y=0,setsar=1,format=yuv420p[v{i}]")
     else: vf.append(f"[{i}:v]scale={W}:{H},setsar=1,fps=30,format=yuv420p[v{i}]")
-    p = os.path.join(WORK, f"cap{i}.png"); size = caption_png(cap, p, 0.88)
-    caps.append((p, t + 0.08, t + ln - 0.05, size, (0.235 if tall else 0.07) if clip in ("09_ui", "12_tray") else ((0.12 if clip == "11_goal" else 0.16) if tall else 0.74 if clip == "06_blackhole" else 0.07)))
+    p = os.path.join(WORK, f"cap{i}.png"); size = caption_png(cap or " ", p, 0.88)
+    span = ln; j = i + 1                                                             # one caption stays over the wordless shots that follow
+    while j < len(SHOTS) and not SHOTS[j][3]: span += SHOTS[j][2]; j += 1
+    if cap: caps.append((p, t + 0.08, t + span - 0.05, size, (0.235 if tall else 0.07) if clip in ("09_ui", "12_tray") else ((0.12 if clip == "11_goal" else 0.16) if tall else 0.74 if clip in ("06_blackhole", "03_kart", "03_rocket") else 0.07)))
     t += ln
 nclip = len(SHOTS)
 endp = os.path.join(WORK, "end.png"); end_card(endp)
@@ -133,7 +138,7 @@ for k, (p, a, b, (cw, ch), yf) in enumerate(caps):
     last = f"o{k}"; idx += 1
 vf.append(f"[{last}]tpad=stop_mode=clone:stop_duration=2,trim=0:{total:.2f}[vout]")
 # ---- audio: music + SFX at their times
-music = os.path.join(proj, "Bridge", "trailer", "music.wav")
+music = os.path.join(proj, "Bridge", "trailer2", "music.wav")
 inputs += ["-i", music]; mi = idx; idx += 1
 af = [f"[{mi}:a]volume=0.62,atrim=0:{total:.2f},afade=out:st={total - 1.2:.2f}:d=1.2[mus]"]
 mixes = ["[mus]"]; t = 0.0

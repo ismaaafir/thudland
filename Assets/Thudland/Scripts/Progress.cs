@@ -1,7 +1,8 @@
 // Thudland — progression. XP comes from play (1 per second in the sandbox, +3 per throw, +2 per toy trick,
 // +6 per disaster, +25 per goal). Locked things unlock in a fixed order: the first within ~25 s, then one every
 // ~60–90 s for the first ten minutes. Any locked tile can also be unlocked right away with a rewarded video
-// (opt-in, the player taps it). Everything is saved locally (offline). Props are always free.
+// (opt-in, the player taps it). Everything is saved locally (offline). Open from the start: all props, three toys and
+// one each of animals, cars and disasters (goat, go-kart, tornado), so every tab has something to play with.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,9 +14,9 @@ namespace Vibeskill.Thudland
         /// <summary>Unlock order (binding launch content). Maps use their map ids.</summary>
         public static readonly string[] Order =
         {
-            "spring_glove", "tornado", "bull", "go_kart", "farm", "confetti_cannon", "meteor_rain", "balloon_slingshot", "ostrich",
-            "monster_truck", "beach_town", "plunger_launcher", "black_hole", "pillow_mace", "goat", "bubble_wand", "snow_town",
-            "tsunami", "rocket_cart", "chicken_flail", "magnet_glove", "leaf_blower",
+            "spring_glove", "bull", "farm", "confetti_cannon", "meteor_rain", "monster_truck", "balloon_slingshot", "beach_town",
+            "ostrich", "black_hole", "plunger_launcher", "snow_town", "pillow_mace", "tsunami", "bubble_wand", "rocket_cart",
+            "chicken_flail", "magnet_glove", "leaf_blower",
         };
         const string XpKey = "xp", UnlockedKey = "unlocked";
         static HashSet<string> unlocked;
@@ -94,6 +95,14 @@ namespace Vibeskill.Thudland
         /// <summary>The offer card for a locked thing: watch a video now, or keep playing.</summary>
         public static void ShowOffer(Transform canvas, string id, System.Action<string> toast, System.Action unlockedNow)
         {
+            Fraction(out float rem); bool isNext = NextLocked() == id;
+            Offer(canvas, NameOf(id), Icon(id), isNext ? $"Unlocks by itself in about {Mathf.CeilToInt(rem / 1.4f)} s of play" : "Unlocks later as you play",
+                  "unlock_" + id, () => { Unlock(id); unlockedNow?.Invoke(); }, toast);
+        }
+
+        /// <summary>The card itself: picture, how it unlocks by playing, and the video choice.</summary>
+        public static void Offer(Transform canvas, string title, Sprite spr, string how, string placement, System.Action reward, System.Action<string> toast)
+        {
             var layer = new GameObject("UnlockOffer", typeof(RectTransform));
             var lt = (RectTransform)layer.transform; lt.SetParent(canvas, false);
             lt.anchorMin = Vector2.zero; lt.anchorMax = Vector2.one; lt.offsetMin = lt.offsetMax = Vector2.zero;
@@ -102,25 +111,23 @@ namespace Vibeskill.Thudland
             dim.gameObject.AddComponent<Button>().onClick.AddListener(() => Object.Destroy(layer));
             var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(820, 900));
             var ct = card.transform;
-            UiKit.Label(ct, NameOf(id).ToUpperInvariant(), UiKit.Display, 52, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -90), new Vector2(760, 90));
-            var spr = Progress.Icon(id);
+            UiKit.Label(ct, title.ToUpperInvariant(), UiKit.Display, 52, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -90), new Vector2(760, 90));
             if (spr != null)
             {
                 var img = UiKit.Rect("Thumb", ct, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -330), new Vector2(380, 320)).gameObject.AddComponent<Image>();
                 img.sprite = spr; img.preserveAspect = true; img.raycastTarget = false;
             }
-            Fraction(out float rem);
-            bool isNext = NextLocked() == id;
-            UiKit.Label(ct, isNext ? $"Unlocks by itself in about {Mathf.CeilToInt(rem / 1.4f)} s of play" : "Unlocks later as you play",
+            UiKit.Label(ct, how,
                         UiKit.Ui, 34, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -540), new Vector2(760, 60));
-            UiKit.Button(ct, "WATCH VIDEO", UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0, -660), new Vector2(620, 150), () =>
+            var wb = UiKit.Button(ct, "WATCH VIDEO", UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0, -660), new Vector2(620, 150), () =>
             {
-                if (Ads.I == null || !Ads.I.ShowRewarded("unlock_" + id, () => { Unlock(id); unlockedNow?.Invoke(); }))
+                if (Ads.I == null || !Ads.I.ShowRewarded(placement, reward))
                     toast?.Invoke("No video right now. Try again soon!");
                 Object.Destroy(layer);
             }, 44);
+            UiKit.AddIcon(wb, "video", 88f);
             UiKit.Button(ct, "KEEP PLAYING", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 1), new Vector2(0, -810), new Vector2(520, 120), () => Object.Destroy(layer), 34);
-            Ads.I?.WarmRewarded("offer_" + id);
+            Ads.I?.WarmRewarded("offer_" + placement);
         }
     }
 
@@ -133,13 +140,14 @@ namespace Vibeskill.Thudland
         {
             var root = UiKit.Rect("ProgressBar", hud, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 412), new Vector2(760, 64));
             var pb = root.gameObject.AddComponent<ProgressBar>();
-            var bg = root.gameObject.AddComponent<Image>(); bg.sprite = UiKit.Fill; bg.type = Image.Type.Sliced; bg.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.75f); bg.raycastTarget = false;
+            var bg = root.gameObject.AddComponent<Image>(); bg.sprite = UiKit.Fill; bg.type = Image.Type.Sliced; bg.color = UiKit.Cream; bg.raycastTarget = false;
             var fr = UiKit.Rect("Fill", root, new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, Vector2.zero);
-            fr.pivot = new Vector2(0, 0.5f); fr.anchorMin = new Vector2(0, 0); fr.anchorMax = new Vector2(0, 1); fr.offsetMin = new Vector2(70, 10); fr.offsetMax = new Vector2(70, -10);
+            fr.pivot = new Vector2(0, 0.5f); fr.anchorMin = new Vector2(0, 0); fr.anchorMax = new Vector2(0, 1); fr.offsetMin = new Vector2(70, 8); fr.offsetMax = new Vector2(70, -8);
             pb.fill = fr.gameObject.AddComponent<Image>(); pb.fill.sprite = UiKit.Fill; pb.fill.type = Image.Type.Sliced; pb.fill.color = UiKit.Yellow; pb.fill.raycastTarget = false;
+            var edge = UiKit.Rect("Edge", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>(); edge.sprite = UiKit.Ring; edge.type = Image.Type.Sliced; edge.color = UiKit.Navy; edge.raycastTarget = false;
             var tr = UiKit.Rect("Thumb", root, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(36, 4), new Vector2(84, 84));
             pb.thumb = tr.gameObject.AddComponent<Image>(); pb.thumb.preserveAspect = true; pb.thumb.raycastTarget = false;
-            pb.label = UiKit.Label(root, "", UiKit.UiBlack, 28, UiKit.Cream, Vector2.zero, Vector2.one, new Vector2(40, 0), Vector2.zero);
+            pb.label = UiKit.Label(root, "", UiKit.UiBlack, 30, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(40, 0), Vector2.zero);
             return pb;
         }
 
@@ -149,7 +157,7 @@ namespace Vibeskill.Thudland
             if (next == null) { gameObject.SetActive(false); return; }
             float f = Progress.Fraction(out _);
             float width = ((RectTransform)transform).rect.width - 90f;
-            fill.rectTransform.offsetMax = new Vector2(70 + width * f, -10);
+            fill.rectTransform.offsetMax = new Vector2(70 + Mathf.Max(48f, width * f), -8);
             if (shownFor != next)
             {
                 shownFor = next;

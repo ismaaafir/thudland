@@ -113,22 +113,23 @@ namespace Vibeskill.Thudland
                 var spr = Resources.Load<Sprite>($"Skins/skin_{i:00}");
                 if (spr != null)
                 {
-                    var img = UiKit.Rect("Portrait", face.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -120), new Vector2(220, 220)).gameObject.AddComponent<Image>();
-                    img.sprite = spr; img.preserveAspect = true; img.raycastTarget = false; if (!unlocked) img.color = new Color(1, 1, 1, 0.45f);
+                    var img = UiKit.Rect("Portrait", face.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -138), new Vector2(276, 276)).gameObject.AddComponent<Image>();
+                    img.sprite = spr; img.preserveAspect = true; img.raycastTarget = false; if (!unlocked) img.color = new Color(0.80f, 0.86f, 0.94f, 0.80f);
                 }
                 UiKit.Label(face.transform, All[i].name, UiKit.UiBlack, 30, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 44), new Vector2(-16, 50));
                 if (!unlocked)
                 {
-                    var pill = UiKit.Panel(face.transform, UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -130), new Vector2(190, 70));
-                    UiKit.Label(pill.transform, "★" + StarsNeeded(i) + " / AD", UiKit.Display, 26, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(0, 2), Vector2.zero);
+                    UiKit.Picture(face.transform, UiKit.Icon("lock"), new Vector2(1, 1), new Vector2(-46, -50), new Vector2(76, 76));
+                    var pill = UiKit.Panel(face.transform, UiKit.Yellow, new Vector2(0, 1), new Vector2(0, 1), new Vector2(66, -46), new Vector2(108, 62));
+                    UiKit.Label(pill.transform, "★" + StarsNeeded(i), UiKit.Display, 28, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(0, 2), Vector2.zero);
                 }
                 var b = tile.gameObject.AddComponent<Button>(); b.targetGraphic = face; b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() =>
                 {
                     if (Unlocked(idx)) { Apply(hero, idx); Fx.PlayUi("chime"); Object.Destroy(layer); toast?.Invoke(All[idx].name.ToUpperInvariant() + "!"); return; }
-                    if (Ads.I == null || !Ads.I.ShowRewarded("skin_" + idx, () => { PlayerPrefs.SetInt("skin_ad_" + idx, 1); Apply(hero, idx); toast?.Invoke(All[idx].name.ToUpperInvariant() + "!"); }))
-                        toast?.Invoke($"Win {StarsNeeded(idx)} goal stars, or try a video soon");
                     Object.Destroy(layer);
+                    Progress.Offer(canvas, All[idx].name, Resources.Load<Sprite>($"Skins/skin_{idx:00}"), $"Yours at {StarsNeeded(idx)} goal stars (you have {Goals.Stars})",
+                                   "skin_" + idx, () => { PlayerPrefs.SetInt("skin_ad_" + idx, 1); Apply(hero, idx); toast?.Invoke(All[idx].name.ToUpperInvariant() + "!"); }, toast);
                 });
             }
             content.sizeDelta = new Vector2(0, 20 + ((All.Length + 2) / 3) * (th + 16));

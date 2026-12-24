@@ -25,9 +25,9 @@ namespace Vibeskill.Thudland
         MapManager maps;
         Goals goals;
         bool reviewQueued; float playTick;
-        Text timeLabel, weatherLabel;
+        Button timeButton, weatherButton;
         readonly List<(Transform t, Vector3 p, Quaternion r)> restPose = new List<(Transform, Vector3, Quaternion)>();
-        float titleTime;
+        (float, float, float, Vector3) sandboxView;
 
         const string AgeKey = "age_group";   // 0 = under 13, 1 = 13–17, 2 = 18+ (the age itself is not stored)
 
@@ -54,6 +54,9 @@ namespace Vibeskill.Thudland
             hero.Freeze();
             PlaceHeroAtSpawn();
             grab.enabled = false;
+            Vector3 front = spawn != null ? spawn.forward : Vector3.forward;      // title: a close-up that sways round his front
+            sandboxView = (rig.distance, rig.pitch, rig.yaw, rig.offset);
+            rig.titleYaw = Mathf.Atan2(-front.x, -front.z) * Mathf.Rad2Deg; rig.distance = 4.6f; rig.pitch = 9f; rig.offset = new Vector3(0f, 0.62f, 0f);
             rig.titleMode = true;
             int group = PlayerPrefs.GetInt(AgeKey, -1);
             if (group < 0) ShowAge(); else { Services.Start(group); ShowTitle(); }
@@ -95,12 +98,15 @@ namespace Vibeskill.Thudland
         // ---------- title ----------
         void ShowTitle()
         {
-            state = State.Title; titleTime = 0f;
+            state = State.Title;
             titleLayer = new GameObject("TitleLayer", typeof(RectTransform)); Stretch(titleLayer.transform);
             var t = titleLayer.transform;
-            UiKit.Label(t, "THUDLAND", UiKit.Display, 124, UiKit.Orange, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(1040, 220), outline: 7f);
-            UiKit.Label(t, "RAGDOLL SANDBOX", UiKit.UiBlack, 58, UiKit.Cream, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -400), new Vector2(1000, 90), outline: 4f);
-            UiKit.Button(t, "PLAY", UiKit.Yellow, new Vector2(0.5f, 0), new Vector2(0, 300), new Vector2(620, 180), StartSandbox, 78);
+            UiKit.Picture(t, UiKit.Icon("wordmark"), new Vector2(0.5f, 1), new Vector2(0, -240), new Vector2(980, 143));
+            UiKit.Label(t, "RAGDOLL SANDBOX 3D", UiKit.UiBlack, 60, UiKit.Cream, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -376), new Vector2(1000, 90), outline: 4f);
+            UiKit.Button(t, "PLAY", UiKit.Yellow, new Vector2(0.5f, 0), new Vector2(0, 320), new Vector2(560, 190), StartSandbox, 84);
+            UiKit.IconButton(t, "skins", "SKINS", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 0), new Vector2(-400, 318), () => { Fx.PlayUi("ui_tap"); Skins.ShowPicker(uiRoot, hero, Toast); }, 162f);
+            UiKit.IconButton(t, "menu", "MENU", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 0), new Vector2(400, 318), ShowMenu, 162f);
+            hero.Release(Vector3.zero); hero.Wave(3.5f);      // he stands by himself and says hello
             UiKit.Label(t, "v" + Application.version, UiKit.Ui, 30, new Color(1, 1, 1, 0.8f), new Vector2(0, 0), new Vector2(0, 0), new Vector2(110, 50), new Vector2(200, 50), TextAnchor.MiddleLeft);
         }
 
@@ -109,15 +115,19 @@ namespace Vibeskill.Thudland
             if (state != State.Title) return;
             state = State.Sandbox;
             Destroy(titleLayer);
-            rig.titleMode = false;
+            if (GetComponent<AutoQuality>() == null) gameObject.AddComponent<AutoQuality>();
+            rig.titleMode = false; (rig.distance, rig.pitch, rig.yaw, rig.offset) = sandboxView;
             grab.enabled = true;
             hero.Release(new Vector3(0, 1.5f, 0));
             hudLayer = new GameObject("HudLayer", typeof(RectTransform)); Stretch(hudLayer.transform);
             var h = hudLayer.transform;
-            UiKit.Button(h, "RESET", UiKit.Teal, new Vector2(1, 1), new Vector2(-170, -150), new Vector2(260, 132), ResetHero, 40);
-            UiKit.Button(h, "CLEAR", UiKit.Orange, new Vector2(1, 1), new Vector2(-170, -310), new Vector2(260, 132), () => { Item.ClearAll(); Fx.PlayUi("pop"); Toast("Cleared"); }, 40);
-            UiKit.Button(h, "MENU", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -150), new Vector2(260, 132), ShowMenu, 40);
-            UiKit.Button(h, "GOAL", UiKit.Yellow, new Vector2(0, 1), new Vector2(170, -310), new Vector2(260, 132), () => { Fx.PlayUi("ui_tap"); goals.StartNext(); }, 40);
+            // one row of picture buttons; the rest of the screen belongs to Thud
+            Button Hud(int k, string icon, string label, Color c, System.Action a) => UiKit.IconButton(h, icon, label, c, new Vector2(0.5f, 1), new Vector2((k - 3) * 148f, -96), a);
+            Hud(0, "menu", "MENU", UiKit.Yellow, ShowMenu);
+            Hud(1, "map", "MAP", UiKit.Hex("#FFFFFF"), ShowMaps);
+            Hud(2, "goal", "GOAL", UiKit.Hex("#FFFFFF"), () => { Fx.PlayUi("ui_tap"); goals.StartNext(); });
+            Hud(5, "reset", "RESET", UiKit.Teal, ResetHero);
+            Hud(6, "clear_all", "CLEAR", UiKit.Orange, () => { Item.ClearAll(); Fx.PlayUi("pop"); Toast("Cleared"); });
             bar = ItemBar.Build(h, rig.GetComponent<Camera>());
             bar.canvas = uiRoot; bar.toast = Toast;
             ProgressBar.Build(h);
@@ -125,19 +135,15 @@ namespace Vibeskill.Thudland
             goals.canvas = uiRoot; goals.toast = Toast;
             Progress.OnUnlocked = OnUnlocked;
             Ads.I?.WarmRewarded("sandbox");      // locked tiles with a video offer are visible from the first second
-            UiKit.Button(h, "MAP", UiKit.Teal, new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(300, 132), ShowMaps, 44);
-            var tb = UiKit.Button(h, Upper(maps != null ? maps.TimeOfDay : "day"), UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 1), new Vector2(-112, -310), new Vector2(204, 112), () =>
-                { if (maps == null) return; timeLabel.text = Upper(maps.CycleTime()); Fx.PlayUi("ui_tap"); }, 30);
-            timeLabel = tb.GetComponentInChildren<Text>();
-            var wb = UiKit.Button(h, MapManager.WeatherLabel(maps != null ? maps.Weather : "clear"), UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 1), new Vector2(112, -310), new Vector2(204, 112), () =>
-                { if (maps == null) return; weatherLabel.text = MapManager.WeatherLabel(maps.CycleWeather()); Fx.PlayUi("ui_tap"); }, 30);
-            weatherLabel = wb.GetComponentInChildren<Text>();
+            timeButton = Hud(3, "day", "DAY", UiKit.Hex("#FFFFFF"), () => { if (maps == null) return; maps.CycleTime(); SkyButtons(); Fx.PlayUi("ui_tap"); });
+            weatherButton = Hud(4, "clear", "SUNNY", UiKit.Hex("#FFFFFF"), () => { if (maps == null) return; maps.CycleWeather(); SkyButtons(); Fx.PlayUi("ui_tap"); });
+            SkyButtons();
             var drive = gameObject.GetComponent<DriveMode>();
             if (drive == null) drive = gameObject.AddComponent<DriveMode>();
             drive.hero = hero; drive.rig = rig; drive.grab = grab; drive.hud = hudLayer; drive.canvas = uiRoot;
             drive.restPose = () => restPose; drive.toast = Toast;
             hint = UiKit.Label(h, "Drag Thud. Swing. Let go!", UiKit.UiBlack, 54, UiKit.Cream, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 520), new Vector2(1000, 90), outline: 4f);
-            toastPill = UiKit.Rect("Toast", uiRoot, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -478), new Vector2(600, 104));
+            toastPill = UiKit.Rect("Toast", uiRoot, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -376), new Vector2(600, 104));
             var pill = toastPill.gameObject.AddComponent<Image>(); pill.sprite = UiKit.Fill; pill.type = Image.Type.Sliced; pill.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.92f); pill.raycastTarget = false;
             toast = UiKit.Label(toastPill, "", UiKit.UiBlack, 54, UiKit.Cream, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-40, 0)); toast.horizontalOverflow = HorizontalWrapMode.Overflow;
             toastPill.gameObject.SetActive(false);
@@ -149,7 +155,13 @@ namespace Vibeskill.Thudland
             };
         }
 
-        static string Upper(string s) => s.ToUpperInvariant();
+        /// <summary>The time and weather buttons show what is on now.</summary>
+        void SkyButtons()
+        {
+            void Set(Button b, string icon, string word) { if (b == null) return; b.transform.Find("Face/Icon").GetComponent<Image>().sprite = UiKit.Icon(icon); b.GetComponentInChildren<Text>().text = word; }
+            if (maps == null) return;
+            Set(timeButton, maps.TimeOfDay, maps.TimeOfDay.ToUpperInvariant()); Set(weatherButton, maps.Weather, MapManager.WeatherLabel(maps.Weather));
+        }
 
         /// <summary>Map picker: four cards with a render of each map.</summary>
         void ShowMaps()
@@ -180,9 +192,8 @@ namespace Vibeskill.Thudland
                 if (locked)
                 {
                     var shade = UiKit.Rect("Locked", face.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
-                    shade.sprite = UiKit.Fill; shade.type = Image.Type.Sliced; shade.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.5f); shade.raycastTarget = false;
-                    var pill = UiKit.Panel(face.transform, UiKit.Yellow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(150, 80));
-                    UiKit.Label(pill.transform, "AD", UiKit.Display, 40, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(0, 2), Vector2.zero);
+                    shade.sprite = UiKit.Fill; shade.type = Image.Type.Sliced; shade.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.32f); shade.raycastTarget = false;
+                    UiKit.Picture(face.transform, UiKit.Icon("lock"), new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(120, 120));
                 }
                 var b = tile.gameObject.AddComponent<Button>(); b.targetGraphic = face; b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() =>
@@ -204,8 +215,7 @@ namespace Vibeskill.Thudland
             goals?.Stop(false);
             maps.Load(id);
             ResetHero();
-            if (timeLabel != null) timeLabel.text = Upper(maps.TimeOfDay);
-            if (weatherLabel != null) weatherLabel.text = MapManager.WeatherLabel(maps.Weather);
+            SkyButtons();
             Toast(MapManager.Titles[System.Array.IndexOf(MapManager.Ids, id)].ToUpperInvariant());
             Fx.PlayUi("chime");
         }
@@ -240,7 +250,7 @@ namespace Vibeskill.Thudland
         {
             if (toast == null) return;
             toast.text = msg; toastUntil = Time.time + 1.8f;
-            toastPill.anchoredPosition = new Vector2(0, DriveMode.Active ? -308 : -478);   // no HUD rows while driving
+            toastPill.anchoredPosition = new Vector2(0, DriveMode.Active ? -308 : -376);   // no HUD rows while driving
             toastPill.sizeDelta = new Vector2(Mathf.Min(1020f, toast.preferredWidth + 104f), 124f);
             toastPill.gameObject.SetActive(msg.Length > 0); toastPill.SetAsLastSibling();
         }
@@ -262,11 +272,20 @@ namespace Vibeskill.Thudland
             if (toast != null && toast.text.Length > 0 && Time.time > toastUntil) { toast.text = ""; toastPill.gameObject.SetActive(false); }
             if (state == State.Sandbox) Progress.AddXp(Time.deltaTime);
             if (state == State.Sandbox && (playTick += Time.deltaTime) > 10f) { PlayerPrefs.SetFloat("play_seconds", PlayerPrefs.GetFloat("play_seconds", 0f) + playTick); playTick = 0f; }
-            if (state == State.Title && hero.Frozen && hero.pelvis != null)
+            if (Input.GetKeyDown(KeyCode.Escape)) Back();
+        }
+
+        /// <summary>Android back: closes the top card, then leaves the car, then opens the menu; on the title it leaves the game.</summary>
+        void Back()
+        {
+            for (int i = uiRoot.childCount - 1; i >= 0; i--)
             {
-                titleTime += Time.deltaTime;   // idle bob while posed on the title screen
-                hero.transform.position = spawn.position + Vector3.up * (0.05f + 0.05f * Mathf.Sin(titleTime * 2.2f));
+                var c = uiRoot.GetChild(i);
+                if (c.gameObject != ageLayer && c.gameObject.activeSelf && c.Find("Dim") != null) { Fx.PlayUi("ui_tap"); Destroy(c.gameObject); return; }
             }
+            if (DriveMode.Active) DriveMode.Instance.Exit(false);
+            else if (state == State.Sandbox) ShowMenu();
+            else Application.Quit();
         }
 
         void OnApplicationFocus(bool on) { if (on) Immersive.Apply(); }

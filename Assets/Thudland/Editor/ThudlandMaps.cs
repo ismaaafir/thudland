@@ -30,8 +30,8 @@ namespace Vibeskill.Thudland.EditorTools
                     var go = BuildMap(id);
                     if (go == null) continue;
                     n++;
-                    // CI runs without a GPU: there the committed thumbnails are used as they are
-                    if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) Thumb(id, go);
+                    // the committed pictures are in-game captures (DevTest mapthumbs); a build machine must not repaint them
+                    if (!File.Exists(ThumbDir + "/" + id + ".png")) Thumb(id, go);
                 }
                 catch (System.Exception e) { Log.Append($"{id} failed: {e.Message} @ {e.StackTrace?.Split('\n')[0]}; "); }
             }

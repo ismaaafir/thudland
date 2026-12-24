@@ -2,7 +2,7 @@ import json, os, sys
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 T = "Thudland: Ragdoll Sandbox 3D"
 L = {}
-L["en-US"] = ("Offline ragdoll playground: grab, swing and throw Thud into 4 wild disasters", """Thudland is a 3D ragdoll sandbox playground: grab Thud, swing him round and let go. Floppy physics, four wild disasters, animals, vehicles and four maps, all offline.
+L["en-US"] = ("Offline ragdoll physics playground: grab, swing & throw Thud into 4 disasters", """Thudland is a 3D ragdoll sandbox playground: grab Thud, swing him round and let go. Floppy physics, four wild disasters, animals, vehicles and four maps, all offline.
 
 GRAB. SWING. THROW.
 Put one finger on Thud and drag. He flops, swings and spins with real ragdoll physics, then flies across the map the moment you let go. He dusts himself off, gets back on his feet and looks right at you, ready for the next throw.
@@ -38,7 +38,7 @@ FAIR AND SIMPLE
 • Plays fully offline, no connection needed
 • One-thumb controls
 • No banner ads and no forced ads while you play on a map. An ad may show when you change map
-• 15 things and the Toy Park map are open from the start. The rest unlock as you play, or sooner if you choose to watch an ad
+• 18 things and the Toy Park map are open from the start. The rest unlock as you play, or sooner if you choose to watch an ad
 
 HOW TO PLAY
 1. Press on Thud, or on anything else, and drag to swing it
@@ -47,12 +47,12 @@ HOW TO PLAY
 
 WHAT MAKES IT DIFFERENT
 • A 3D ragdoll who stands on his own two feet, gets knocked over and gets up again
-• Goofy toy-box action with ragdoll physics: no blood, just bumps, squeaks and confetti
+• Goofy toy-box action: no blood, just bumps, squeaks and confetti
 • One ragdoll sandbox where everything reacts to everything else
 
-Thud is a soft vinyl toy with ball joints and a big face, built to be thrown around his own ragdoll playground.
+Thud is a soft vinyl toy with ball joints and a big face, built to be thrown around his own playground.
 
-If you like ragdoll games, physics sandbox games or a ragdoll simulator you can pick up for five minutes without a connection, Thudland is made for you. Throw first, ask questions later.""")
+If you like physics sandbox games you can pick up for five minutes without a connection, Thudland is made for you. Throw first, ask questions later.""")
 L["es-419"] = ("Parque ragdoll sin conexión: agarra, gira y lanza a Thud a 4 desastres", """Thudland es un ragdoll sandbox en 3D: agarra a Thud, hazlo girar y suéltalo. Física blandita, cuatro desastres locos, animales, vehículos y cuatro mapas, todo sin conexión.
 
 AGARRA. GIRA. LANZA.
@@ -89,7 +89,7 @@ SIMPLE Y JUSTO
 • Se juega totalmente sin conexión
 • Controles con un solo pulgar
 • Sin banners y sin anuncios obligatorios mientras juegas en un mapa. Puede aparecer un anuncio al cambiar de mapa
-• 15 cosas y el mapa Parque de juguetes están abiertos desde el inicio. El resto se desbloquea jugando, o antes si eliges ver un anuncio
+• 18 cosas y el mapa Parque de juguetes están abiertos desde el inicio. El resto se desbloquea jugando, o antes si eliges ver un anuncio
 
 CÓMO SE JUEGA
 1. Mantén el dedo sobre Thud, o sobre cualquier otra cosa, y arrastra para balancearlo
@@ -142,7 +142,7 @@ SIMPLES E JUSTO
 • Funciona totalmente offline, sem precisar de internet
 • Controles com um polegar
 • Sem banners e sem anúncios obrigatórios enquanto você joga em um mapa. Um anúncio pode aparecer ao trocar de mapa
-• 15 coisas e o mapa Parque de brinquedos já vêm abertos. O resto é desbloqueado jogando, ou antes, se você escolher assistir a um anúncio
+• 18 coisas e o mapa Parque de brinquedos já vêm abertos. O resto é desbloqueado jogando, ou antes, se você escolher assistir a um anúncio
 
 COMO JOGAR
 1. Segure o Thud, ou qualquer outra coisa, e arraste para balançar
@@ -195,7 +195,7 @@ SIMPLE ET HONNÊTE
 • Se joue entièrement hors ligne, sans connexion
 • Commandes à un seul pouce
 • Aucune bannière, et pas de pub imposée pendant que tu joues sur une carte. Une pub peut s'afficher quand tu changes de carte
-• 15 choses et la carte Parc à jouets sont ouvertes dès le départ. Le reste se débloque en jouant, ou plus vite si tu choisis de regarder une pub
+• 18 choses et la carte Parc à jouets sont ouvertes dès le départ. Le reste se débloque en jouant, ou plus vite si tu choisis de regarder une pub
 
 COMMENT JOUER
 1. Appuie sur Thud, ou sur n'importe quel objet, et fais glisser pour le balancer
@@ -248,7 +248,7 @@ SEDERHANA DAN ADIL
 • Bisa dimainkan sepenuhnya offline, tanpa internet
 • Kontrol dengan satu jempol
 • Tanpa iklan banner, dan tanpa iklan paksa saat kamu bermain di sebuah peta. Iklan bisa muncul saat kamu berganti peta
-• 15 benda dan peta Taman Mainan terbuka sejak awal. Sisanya terbuka saat kamu bermain, atau lebih cepat jika kamu memilih menonton iklan
+• 18 benda dan peta Taman Mainan terbuka sejak awal. Sisanya terbuka saat kamu bermain, atau lebih cepat jika kamu memilih menonton iklan
 
 CARA BERMAIN
 1. Tekan Thud, atau benda apa pun, lalu tarik untuk mengayunkannya
@@ -301,7 +301,7 @@ Thudland คือเกมฟิสิกส์ ragdoll สำหรับก�
 • เล่นออฟไลน์ได้เต็มรูปแบบ ไม่ต้องใช้อินเทอร์เน็ต
 • ควบคุมด้วยนิ้วเดียว
 • ไม่มีโฆษณาแบนเนอร์ และไม่มีโฆษณาบังคับดูขณะเล่นในแผนที่ อาจมีโฆษณาเมื่อคุณเปลี่ยนแผนที่
-• เปิดให้เล่นตั้งแต่แรก 15 อย่างและแผนที่สวนของเล่น ที่เหลือปลดล็อกได้ด้วยการเล่น หรือเร็วขึ้นถ้าคุณเลือกดูโฆษณา
+• เปิดให้เล่นตั้งแต่แรก 18 อย่างและแผนที่สวนของเล่น ที่เหลือปลดล็อกได้ด้วยการเล่น หรือเร็วขึ้นถ้าคุณเลือกดูโฆษณา
 
 วิธีเล่น
 1. กดค้างที่ Thud หรือสิ่งของใดก็ได้ แล้วลากเพื่อเหวี่ยง
@@ -354,7 +354,7 @@ THAY ĐỒ CHO THUD
 • Chơi hoàn toàn offline, không cần mạng
 • Điều khiển bằng một ngón tay
 • Không có banner, không có quảng cáo ép xem khi bạn đang chơi trong một bản đồ. Quảng cáo có thể xuất hiện khi bạn đổi bản đồ
-• 15 món và bản đồ Công viên đồ chơi mở sẵn từ đầu. Phần còn lại mở khóa khi bạn chơi, hoặc sớm hơn nếu bạn chọn xem quảng cáo
+• 18 món và bản đồ Công viên đồ chơi mở sẵn từ đầu. Phần còn lại mở khóa khi bạn chơi, hoặc sớm hơn nếu bạn chọn xem quảng cáo
 
 CÁCH CHƠI
 1. Giữ ngón tay lên Thud hoặc bất kỳ món đồ nào rồi kéo để vung

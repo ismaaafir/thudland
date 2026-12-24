@@ -80,9 +80,8 @@ namespace Vibeskill.Thudland
                 if (Progress.IsLocked(d.id))
                 {
                     var shade = UiKit.Rect("Locked", face, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
-                    shade.sprite = UiKit.Fill; shade.type = Image.Type.Sliced; shade.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.45f); shade.raycastTarget = false;
-                    var pill = UiKit.Panel(face, UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -78), new Vector2(120, 64));
-                    UiKit.Label(pill.transform, "AD", UiKit.Display, 32, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(0, 2), Vector2.zero);
+                    shade.sprite = UiKit.Fill; shade.type = Image.Type.Sliced; shade.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.26f); shade.raycastTarget = false;
+                    UiKit.Picture(face, UiKit.Icon("lock"), new Vector2(1, 1), new Vector2(-40, -44), new Vector2(72, 72));
                 }
                 var lbl = UiKit.Label(face, d.name, UiKit.UiBlack, 24, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 34), new Vector2(-14, 62));
                 lbl.lineSpacing = 0.82f; lbl.verticalOverflow = VerticalWrapMode.Truncate;

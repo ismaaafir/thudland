@@ -128,6 +128,36 @@ namespace Vibeskill.Thudland
             return b;
         }
 
+        public static Sprite Icon(string name) => Resources.Load<Sprite>("Icons/" + name);
+
+        /// <summary>Picture inside a parent, never catches taps.</summary>
+        public static Image Picture(Transform parent, Sprite s, Vector2 anchor, Vector2 pos, Vector2 size)
+        {
+            var i = Rect("Icon", parent, anchor, anchor, pos, size).gameObject.AddComponent<Image>();
+            i.sprite = s; i.preserveAspect = true; i.raycastTarget = false; return i;
+        }
+
+        /// <summary>Square button: a picture with a small word under it.</summary>
+        public static Button IconButton(Transform parent, string icon, string label, Color body, Vector2 anchor, Vector2 pos, System.Action onClick, float size = 134f)
+        {
+            var b = Button(parent, label, body, anchor, pos, new Vector2(size, size + 14f), onClick, 26);
+            var face = b.transform.Find("Face");
+            face.Find("Gloss").gameObject.SetActive(false);
+            Picture(face, Icon(icon), new Vector2(0.5f, 1f), new Vector2(0, -size * 0.40f), Vector2.one * size * 0.62f);
+            var t = face.GetComponentInChildren<Text>(); t.font = UiBlack; t.fontSize = Mathf.RoundToInt(size * 0.2f); t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var rt = t.rectTransform; rt.anchorMin = Vector2.zero; rt.anchorMax = new Vector2(1f, 0f); rt.anchoredPosition = new Vector2(0, size * 0.175f); rt.sizeDelta = new Vector2(0, size * 0.26f);
+            return b;
+        }
+
+        /// <summary>Puts a picture left of a wide button's word.</summary>
+        public static void AddIcon(Button b, string icon, float size)
+        {
+            var face = b.transform.Find("Face"); var t = face.GetComponentInChildren<Text>();
+            float w = Mathf.Min(t.preferredWidth, ((RectTransform)b.transform).sizeDelta.x - size - 60f);
+            t.rectTransform.anchoredPosition += new Vector2(size * 0.5f + 6f, 0);
+            Picture(face, Icon(icon), new Vector2(0.5f, 0.5f), new Vector2(-w * 0.5f - 6f, 0), Vector2.one * size);
+        }
+
         public static bool PointerOverUi(Vector2 screen)
         {
             var es = EventSystem.current; if (es == null) return false;

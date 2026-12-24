@@ -62,6 +62,10 @@ namespace Vibeskill.Thudland
         /// <summary>Floppy for at least this long; afterwards he gets up as soon as he has come to rest.</summary>
         public void GoLimp(float seconds) { strength = 0f; limpUntil = Mathf.Max(limpUntil, Time.time + seconds); }
 
+        float waveFrom, waveUntil, quiet;
+        /// <summary>Raises an arm and waves for a moment (only while he stands).</summary>
+        public void Wave(float seconds) { waveFrom = Time.time; waveUntil = Time.time + seconds; }
+
         void StandNow(float yaw) { strength = 1f; limpUntil = 0f; heading = yaw; }
 
         static readonly RaycastHit[] rays = new RaycastHit[16];
@@ -107,13 +111,15 @@ namespace Vibeskill.Thudland
             pelvis.AddForce(Vector3.up * lift, ForceMode.Force);
             // every segment toward its rest pose; a slow sway keeps him alive
             var yaw = Quaternion.Euler(0f, heading, 0f);
-            float t = Time.time;
+            float t = Time.time, wv = Mathf.Clamp01((t - waveFrom) / 0.35f) * Mathf.Clamp01((waveUntil - t) / 0.35f);
             foreach (var rb in bodies)
             {
                 Quaternion rest = restRot[rb];
                 if (rb.name == "Head") rest = Quaternion.Euler(Mathf.Sin(t * 1.1f) * 3f, Mathf.Sin(t * 0.7f) * 7f, Mathf.Sin(t * 0.9f) * 4f) * rest;
                 else if (rb.name == "Chest") rest = Quaternion.Euler(Mathf.Sin(t * 1.9f) * 1.5f, 0f, Mathf.Sin(t * 0.9f) * 1.5f) * rest;
                 else if (rb.name.StartsWith("UpperArm")) rest = Quaternion.Euler(Mathf.Sin(t * 1.9f + 0.6f) * 5f, 0f, rb.name.EndsWith("L") ? 9f : -9f) * rest;
+                bool waving = wv > 0f && rb.name.Contains("Arm") && rb.name.EndsWith("R");
+                if (waving) rest = Quaternion.Euler(0f, 0f, -wv * (rb.name.StartsWith("Upper") ? 96f + 9f * Mathf.Sin(t * 11f) : 102f + 16f * Mathf.Sin(t * 11f - 0.5f))) * restRot[rb];
                 Quaternion err = yaw * rest * Quaternion.Inverse(rb.rotation);
                 if (err.w < 0f) err = new Quaternion(-err.x, -err.y, -err.z, -err.w);
                 err.ToAngleAxis(out float deg, out Vector3 axis);
@@ -123,6 +129,7 @@ namespace Vibeskill.Thudland
                 if (rb == pelvis || rb.name.Contains("Leg")) { v.y = 0f; rb.AddForce(-v * 5f * k, ForceMode.Acceleration); continue; }
                 // chest, head and arms: weight carried, and drawn to their place above the hips (the head is a third of him)
                 Vector3 off = pelvis.position + yaw * restPos[rb] - rb.position;
+                if (waving) off *= 1f - wv;
                 rb.AddForce((Vector3.up * g + Vector3.ClampMagnitude(off * 130f, 40f) - (v - pelvis.linearVelocity) * 14f) * k, ForceMode.Acceleration);
             }
         }
@@ -215,6 +222,8 @@ namespace Vibeskill.Thudland
         void Update()
         {
             if (faceUntil > 0f && Time.time > faceUntil) { faceUntil = 0f; SetFace(idleFace); }
+            if (!Standing || held || Seated) quiet = 0f;                 // left alone for a while: he waves at the player
+            else if ((quiet += Time.deltaTime) > 7f) { quiet = Random.Range(-6f, 0f); Wave(2.4f); }
         }
 
         internal void OnImpact(Collision c)

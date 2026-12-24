@@ -46,7 +46,7 @@ namespace Vibeskill.Thudland
         void Banner(string text)
         {
             if (banner != null) Destroy(banner);
-            var root = UiKit.Rect("GoalBanner", canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -455), new Vector2(900, 110));
+            var root = UiKit.Rect("GoalBanner", canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -252), new Vector2(900, 110));
             banner = root.gameObject;
             var card = UiKit.Panel(root, UiKit.Hex("#FFFFFF"), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             bannerText = UiKit.Label(card.transform, text, UiKit.UiBlack, 36, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(-40, 0), new Vector2(-120, 0));
