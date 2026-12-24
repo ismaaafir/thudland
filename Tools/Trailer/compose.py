@@ -20,20 +20,20 @@ ORANGE, TEAL, YELLOW, NAVY, CREAM = "#FF7A1A", "#22B8E0", "#FFD23F", "#1B2A4A", 
 SHOTS = [
     ("00_close", 0.0, 1.0, "GRAB HIM...", [("squeak_1", 0.35, 0.7), ("whoosh", 0.6, 0.5)]),
     ("00_grab", 0.45, 2.2, "...& THROW!", [("squeak_2", 0.1, 0.6), ("whoosh", 0.45, 0.6), ("whoosh", 1.0, 1.0), ("impact", 1.75, 1.0)]),
-    ("04_tornado", 0.0, 1.6, "TORNADOES!", [("wind", 0.0, 0.9), ("whoosh", 0.8, 0.6)]),
-    ("01_punch", 0.2, 1.25, "PUNCH HIM!", [("punch", 0.3, 1.0), ("squeak_0", 0.45, 0.7), ("impact", 0.75, 0.8)]),
-    ("02_bull", 0.6, 1.6, "BULL CHARGE!", [("bull", 0.0, 0.9), ("impact", 0.65, 0.9), ("squeak_0", 0.75, 0.6)]),
+    ("04_tornado", 0.0, 1.8, "TORNADOES!", [("wind", 0.0, 0.9), ("whoosh", 0.8, 0.6)]),
+    ("01_punch", 0.15, 1.3, "TOY WEAPONS!", [("punch", 0.35, 1.0), ("squeak_0", 0.5, 0.7), ("impact", 0.8, 0.8)]),
+    ("02_bull", 0.5, 1.6, "BULL CHARGE!", [("bull", 0.0, 0.9), ("impact", 0.75, 0.9), ("squeak_0", 0.85, 0.6)]),
     ("03_kart", 0.7, 1.7, "CRASH KARTS!", [("engine", 0.0, 0.5), ("impact", 1.0, 1.0), ("whoosh", 1.05, 0.7)]),
-    ("05_meteors", 0.2, 1.3, "METEOR RAIN!", [("whistle", 0.0, 0.5), ("boom", 0.5, 0.9), ("boom", 0.85, 1.0), ("boom", 1.2, 0.7)]),
-    ("12_tray", 0.0, 1.5, "34 THINGS TO TRY!", [("ui_tap", 0.3 * i, 0.8) for i in range(5)] + [("spawn", 0.3 * i + 0.05, 0.7) for i in range(4)]),
-    ("09_ui", 0.5, 1.6, "TAP, DROP, BONK!", [("ui_tap", 0.05, 0.8), ("thwock", 0.8, 0.9), ("squeak_2", 0.9, 0.9)]),
-    ("06_blackhole", 0.0, 1.5, "BLACK HOLES!", [("hum", 0.0, 0.8), ("implode", 1.0, 0.7)]),
-    ("07_tsunami", 0.0, 1.35, "TSUNAMIS!", [("wave", 0.0, 1.0), ("splash", 0.8, 0.8)]),
-    ("11_goal", 0.2, 1.3, "WIN STARS!", [("whoosh", 0.2, 0.7), ("thwock", 0.45, 1.0), ("chime", 0.55, 0.9)]),
+    ("03_rocket", 0.3, 1.4, "ROCKET RIDES!", [("rocket", 0.0, 0.8), ("impact", 0.9, 1.0)]),
+    ("05_meteors", 0.1, 2.0, "METEOR RAIN!", [("whistle", 0.0, 0.5), ("boom", 0.6, 0.9), ("boom", 0.95, 1.0), ("boom", 1.3, 0.7)]),
+    ("12_tray", 0.0, 1.8, "34 THINGS TO TRY!", [("ui_tap", 0.3 * i, 0.8) for i in range(5)] + [("spawn", 0.3 * i + 0.05, 0.7) for i in range(4)]),
+    ("06_blackhole", 0.0, 2.0, "BLACK HOLES!", [("hum", 0.0, 0.8), ("implode", 1.4, 0.7)]),
+    ("07_tsunami", 0.0, 1.25, "TSUNAMIS!", [("wave", 0.0, 1.0), ("splash", 0.8, 0.8)]),
+    ("11_goal", 0.2, 1.4, "WIN STARS!", [("whoosh", 0.2, 0.7), ("thwock", 0.45, 1.0), ("chime", 0.55, 0.9)]),
     ("08_skins", 0.0, 1.7, "UNLOCK LOOKS!", [("pop", 0.2 * i, 0.8) for i in range(8)]),
     ("10_up", 0.45, 1.5, "HE GETS BACK UP!", [("boing", 0.4, 0.6), ("squeak_1", 0.8, 0.5)]),
 ]
-END = 2.0
+END = 2.8
 def font(path, size): return ImageFont.truetype(path, size)
 
 def caption_png(text, path, room=0.88):
@@ -97,7 +97,7 @@ def end_card(path):
     y += 170 if tall else 135
     ctext("RAGDOLL SANDBOX 3D", y, font(FONT2, 64 if tall else 54), NAVY)
     y += 130 if tall else 95
-    ctext("Works offline", y, font(FONT2, 60 if tall else 50), NAVY)
+    ctext("Works offline", y, font(FONT2, 78 if tall else 66), NAVY)
     im.convert("RGB").save(path)
 
 # ---- build inputs

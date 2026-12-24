@@ -9,19 +9,19 @@ B = os.path.join(proj, "Bridge")
 FONTS = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts")
 NAVY, YELLOW, CREAM, ORANGE = (27, 42, 74), (255, 210, 63), (255, 244, 226), (255, 122, 26)
 F = "store4_final/"
-PICK = {1: F + "01_throw/12", 3: F + "03_animals/16", 4: F + "04_toys/10", 5: F + "05_vehicles/16", 7: F + "07_dominoes/22"}
+PICK = {1: F + "01_throw/12", 3: F + "03_animals/20", 4: F + "04_toys/10", 5: F + "05_vehicles/15", 7: F + "07_dominoes/22"}
 PHONE = {4: F + "04_toysp/10", 7: F + "07_dominoesp/22"}          # screens with game UI are rendered at the phone's own 9:16 as well
 # the game's pop-up messages are English: other languages use the neighbouring frame, taken without the message
 PICK_LOC, PHONE_LOC = {7: F + "07_dominoes/23"}, {7: F + "07_dominoesp/23"}
 MAPS = [F + "06_map_0/05", F + "06_map_1/06", F + "06_map_2/04", F + "06_map_3/05"]                 # 1600x760 each
-GOAL, GOAL_LOC, GOAL_Y = F + "08_goal/10", F + "08_goal/11", 440
+GOAL, GOAL_LOC, GOAL_Y = F + "08_goal/10", F + "08_goal/11", 600
 SKINS = [F + f"10_skin_{k}/05" for k in range(9)]                                                   # 786x1004 each
 LOOKS, LOOK_W = [SKINS[k] for k in (1, 2, 3, 6)], 0.56
 LOOK_X = (0.58, 0.42, 0.55, 0.47)                                                                   # where the head is in each look frame
 # disaster cell: frame, crop box (left, top, width) in the 1600x2560 frame
 DISASTERS = [(F + "02_tornado/07", 160, 520, 1300), (F + "02_tsunami/10", 180, 500, 1300),
              (F + "02_meteor_rain/12", 0, 420, 1500), (F + "02_black_hole/06", 180, 400, 1300)]
-CROP = {1: (0.045, 0.10, 0.90), 3: (0.04, 0.10, 0.90), 5: (0.02, 0.03, 0.97)}      # tighter framing: left, top, size (part of the frame)
+CROP = {1: (0.045, 0.10, 0.90), 3: (0.05, 0.13, 0.86)}      # tighter framing: left, top, size (part of the frame)
 RING = (0.76, 0.444)                                                # centre of the touch ring in the shot 1 frame
 ORDER = [1, 2, 3, 4, 5, 6, 7, 8]
 OFFLINE = {1}
@@ -72,9 +72,9 @@ def maps_master():
 
 def goals_master(goal):
     """A goal being hit (real HUD) over the looks its stars unlock."""
-    W, H = 1600, 2560; top = int(H * 0.205); gap = 14; gh = 1430; n = len(LOOKS)
+    W, H = 1600, 2560; top = int(H * 0.205); gap = 14; gh = 1400; n = len(LOOKS)
     canvas = caption_sky(SKINS[1], W, H); d = ImageDraw.Draw(canvas); d.rectangle((0, top - gap, W, H), fill=CREAM)
-    canvas.paste(grade(frame(goal)).crop((0, GOAL_Y, W, GOAL_Y + gh)), (0, top))
+    zw = 1540; zh = round(gh * zw / W); canvas.paste(grade(frame(goal)).crop((40, GOAL_Y, 40 + zw, GOAL_Y + zh)).resize((W, gh), Image.LANCZOS), (0, top))
     y0 = top + gh + gap; x0 = 80; cw = (W - 2 * x0 - (n - 1) * gap) // n + 1; ch = H - y0
     for k, rel in enumerate(LOOKS):
         im = grade(frame(rel)); ww = int(im.width * LOOK_W); hh = int(ww * ch / cw); hh = min(hh, im.height); x = int(min(max(im.width * LOOK_X[k] - ww / 2, 0), im.width - ww)); y = int(im.height * 0.93) - hh
@@ -161,7 +161,7 @@ def offline_badge(im, lang):
     words = {"en-US": "WORKS OFFLINE", "es-419": "SIN INTERNET", "pt-BR": "SEM INTERNET", "fr-FR": "HORS LIGNE", "id": "TANPA INTERNET",
              "th": "ไม่ต้องใช้เน็ต", "vi": "KHÔNG CẦN MẠNG"}
     t = words.get(lang, "OFFLINE")
-    f = font_for(lang, int(W * (0.050 if lang in ("th", "vi") else 0.034)))
+    f = font_for(lang, int(W * (0.062 if lang == "th" else 0.050 if lang == "vi" else 0.034)))
     tw = f.getlength(t); ph = int(W * 0.078); pw = int(tw + ph * 1.0); y = H - ph - int(H * 0.03)
     layer = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
     x0 = W - pw; d.polygon([(x0, y), (W, y), (W, y + ph), (x0 - ph // 3, y + ph)], fill=NAVY + (225,))

@@ -159,14 +159,14 @@ Os textos dentro do jogo estão em inglês.
 Thud é um boneco de vinil macio com articulações esféricas e um rosto grande, feito para ser arremessado pelo seu próprio parquinho.
 
 Se você gosta de jogos de ragdoll, simuladores de física e jogos offline para partidas curtas, o Thudland é para você.""")
-L["fr-FR"] = ("Bac à sable ragdoll hors ligne : attrape, balance et lance Thud au chaos", """Thudland est un ragdoll sandbox en 3D : attrape Thud, fais-le tournoyer et lâche-le. Physique toute molle, quatre catastrophes déchaînées, des animaux, des véhicules et quatre cartes. Tout se joue hors ligne.
+L["fr-FR"] = ("Bac à sable ragdoll hors ligne : attrape, balance et lance Thud au chaos", """Thudland est un ragdoll sandbox en 3D : attrape Thud, fais-le tournoyer et lâche-le. Physique toute molle, quatre désastres délirants, des animaux, des véhicules et quatre cartes. Tout se joue hors ligne.
 
 ATTRAPE. BALANCE. LANCE.
 Pose un doigt sur Thud et fais glisser. Il ballotte, se balance et tournoie avec une vraie physique ragdoll, puis s'envole à travers la carte dès que tu le lâches. Ensuite il se relève tout seul et te regarde, prêt pour le prochain lancer.
 
-Thudland est un jeu de physique ragdoll fait pour expérimenter, un ragdoll playground de poche. 34 choses dans la barre, jusqu'à 60 sur une carte : mélange armes, animaux, véhicules et catastrophes sur une même carte et regarde ce qui arrive à Thud.
+Thudland est un jeu de physique ragdoll fait pour expérimenter, un ragdoll playground de poche. 34 choses dans la barre, jusqu'à 60 sur une carte : mélange armes, animaux, véhicules et désastres sur une même carte et regarde ce qui arrive à Thud.
 
-QUATRE CATASTROPHES DÉCHAÎNÉES
+QUATRE DÉSASTRES DÉLIRANTS
 • Une tornade qui aspire tout ce qui passe à sa portée
 • Un tsunami qui balaie la zone de jeu
 • Une pluie de météores : des rochers en feu qui cassent tout ce qu'ils touchent
@@ -200,7 +200,7 @@ SIMPLE ET HONNÊTE
 COMMENT JOUER
 1. Appuie sur Thud, ou sur n'importe quel objet, et fais glisser pour le balancer
 2. Lâche pour le lancer. Plus ton doigt va vite, plus il vole loin
-3. Choisis un jouet, un animal, un véhicule ou une catastrophe dans la barre, puis touche-le pour le déclencher
+3. Choisis un jouet, un animal, un véhicule ou un désastre dans la barre, puis touche-le pour le déclencher
 
 CE QUI CHANGE TOUT
 • Un ragdoll en 3D qui tient debout tout seul, tombe et se relève
