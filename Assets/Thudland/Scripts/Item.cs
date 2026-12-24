@@ -137,6 +137,10 @@ namespace Vibeskill.Thudland
             if (lastPush.Count > 256) lastPush.Clear();
             if (hero != null)
             {
+                hero.GoLimp(1.8f);
+                // up and over instead of a long slide out of the picture
+                Vector3 flat = new Vector3(dv.x, 0f, dv.z) * 0.72f;
+                dv = new Vector3(flat.x, Mathf.Max(dv.y, flat.magnitude * 0.75f), flat.z);
                 hero.AddImpulse(dv * hero.TotalMass * 0.8f);
                 rb.AddForce(dv * rb.mass * 0.6f, ForceMode.Impulse);
                 if (knock) hero.SetFace(dv.magnitude > 11f ? "dizzy" : "ouch", 1.2f);

@@ -34,6 +34,7 @@ namespace Vibeskill.Thudland
         public static string StoreShots() => StartSuite("storeshots");    // bursts for the store screenshots
         public static string StoreTarget() => StartSuite("storetarget");
         public static string FaceDiag() => StartSuite("facediag");
+        public static string Balance() => StartSuite("balance");
         public static string Bodies() => StartSuite("bodies");           // are Thud and the animals in one piece?
 
         static string StartSuite(string suite)
@@ -79,6 +80,7 @@ namespace Vibeskill.Thudland
             var start = typeof(ThudGame).GetMethod("StartSandbox", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             start?.Invoke(game, null);
             yield return new WaitForSeconds(2f);
+            if (suite != "maps" && MapManager.Instance != null) { MapManager.Instance.Load("toy_park", false); yield return new WaitForSeconds(0.6f); }   // same ground every run
             Shot("00_sandbox");
             if (suite == "diag") yield return DiagRun();
             if (suite == "all" || suite == "toys") yield return ToysRun();
@@ -91,6 +93,7 @@ namespace Vibeskill.Thudland
             if (suite == "skins") yield return SkinsRun();
             if (suite == "trailer" || suite == "trailerwide") yield return TrailerRun(suite == "trailerwide");
             if (suite == "storeshots" || suite == "storetarget") yield return StoreShotsRun();
+            if (suite == "balance" || suite == "all") yield return BalanceRun();
             if (suite == "bodies") yield return BodiesRun();
             if (suite == "facediag") { SetUi(false); yield return FaceScene("toy_park", 4f, 5f, 0f); Skins.Apply(Targets.Hero, 5); yield return new WaitForSeconds(0.3f); Shot("face_a"); CameraRig.Instance.yaw += 180f; yield return new WaitForSeconds(1.2f); Shot("face_b"); Skins.Apply(Targets.Hero, 0); SetUi(true); }
             report.Add($"errors: {errors.Count}");
@@ -143,54 +146,67 @@ namespace Vibeskill.Thudland
             Shot("diag");
         }
 
+        /// <summary>Every toy on its own: spawned 2.8 m from Thud, tapped once. Does Thud get hit, how far does he go, does he get up?</summary>
         IEnumerator ToysRun()
         {
-            Item.ClearAll(); ResetHero();
             var toys = Catalog.All.Where(d => d.cat == Cat.Toys).ToArray();
-            for (int i = 0; i < toys.Length; i++) Item.Spawn(toys[i].id, Ring(i, toys.Length, 3.2f) + Vector3.up * 1.2f, Quaternion.Euler(0, i * 30, 0));
-            yield return new WaitForSeconds(2.5f);
-            Shot("toys_01_spawned");
-            report.Add($"toys spawned: {Item.All.Count}");
-            foreach (var d in toys)
+            for (int i = 0; i < toys.Length; i++)
             {
-                ResetHero(); yield return new WaitForSeconds(0.6f);
-                var it = Item.All.FirstOrDefault(x => x != null && x.id == d.id);
-                if (it == null) { report.Add($"{d.id}: missing"); continue; }
-                Vector3 h0 = HeroPos;
+                var d = toys[i];
+                Item.ClearAll(); ResetHero(); yield return new WaitForSeconds(0.5f);
+                Vector3 h0 = HeroPos; Vector3 at = Quaternion.Euler(0, -60f + (i % 5) * 30f, 0) * Vector3.forward * 2.8f;
+                var it = Item.Spawn(d.id, new Vector3(h0.x, 0, h0.z) + at + Vector3.up * 1.2f, Quaternion.Euler(0, i * 30, 0));
+                yield return new WaitForSeconds(1.2f);
+                bool stood = Targets.Hero.Standing; h0 = HeroPos;
                 it.Activate();
-                float maxMove = 0f;
-                for (float t = 0; t < 2.2f; t += 0.1f)
+                float maxMove = 0f, maxUp = 0f;
+                for (float t = 0; t < 3f; t += 0.1f)
                 {
                     yield return new WaitForSeconds(0.1f);
-                    maxMove = Mathf.Max(maxMove, (HeroPos - h0).magnitude);
+                    maxMove = Mathf.Max(maxMove, (HeroPos - h0).magnitude); maxUp = Mathf.Max(maxUp, HeroPos.y);
                     if (Mathf.Abs(t - 0.6f) < 0.05f) Shot("toys_" + d.id);
                 }
-                report.Add($"{d.id}: hero moved up to {maxMove:F2} m");
+                float up = 0f; while (up < 5f && !Targets.Hero.Standing) { up += 0.1f; yield return new WaitForSeconds(0.1f); }
+                report.Add($"{(maxMove > 0.5f ? "ok  " : "MISS")} {d.id}: stood {stood}, moved {maxMove:F1} m, peak {maxUp:F1} m, up again {(Targets.Hero.Standing ? "yes" : "NO")} after {3f + up:F1} s");
             }
+        }
+
+        IEnumerator BalanceRun()
+        {
+            Item.ClearAll(); ResetHero();
+            yield return new WaitForSeconds(3f);
+            var h = Targets.Hero; var head = h.GetComponentsInChildren<Transform>().First(t => t.name == "Head");
+            report.Add($"standing 3 s: {h.Standing}, hips {HeroPos.y:F2}, head up {head.up.y:F2}, drift {new Vector2(HeroPos.x, HeroPos.z).magnitude:F2} m"); Shot("balance_stand");
+            CameraRig.Instance.yaw += 120f; yield return new WaitForSeconds(2.5f);
+            Vector3 toCam = Camera.main.transform.position - HeroPos; toCam.y = 0;
+            report.Add($"turns to the player: facing error {Vector3.Angle(toCam, Vector3.ProjectOnPlane(head.forward, Vector3.up)):F0}°"); Shot("balance_turned");
+            CameraRig.Instance.yaw -= 120f;
+            Targets.Push(h.pelvis, new Vector3(5f, 6f, 0f)); yield return new WaitForSeconds(0.45f); Shot("balance_hit");
+            float up = 0.45f; while (up < 9f && !h.Standing) { yield return new WaitForSeconds(0.1f); up += 0.1f; if (Mathf.Abs(up - 2.6f) < 0.05f) Shot("balance_rising"); }
+            report.Add($"knocked over, standing again after {up:F1} s, head up {head.up.y:F2}"); Shot("balance_again");
         }
 
         IEnumerator AnimalsRun()
         {
-            Item.ClearAll(); ResetHero();
-            var ids = new[] { "bull", "goat", "ostrich" };
-            for (int i = 0; i < ids.Length; i++) Item.Spawn(ids[i], Ring(i, 3, 3.6f) + Vector3.up * 0.15f, Quaternion.LookRotation(HeroPos - Ring(i, 3, 3.6f)));
-            yield return new WaitForSeconds(3f);
-            Shot("animals_01_standing");
-            foreach (var a in FindObjectsByType<AnimalBody>(FindObjectsSortMode.None))
-                report.Add($"{a.kind}: body y {a.body.position.y:F2} (stand {a.standHeight:F2}), up·Y {Vector3.Dot(a.body.transform.up, Vector3.up):F2}");
-            foreach (var id in ids)
+            foreach (var id in new[] { "bull", "goat", "ostrich" })
             {
-                ResetHero(); yield return new WaitForSeconds(0.5f);
-                var it = Item.All.FirstOrDefault(x => x != null && x.id == id); if (it == null) continue;
-                Vector3 h0 = HeroPos; it.Activate();
-                float maxMove = 0f;
-                for (float t = 0; t < 3f; t += 0.1f) { yield return new WaitForSeconds(0.1f); maxMove = Mathf.Max(maxMove, (HeroPos - h0).magnitude); if (Mathf.Abs(t - 1f) < 0.05f) Shot("animals_" + id); }
-                report.Add($"{id} act: hero moved up to {maxMove:F2} m");
+                float best = 0f, peak = 0f; int hits = 0; string end = "";
+                for (int round = 0; round < 3; round++)
+                {
+                    Item.ClearAll(); ResetHero(); yield return new WaitForSeconds(0.4f);
+                    Vector3 h0 = HeroPos; h0.y = 0; Vector3 at = Quaternion.Euler(0, -50f + round * 50f, 0) * Vector3.forward * 4f;
+                    var it = Item.Spawn(id, h0 + at + Vector3.up * 0.15f, Quaternion.LookRotation(-at));
+                    yield return new WaitForSeconds(1.5f);
+                    if (round == 0) Shot("animals_" + id + "_stand");
+                    h0 = HeroPos; it.Activate();
+                    float move = 0f;
+                    for (float t = 0; t < 4f; t += 0.1f) { yield return new WaitForSeconds(0.1f); move = Mathf.Max(move, (HeroPos - h0).magnitude); peak = Mathf.Max(peak, HeroPos.y); if (round == 0 && Mathf.Abs(t - 0.8f) < 0.05f) Shot("animals_" + id + "_act"); }
+                    if (move > 1f) hits++; best = Mathf.Max(best, move);
+                    var a = it.GetComponentInChildren<AnimalBody>();
+                    end = $"up·Y {Vector3.Dot(a.body.transform.up, Vector3.up):F2}, height {a.body.position.y:F2} (stand {a.standHeight:F2})";
+                }
+                report.Add($"{(hits >= 2 ? "ok  " : "WEAK")} {id}: hit Thud {hits}/3, best {best:F1} m, peak {peak:F1} m, afterwards {end}");
             }
-            yield return new WaitForSeconds(3f);
-            foreach (var a in FindObjectsByType<AnimalBody>(FindObjectsSortMode.None))
-                report.Add($"{a.kind} after: body y {a.body.position.y:F2}, up·Y {Vector3.Dot(a.body.transform.up, Vector3.up):F2}");
-            Shot("animals_02_after");
         }
 
         IEnumerator VehiclesRun()
@@ -211,7 +227,7 @@ namespace Vibeskill.Thudland
                 DriveMode.Instance.SetInput(new Vector2(0f, 0.7f), 0.9f);
                 float vmax = 0f;
                 var veh = it.GetComponent<Vehicle>();
-                for (float t = 0; t < 0.9f; t += 0.1f) { yield return new WaitForSeconds(0.1f); vmax = Mathf.Max(vmax, rb.linearVelocity.magnitude); if (Mathf.Abs(t - 0.5f) < 0.05f || Mathf.Abs(t - 1.2f) < 0.05f) report.Add("  " + id + " " + veh.dbg + " contacts " + Physics.OverlapBox(rb.worldCenterOfMass, Vector3.one * 1.2f).Length); }
+                for (float t = 0; t < 0.9f; t += 0.1f) { yield return new WaitForSeconds(0.1f); vmax = Mathf.Max(vmax, rb.linearVelocity.magnitude); if (Mathf.Abs(t - 0.5f) < 0.05f || Mathf.Abs(t - 1.2f) < 0.05f) { } }
                 Shot("vehicles_" + id);
                 DriveMode.Instance.SetInput(new Vector2(1f, 0.45f), 1.4f);
                 float yaw0 = rb.rotation.eulerAngles.y;
@@ -559,8 +575,8 @@ namespace Vibeskill.Thudland
             Shot("thud_front"); CameraRig.Instance.yaw += 90f; yield return new WaitForSeconds(1.2f); Shot("thud_side");
             Targets.Hero.Release(Vector3.zero);
             yield return new WaitForSeconds(2f); report.Add($"after falling: gap {WorstGap(Targets.Hero.transform, out var w1):F3} ({w1})"); Shot("thud_fallen");
-            Targets.Hero.AddImpulse((Vector3.up * 9f + CamRight * 7f) * Targets.Hero.TotalMass);
-            yield return new WaitForSeconds(0.5f); report.Add($"in flight: gap {WorstGap(Targets.Hero.transform, out var w2):F3} ({w2})"); Shot("thud_flying");
+            Targets.Push(Targets.Hero.pelvis, Vector3.up * 8f + CamRight * 3f);
+            yield return new WaitForSeconds(0.45f); report.Add($"in flight: gap {WorstGap(Targets.Hero.transform, out var w2):F3} ({w2})"); Shot("thud_flying");
             foreach (var id in new[] { "bull", "goat", "ostrich" })
             {
                 yield return FaceScene("farm", 5.5f, 10f, 25f);

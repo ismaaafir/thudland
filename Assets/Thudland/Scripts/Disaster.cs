@@ -159,6 +159,7 @@ namespace Vibeskill.Thudland
             var animal = rb.GetComponentInParent<AnimalBody>();
             if (animal != null && stunned.Add(animal)) animal.Stun(duration - (Time.time - started) + 1f);
             var hero = rb.GetComponentInParent<RagdollBody>();
+            if (hero != null) hero.GoLimp(1.2f);
             if (hero != null && Random.value < 0.02f) hero.SetFace(Random.value < 0.5f ? "wow" : "dizzy", 1f);
         }
 
@@ -170,8 +171,9 @@ namespace Vibeskill.Thudland
             float k = 1f - r / 4.8f;
             Vector3 n = r > 0.01f ? radial / r : Vector3.right;
             Vector3 tangent = Vector3.Cross(Vector3.up, n);
-            float lift = p.y < 5.5f ? 13f + 6f * k : 4f;                   // carry up to ~6 m, then let it orbit and fling
-            rb.AddForce(tangent * (16f * k + 4f) - n * (7f * k) + Vector3.up * lift * k, ForceMode.Acceleration);
+            float lift = p.y < 5.5f ? 17f + 6f * k : 4f;                   // carry up to ~6 m, then let it orbit and fling
+            float grip = Mathf.Clamp01(k * 1.7f);
+            rb.AddForce(tangent * (13f * k + 4f) - n * (12f * grip) + Vector3.up * lift * grip, ForceMode.Acceleration);
             rb.AddTorque(Vector3.up * 3f * k, ForceMode.Acceleration);
         }
 
@@ -183,7 +185,7 @@ namespace Vibeskill.Thudland
             float crest = Mathf.Clamp01(1f - Mathf.Abs(s + 0.4f) / 2.5f);
             Vector3 v = rb.linearVelocity;
             float along = Vector3.Dot(v, dir);
-            Vector3 push = dir * Mathf.Max(0f, 5.2f - along) * 7f + Vector3.up * (6f + 10f * crest);
+            Vector3 push = dir * Mathf.Max(0f, 5.2f - along) * 7f + Vector3.up * (9f + 11f * crest);
             rb.AddForce(push, ForceMode.Acceleration);
             rb.linearVelocity = Vector3.Lerp(v, Vector3.Project(v, dir) + Vector3.up * v.y, 0.04f);   // water drag across the wave
         }

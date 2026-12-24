@@ -54,9 +54,11 @@ namespace Vibeskill.Thudland
                 case Kind.Bull: moveDir = to.normalized; moveSpeed = 7.5f; modeUntil = Time.time + 2.6f; break;
                 case Kind.Goat:
                     moveDir = to.normalized; moveSpeed = 3.5f; modeUntil = Time.time + 1.3f;
-                    foreach (var p in parts) p.AddForce((moveDir * 5.5f + Vector3.up * 5f), ForceMode.VelocityChange);
+                    float ft = Mathf.Clamp(to.magnitude / 7.5f, 0.3f, 0.75f);                        // a leap that lands on the target
+                    Vector3 leap = moveDir * Mathf.Min(to.magnitude / ft, 9f) + Vector3.up * (0.5f * -Physics.gravity.y * ft + 0.3f);
+                    foreach (var p in parts) p.AddForce(leap, ForceMode.VelocityChange);
                     break;
-                case Kind.Ostrich: moveDir = Vector3.Cross(Vector3.up, to.normalized); moveSpeed = 9f; modeUntil = Time.time + 3.2f; break;
+                case Kind.Ostrich: moveDir = Vector3.Cross(Vector3.up, to.normalized); moveSpeed = 7f; modeUntil = Time.time + 4.2f; break;
             }
         }
 
@@ -87,13 +89,15 @@ namespace Vibeskill.Thudland
             if (mode == Mode.Act && hero != null && Time.time - lastBump > 0.4f)
             {
                 lastBump = Time.time;
-                float power = kind == Kind.Bull ? 15f : kind == Kind.Goat ? 11f : 8f;
+                float power = kind == Kind.Bull ? 12f : kind == Kind.Goat ? 9f : 7f;
                 Targets.Push(c.rigidbody, (Flat(moveDir).normalized + Vector3.up * 0.75f).normalized * power);
                 Fx.Play("punch", Hit.Point(c), 1f, kind == Kind.Bull ? 0.8f : 1.1f);
                 Fx.Shake(kind == Kind.Bull ? 0.3f : 0.15f);
                 if (kind != Kind.Ostrich) { mode = Mode.Wander; moveSpeed = 0f; }
                 return;
             }
+            // feet pounding the ground at a run are not a knock: against the floor only the falling speed counts
+            if (hero == null && c.contactCount > 0 && Mathf.Abs(c.GetContact(0).normal.y) > 0.6f) s = Mathf.Abs(c.relativeVelocity.y);
             if (hero == null && s > 9f && mode != Mode.Held) { KnockOut(1.8f); Say(1.1f); }
         }
 
@@ -147,7 +151,8 @@ namespace Vibeskill.Thudland
                     {
                         var c = Targets.Hero != null && Targets.Hero.pelvis != null ? Targets.Hero.pelvis.position : body.position + body.transform.forward * 3f;
                         Vector3 radial = Flat(body.position - c);
-                        moveDir = Vector3.Cross(Vector3.up, radial.normalized) + radial.normalized * (3f - radial.magnitude) * 0.3f;
+                        if (modeUntil - now < 2f) moveDir = -radial.normalized;                     // two laps, then straight at him
+                        else moveDir = Vector3.Cross(Vector3.up, radial.normalized) + radial.normalized * (3f - radial.magnitude) * 0.3f;
                     }
                     break;
                 case Mode.Wander:
@@ -175,7 +180,8 @@ namespace Vibeskill.Thudland
             Vector3 tilt = Vector3.Cross(body.transform.up, Vector3.up);
             Vector3 fwd = Flat(body.transform.forward).normalized;
             float yawErr = moveDir.sqrMagnitude > 0.01f ? Vector3.SignedAngle(fwd, Flat(moveDir).normalized, Vector3.up) * Mathf.Deg2Rad : 0f;
-            Vector3 torque = tilt * 40f + Vector3.up * Mathf.Clamp(yawErr, -1f, 1f) * (moveSpeed > 0.1f ? 12f : 3f) - body.angularVelocity * 7f;
+            bool runner = kind == Kind.Ostrich;                          // tall and top-heavy: holds itself up harder
+            Vector3 torque = tilt * (runner ? 230f : 75f) + Vector3.up * Mathf.Clamp(yawErr, -1f, 1f) * (moveSpeed > 0.1f ? (mode == Mode.Act ? 34f : 12f) : 3f) - new Vector3(body.angularVelocity.x, 0f, body.angularVelocity.z) * (runner ? 18f : 9f) - Vector3.up * body.angularVelocity.y * 9f;
             body.AddTorque(torque * drive, ForceMode.Acceleration);
 
             // locomotion

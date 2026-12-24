@@ -59,7 +59,7 @@ namespace Vibeskill.Thudland
                     if (c.rigidbody != null && !c.rigidbody.isKinematic)
                     {
                         var j = gameObject.AddComponent<FixedJoint>(); j.connectedBody = c.rigidbody; j.breakForce = 2500f;
-                        Targets.Push(c.rigidbody, rb.linearVelocity.normalized * 3f, true);
+                        Targets.Push(c.rigidbody, (transform.up + Vector3.up * 0.35f).normalized * 7f);   // the cup (+Y) leads the flight
                     }
                     else rb.isKinematic = true;
                     break;
@@ -102,7 +102,7 @@ namespace Vibeskill.Thudland
             leash = gameObject.AddComponent<SpringJoint>();
             leash.connectedBody = o; leash.autoConfigureConnectedAnchor = false; leash.connectedAnchor = Vector3.zero; leash.anchor = Vector3.zero;
             leash.spring = 400f * Mathf.Max(1f, o.mass); leash.damper = 20f * Mathf.Max(1f, o.mass); leash.maxDistance = 0.1f;
-            var hero = o.GetComponentInParent<RagdollBody>(); if (hero != null) hero.SetFace("wow", 3f);
+            var hero = o.GetComponentInParent<RagdollBody>(); if (hero != null) { hero.GoLimp(3.5f); hero.SetFace("wow", 3f); }
             Fx.Play("bubble", transform.position, 0.8f, 0.8f);
             transform.localScale *= 1.6f;
         }

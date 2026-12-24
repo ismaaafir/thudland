@@ -24,8 +24,8 @@ namespace Vibeskill.Thudland
         void Awake() { rb = GetComponent<Rigidbody>(); rb.centerOfMass = new Vector3(0, 0.12f, 0); }   // low: stable on turns
 
         bool hasDriver; float throttle, steer;
-        public string dbg;
-        public void SetDriver(bool on) { hasDriver = on; throttle = steer = 0f; driveUntil = 0f; if (!on) StopLoops(); }
+        float load = 1f;                                       // Thud's weight aboard must not slow the car down
+        public void SetDriver(bool on, float driverMass = 0f) { hasDriver = on; load = 1f + driverMass / Mathf.Max(rb.mass, 1f); throttle = steer = 0f; driveUntil = 0f; if (!on) StopLoops(); }
 
         /// <summary>One-thumb control from DriveMode: throttle and steer in -1..1.</summary>
         public void DriveInput(float t, float s) { throttle = Mathf.Clamp(t, -1f, 1f); steer = Mathf.Clamp(s, -1f, 1f); }
@@ -46,10 +46,9 @@ namespace Vibeskill.Thudland
                 float side = Vector3.Dot(rb.linearVelocity, right);
                 rb.AddForce(-right * side * 5f, ForceMode.Acceleration);
             }
-            dbg = $"g={grounded} thr={throttle:F2} v={rb.linearVelocity.magnitude:F1} drv={hasDriver} kin={rb.isKinematic} mass={rb.mass:F0} drag={rb.linearDamping:F2}";
             if (!hasDriver) return;
             float vF = Vector3.Dot(rb.linearVelocity, fwd);
-            float accel = kind switch { Kind.Kart => 9f, Kind.Truck => 7f, _ => 12f };
+            float accel = load * kind switch { Kind.Kart => 10f, Kind.Truck => 8f, _ => 13f };
             float top = kind switch { Kind.Kart => 9f, Kind.Truck => 7.5f, _ => 13f };
             if (grounded || kind == Kind.Rocket)
             {

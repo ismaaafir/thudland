@@ -383,9 +383,9 @@ namespace Vibeskill.Thudland.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             float yaw = 0f;   // maps put their landmark at +Z, behind Thud
 
-            var spawn = new GameObject("Spawn").transform; spawn.position = new Vector3(0, 0.02f, 0);
+            var spawn = new GameObject("Spawn").transform; spawn.position = new Vector3(0, 0.02f, 0); spawn.rotation = Quaternion.Euler(0, 180f, 0);   // face to the camera
             var hero = (GameObject)PrefabUtility.InstantiatePrefab(heroPrefab);
-            hero.transform.position = spawn.position;
+            hero.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = Hex("#BFEAFF"); RenderSettings.ambientEquatorColor = Hex("#A9DDF0"); RenderSettings.ambientGroundColor = Hex("#E8D6BC");
@@ -408,7 +408,7 @@ namespace Vibeskill.Thudland.EditorTools
             var rig = camGo.AddComponent<CameraRig>();
             var body = hero.GetComponent<RagdollBody>();
             rig.target = body != null && body.pelvis != null ? body.pelvis.transform : hero.transform;
-            rig.yaw = yaw; rig.pitch = 32f; rig.distance = 10f;   // higher and wider: the item tray covers the bottom fifth
+            rig.yaw = yaw; rig.pitch = 26f; rig.distance = 7.5f;   // higher and wider: the item tray covers the bottom fifth
             var grab = camGo.AddComponent<GrabThrow>(); grab.cam = cam; grab.rig = rig;
 
             var gameGo = new GameObject("Game");

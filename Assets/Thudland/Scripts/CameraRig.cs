@@ -6,8 +6,8 @@ namespace Vibeskill.Thudland
     public sealed class CameraRig : MonoBehaviour
     {
         public Transform target;
-        public float distance = 10f, minDist = 4f, maxDist = 16f;   // 6.5 framed Thud too tight in portrait (0.0.1 emulator test)
-        public float yaw = 0f, pitch = 32f, minPitch = 6f, maxPitch = 65f;
+        public float distance = 7.5f, minDist = 3f, maxDist = 16f;
+        public float yaw = 0f, pitch = 26f, minPitch = 6f, maxPitch = 65f;
         public float followSharpness = 4f, orbitSpeed = 0.18f;
         public Vector3 offset = new Vector3(0f, 0.9f, 0f);
         public bool titleMode;

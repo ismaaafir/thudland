@@ -72,3 +72,10 @@ Pre-registration was submitted for review on 20 Dec 2026, 14:12. Once Google app
   - Output: `PLAY-UPLOAD/release-1.0/video/` (1080x1920, 29.7 s and 1920x1080, 26.5 s). Not uploaded to YouTube yet.
   - Local Android builds on the laptop fail: Unity misreads platform-tools 37.0.1 as 0.0 and tries an elevated sdkmanager run. Device test builds stay on GitHub Actions (x86test).
   - **Still open:** M5 device QA (needs a CI build), store screenshot refresh with real captures, ASO and App gates.
+- **24 Dec, broken bodies found and fixed (the owner had spotted it on 20 Dec).**
+  - Cause: Blender's `bake_space_transform` rotates nested parts once per level. Thud, bull, goat and ostrich were in pieces in every build so far, 0.0.1 (2) included.
+  - Fix: `Tools/Blender/fbx_hier.py` converts the axes by hand; `fix_hier_export.py` checks every part against the .blend (0.00 mm). `DevTest.Bodies` checks it in game.
+  - Thud now balances: he stands facing the player, goes limp when hit, grabbed, blasted or caught by a disaster, then gets up. `DevTest.Balance`.
+  - Rebalanced for the real body: all 12 toys hit; bull, goat and ostrich hit 3/3; seated pose held in cars; camera 7.5 m / 26 degrees; Thud spawns facing the camera.
+  - Also fixed: map pictures were imported as empty sprites (map picker and NEXT bar); animals no longer knock themselves out by running.
+  - All trailer clips and store shots taken before this date show the broken body and must be redone.

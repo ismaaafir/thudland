@@ -96,13 +96,14 @@ namespace Vibeskill.Thudland.EditorTools
 
         static void ImportThumbs()
         {
-            foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { Thumbs }))
+            foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { Thumbs, Root + "/Resources/MapThumbs" }.Where(AssetDatabase.IsValidFolder).ToArray()))
             {
                 var p = AssetDatabase.GUIDToAssetPath(g);
                 var ti = AssetImporter.GetAtPath(p) as TextureImporter;
-                if (ti == null || (ti.textureType == TextureImporterType.Sprite && ti.maxTextureSize == 256)) continue;
+                bool map = p.Contains("/MapThumbs/"); int max = map ? 512 : 256;
+                if (ti == null || (ti.textureType == TextureImporterType.Sprite && ti.spriteImportMode == SpriteImportMode.Single && ti.maxTextureSize == max)) continue;   // Unity 6 defaults to Multiple = no sprite
                 ti.textureType = TextureImporterType.Sprite; ti.spriteImportMode = SpriteImportMode.Single; ti.alphaIsTransparency = true;
-                ti.mipmapEnabled = false; ti.maxTextureSize = 256; ti.textureCompression = TextureImporterCompression.Compressed;
+                ti.mipmapEnabled = false; ti.maxTextureSize = max; ti.textureCompression = TextureImporterCompression.Compressed;
                 ti.SaveAndReimport();
             }
         }

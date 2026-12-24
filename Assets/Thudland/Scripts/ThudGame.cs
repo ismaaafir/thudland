@@ -235,6 +235,7 @@ namespace Vibeskill.Thudland
 
         void Toast(string msg)
         {
+            if (toast != null) toast.rectTransform.anchoredPosition = new Vector2(0, DriveMode.Active ? -300 : -470);   // no HUD rows while driving
             if (toast == null) return;
             toast.text = msg; toastUntil = Time.time + 1.8f;
         }

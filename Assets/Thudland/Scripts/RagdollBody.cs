@@ -1,4 +1,7 @@
-// Thudland — the hero ragdoll: segment bodies, pose freeze/release, face expressions, impact feedback.
+// Thudland — the hero ragdoll: segment bodies, pose freeze/release, balance, face expressions, impact feedback.
+// Balance: Thud stands by himself (each segment is turned toward its rest pose, a support force carries the hips at
+// standing height). A grab, a hit, a blast or a disaster makes him limp; once he lies still he gets back up and turns
+// his face to the player.
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -36,7 +39,94 @@ namespace Vibeskill.Thudland
                 relay.owner = this;
             }
             SetFace(idleFace);
+            float low = float.MaxValue;
+            foreach (var r in GetComponentsInChildren<Renderer>()) low = Mathf.Min(low, r.bounds.min.y);
+            if (pelvis != null) standHeight = Mathf.Max(0.3f, pelvis.position.y - low);
+            var inv = Quaternion.Inverse(transform.rotation);
+            foreach (var rb in bodies)
+            {
+                restRot[rb] = inv * rb.transform.rotation;
+                if (pelvis != null) restPos[rb] = inv * (rb.transform.position - pelvis.transform.position);
+                if (!rb.name.Contains("Leg") && rb != pelvis) upperMass += rb.mass;
+            }
         }
+
+        // ---------------- balance ----------------
+        readonly Dictionary<Rigidbody, Quaternion> restRot = new Dictionary<Rigidbody, Quaternion>();
+        readonly Dictionary<Rigidbody, Vector3> restPos = new Dictionary<Rigidbody, Vector3>();   // from the hips
+        float upperMass, standHeight = 0.6f, limpUntil, strength, heading;
+        bool held;
+        public bool Seated;                                  // in a vehicle: DriveMode holds the pose
+        public bool Standing => strength > 0.95f && !Frozen;
+
+        /// <summary>Floppy for at least this long; afterwards he gets up as soon as he has come to rest.</summary>
+        public void GoLimp(float seconds) { strength = 0f; limpUntil = Mathf.Max(limpUntil, Time.time + seconds); }
+
+        void StandNow(float yaw) { strength = 1f; limpUntil = 0f; heading = yaw; }
+
+        static readonly RaycastHit[] rays = new RaycastHit[16];
+        float GroundDistance(Vector3 from, float max)
+        {
+            int n = Physics.RaycastNonAlloc(from, Vector3.down, rays, max, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float best = -1f;
+            for (int i = 0; i < n; i++)
+            {
+                if (rays[i].collider.transform.IsChildOf(transform)) continue;
+                if (best < 0f || rays[i].distance < best) best = rays[i].distance;
+            }
+            return best;
+        }
+
+        void FixedUpdate()
+        {
+            if (Frozen || pelvis == null || Seated || held || Time.time < limpUntil) { strength = 0f; return; }
+            float dt = Time.fixedDeltaTime, g = -Physics.gravity.y;
+            float ground = GroundDistance(pelvis.position + Vector3.up * 0.2f, standHeight + 0.75f);
+            if (ground < 0f) { strength = 0f; return; }       // in the air
+            if (strength <= 0f)
+            {
+                if (pelvis.linearVelocity.sqrMagnitude > 1f || pelvis.angularVelocity.sqrMagnitude > 9f) return;   // still tumbling
+                Vector3 f = pelvis.rotation * Quaternion.Inverse(restRot[pelvis]) * Vector3.forward; f.y = 0f;
+                heading = f.sqrMagnitude > 0.01f ? Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg : heading;
+                SetFace("grin");
+            }
+            strength = Mathf.MoveTowards(strength, 1f, dt / 0.9f);
+            float k = Mathf.SmoothStep(0f, 1f, strength);
+            // turn to the player when he is looking away
+            var cam = Camera.main;
+            if (cam != null && strength > 0.9f)
+            {
+                Vector3 to = cam.transform.position - pelvis.position; to.y = 0f;
+                float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                if (Mathf.Abs(Mathf.DeltaAngle(heading, want)) > 30f) turning = true;
+                if (turning) { heading = Mathf.MoveTowardsAngle(heading, want, 160f * dt); if (Mathf.Abs(Mathf.DeltaAngle(heading, want)) < 3f) turning = false; }
+            }
+            // hips at standing height
+            float h = ground - 0.2f, vy = pelvis.linearVelocity.y;
+            float lift = Mathf.Clamp(g + (standHeight - h) * 70f - vy * 11f, 0f, 2.6f * g) * k * (TotalMass - upperMass);
+            pelvis.AddForce(Vector3.up * lift, ForceMode.Force);
+            // every segment toward its rest pose; a slow sway keeps him alive
+            var yaw = Quaternion.Euler(0f, heading, 0f);
+            float t = Time.time;
+            foreach (var rb in bodies)
+            {
+                Quaternion rest = restRot[rb];
+                if (rb.name == "Head") rest = Quaternion.Euler(Mathf.Sin(t * 1.1f) * 3f, Mathf.Sin(t * 0.7f) * 7f, Mathf.Sin(t * 0.9f) * 4f) * rest;
+                else if (rb.name == "Chest") rest = Quaternion.Euler(Mathf.Sin(t * 1.9f) * 1.5f, 0f, Mathf.Sin(t * 0.9f) * 1.5f) * rest;
+                else if (rb.name.StartsWith("UpperArm")) rest = Quaternion.Euler(Mathf.Sin(t * 1.9f + 0.6f) * 5f, 0f, rb.name.EndsWith("L") ? 9f : -9f) * rest;
+                Quaternion err = yaw * rest * Quaternion.Inverse(rb.rotation);
+                if (err.w < 0f) err = new Quaternion(-err.x, -err.y, -err.z, -err.w);
+                err.ToAngleAxis(out float deg, out Vector3 axis);
+                if (float.IsNaN(axis.x) || float.IsInfinity(axis.x)) axis = Vector3.up;
+                rb.AddTorque((axis * (deg * Mathf.Deg2Rad * 210f) - rb.angularVelocity * 21f) * k, ForceMode.Acceleration);
+                Vector3 v = rb.linearVelocity;
+                if (rb == pelvis || rb.name.Contains("Leg")) { v.y = 0f; rb.AddForce(-v * 5f * k, ForceMode.Acceleration); continue; }
+                // chest, head and arms: weight carried, and drawn to their place above the hips (the head is a third of him)
+                Vector3 off = pelvis.position + yaw * restPos[rb] - rb.position;
+                rb.AddForce((Vector3.up * g + Vector3.ClampMagnitude(off * 130f, 40f) - (v - pelvis.linearVelocity) * 14f) * k, ForceMode.Acceleration);
+            }
+        }
+        bool turning;
 
         /// <summary>Kinematic, posed (title screen). Release() hands the body to physics.</summary>
         public void Freeze()
@@ -54,6 +144,7 @@ namespace Vibeskill.Thudland
                 rb.linearVelocity = kick;
                 rb.angularVelocity = Vector3.zero;
             }
+            if (kick.magnitude > 2.5f) GoLimp(1.8f); else StandNow(transform.eulerAngles.y);
             SetFace("wow", 1.2f);
         }
 
@@ -74,6 +165,7 @@ namespace Vibeskill.Thudland
                 rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
             }
             Frozen = false;
+            StandNow(rot.eulerAngles.y);
             SetFace("wow", 1.2f);
         }
 
@@ -81,6 +173,7 @@ namespace Vibeskill.Thudland
         public void Activate()
         {
             if (Frozen) return;
+            GoLimp(1.2f);
             Vector3 dv = Vector3.up * 5.5f + Random.insideUnitSphere * 1.2f;
             AddImpulse(dv * TotalMass);
             if (pelvis != null) pelvis.AddTorque(Random.onUnitSphere * 6f, ForceMode.VelocityChange);
@@ -113,6 +206,8 @@ namespace Vibeskill.Thudland
 
         public void SetGrabbed(bool grabbed)
         {
+            held = grabbed;
+            if (!grabbed) GoLimp(1.2f);
             idleFace = grabbed ? "wow" : "grin";
             if (faceUntil <= 0f) SetFace(idleFace);
         }
@@ -126,6 +221,7 @@ namespace Vibeskill.Thudland
         {
             if (Frozen) return;
             float speed = c.relativeVelocity.magnitude;
+            if (speed > 4.5f) GoLimp(speed > 9f ? 2.2f : 1.4f);
             if (speed < 3f || Time.time - lastThud < 0.12f) return;
             lastThud = Time.time;
             if (voice != null && thuds != null && thuds.Length > 0)

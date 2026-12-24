@@ -37,6 +37,13 @@ namespace Vibeskill.Thudland
         /// <summary>XP needed for the n-th unlock in the order (0-based): 25, then +70, +78, +86 ...</summary>
         public static float Threshold(int n) { float t = 25f; for (int i = 1; i <= n; i++) t += 70f + 8f * (i - 1); return t; }
 
+        public static Sprite Icon(string id)
+        {
+            var s = Resources.Load<Sprite>("Thumbs/" + id);          // not "??": Unity's missing objects are not C# null
+            if (s == null) s = Resources.Load<Sprite>("MapThumbs/" + id);
+            return s;
+        }
+
         public static string NextLocked()
         {
             foreach (var id in Order) if (!Set.Contains(id)) return id;
@@ -96,7 +103,7 @@ namespace Vibeskill.Thudland
             var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(820, 900));
             var ct = card.transform;
             UiKit.Label(ct, NameOf(id).ToUpperInvariant(), UiKit.Display, 52, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -90), new Vector2(760, 90));
-            var spr = Resources.Load<Sprite>("Thumbs/" + id) ?? Resources.Load<Sprite>("MapThumbs/" + id);
+            var spr = Progress.Icon(id);
             if (spr != null)
             {
                 var img = UiKit.Rect("Thumb", ct, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -330), new Vector2(380, 320)).gameObject.AddComponent<Image>();
@@ -146,7 +153,7 @@ namespace Vibeskill.Thudland
             if (shownFor != next)
             {
                 shownFor = next;
-                thumb.sprite = Resources.Load<Sprite>("Thumbs/" + next) ?? Resources.Load<Sprite>("MapThumbs/" + next);
+                thumb.sprite = Progress.Icon(next);
                 label.text = "NEXT: " + Progress.NameOf(next).ToUpperInvariant();
             }
         }
@@ -161,7 +168,7 @@ namespace Vibeskill.Thudland
             var card = UiKit.Panel(root, UiKit.Yellow, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             UiKit.Label(card.transform, Progress.KindOf(id) + "!", UiKit.Display, 44, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -64), new Vector2(480, 70));
             UiKit.Label(card.transform, Progress.NameOf(id), UiKit.UiBlack, 40, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -134), new Vector2(480, 60));
-            var spr = Resources.Load<Sprite>("Thumbs/" + id) ?? Resources.Load<Sprite>("MapThumbs/" + id);
+            var spr = Progress.Icon(id);
             if (spr != null)
             {
                 var img = UiKit.Rect("Thumb", card.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(150, 10), new Vector2(230, 230)).gameObject.AddComponent<Image>();

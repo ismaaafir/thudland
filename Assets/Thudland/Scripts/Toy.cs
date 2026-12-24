@@ -35,7 +35,7 @@ namespace Vibeskill.Thudland
             bool armed = Time.time < armedUntil;
             float k = kind switch
             {
-                ToyKind.ToyHammer => 1.0f, ToyKind.FoamBat => 0.8f, ToyKind.PillowMace => 0.65f, ToyKind.ChickenFlail => 0.9f,
+                ToyKind.ToyHammer => 0.8f, ToyKind.FoamBat => 0.8f, ToyKind.PillowMace => 0.65f, ToyKind.ChickenFlail => 0.9f,
                 ToyKind.SpringGlove => 0.6f, _ => 0.25f,
             };
             if (armed) k *= 1.6f;
@@ -44,7 +44,7 @@ namespace Vibeskill.Thudland
                 Vector3 dir = other.worldCenterOfMass - Hit.Point(c);
                 Vector3 swing = rb.linearVelocity; if (swing.sqrMagnitude > 1f) dir = Vector3.Lerp(dir.normalized, swing.normalized, 0.6f);
                 dir.y = Mathf.Max(dir.y, 0.25f);
-                Targets.Push(other, dir.normalized * Mathf.Min(speed * k, 16f));
+                Targets.Push(other, dir.normalized * Mathf.Min(speed * k, 12f));
             }
             Vector3 p = Hit.Point(c);
             switch (kind)
@@ -135,9 +135,11 @@ namespace Vibeskill.Thudland
 
         void Punch(Vector3 dir)
         {
-            StartCoroutine(Stretch(1.7f));
+            // the spring shoots out as far as the target, up to 4 m
+            float reach = Mathf.Clamp(Vector3.Distance(Targets.Aim(Tip, dir), Tip) + 0.3f, 1.4f, 4f);
+            StartCoroutine(Stretch((length + reach) / Mathf.Max(length, 0.2f)));
             Fx.Play("boing", Tip, 0.8f); Fx.Play("punch", Tip, 1f);
-            Vector3 a = Tip, b = Tip + dir * 1.4f;
+            Vector3 a = Tip, b = Tip + dir * reach;
             int n = Physics.OverlapCapsuleNonAlloc(a, b, 0.45f, hits, ~0, QueryTriggerInteraction.Ignore);
             var done = new System.Collections.Generic.HashSet<Rigidbody>();
             for (int i = 0; i < n; i++)
@@ -253,7 +255,7 @@ namespace Vibeskill.Thudland
                 if (d < 0.5f) { o.linearVelocity *= 0.85f; continue; }
                 float pull = 22f * (1f - Mathf.Clamp01(d / 7.5f)) + 4f;
                 var hero = o.GetComponentInParent<RagdollBody>();
-                if (hero != null) hero.SetFace("wow", 0.5f);
+                if (hero != null) { hero.GoLimp(0.8f); hero.SetFace("wow", 0.5f); }
                 o.AddForce(to / d * pull, ForceMode.Acceleration);
             }
         }
@@ -268,7 +270,8 @@ namespace Vibeskill.Thudland
                 Vector3 to = o.worldCenterOfMass - Tip;
                 if (Vector3.Angle(dir, to) > 32f) continue;
                 float f = 1f - Mathf.Clamp01(to.magnitude / 8.5f);
-                o.AddForce((dir + Vector3.up * 0.25f).normalized * (14f + 26f * f), ForceMode.Acceleration);
+                o.GetComponentInParent<RagdollBody>()?.GoLimp(0.8f);
+                o.AddForce((dir + Vector3.up * 0.25f).normalized * (12f + 18f * f), ForceMode.Acceleration);
             }
         }
 

@@ -33,6 +33,7 @@ namespace Vibeskill.Thudland
         Transform prevTarget; float prevDist, prevPitch;
         const float StickRadius = 150f;
 
+        readonly List<FixedJoint> straps = new List<FixedJoint>();
         const int SeatedLayer = 9;              // while seated Thud only touches the car, so dangling legs never drag on the floor
         readonly List<(GameObject go, int layer)> layers = new List<(GameObject, int)>();
 
@@ -62,11 +63,18 @@ namespace Vibeskill.Thudland
             foreach (var hc in hero.GetComponentsInChildren<Collider>()) { layers.Add((hc.gameObject, hc.gameObject.layer)); hc.gameObject.layer = SeatedLayer; }
             seat = hero.pelvis.gameObject.AddComponent<FixedJoint>();
             seat.connectedBody = vrb;   // unbreakable: ejection is decided by impact speed (Crash), not joint stress spikes
+            // hold the sitting pose (hips, chest, legs); head and arms keep flopping
+            hero.Seated = true;
+            foreach (var n in new[] { "Chest", "UpperLeg.L", "UpperLeg.R", "LowerLeg.L", "LowerLeg.R" })
+            {
+                var t = Find(hero.transform, n); if (t == null) continue;
+                var fj = t.gameObject.AddComponent<FixedJoint>(); fj.connectedBody = vrb; straps.Add(fj);
+            }
             hero.SetFace("grin");
-            v.SetDriver(true);
+            v.SetDriver(true, hero.TotalMass);
             // camera: chase the car
             prevTarget = rig.target; prevDist = rig.distance; prevPitch = rig.pitch;
-            rig.target = v.transform; rig.followYawOf = v.transform; rig.distance = 10f; rig.pitch = 30f;
+            rig.target = v.transform; rig.followYawOf = v.transform; rig.distance = v.kind == Vehicle.Kind.Truck ? 9.5f : 7.5f; rig.pitch = 24f;
             grab.enabled = false;
             hud.SetActive(false);
             BuildUi();
@@ -89,7 +97,7 @@ namespace Vibeskill.Thudland
             {
                 var ul = Find(hero.transform, "UpperLeg." + side); var ll = Find(hero.transform, "LowerLeg." + side);
                 if (ul != null) ul.localRotation = ul.localRotation * Quaternion.Euler(-80f, 0, 0);
-                if (ll != null) ll.localRotation = ll.localRotation * Quaternion.Euler(80f, 0, 0);
+                if (ll != null) ll.localRotation = ll.localRotation * Quaternion.Euler(45f, 0, 0);
                 var ua = Find(hero.transform, "UpperArm." + side);
                 if (ua != null) ua.localRotation = ua.localRotation * Quaternion.Euler(-40f, 0, 0);   // hands toward the wheel
             }
@@ -190,6 +198,9 @@ namespace Vibeskill.Thudland
             car.SetDriver(false);
             if (seat != null) Destroy(seat);
             seat = null;
+            foreach (var fj in straps) if (fj != null) Destroy(fj);
+            straps.Clear();
+            hero.Seated = false; hero.GoLimp(1.5f);
             foreach (var (go, l) in layers) if (go != null) go.layer = l;
             layers.Clear();
             var v = car; car = null;
