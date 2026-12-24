@@ -293,7 +293,7 @@ namespace Vibeskill.Thudland.EditorTools
                 {
                     "Chest" => (Vector3.right, Vector3.forward, -25f, 35f, 20f, 25f),
                     "Head" => (Vector3.right, Vector3.forward, -35f, 35f, 35f, 35f),
-                    "UpperArm.L" or "UpperArm.R" => (Vector3.up, Vector3.forward, -60f, 60f, 110f, 95f),
+                    "UpperArm.L" or "UpperArm.R" => (Vector3.up, Vector3.forward, -60f, 60f, 155f, 95f),
                     "LowerArm.L" or "LowerArm.R" => (Vector3.right, Vector3.forward, -135f, 5f, 8f, 25f),
                     "UpperLeg.L" or "UpperLeg.R" => (Vector3.right, Vector3.forward, -100f, 35f, 40f, 20f),
                     _ => (Vector3.right, Vector3.forward, -5f, 135f, 6f, 6f),   // knees

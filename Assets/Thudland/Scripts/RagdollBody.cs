@@ -114,12 +114,12 @@ namespace Vibeskill.Thudland
             float t = Time.time, wv = Mathf.Clamp01((t - waveFrom) / 0.35f) * Mathf.Clamp01((waveUntil - t) / 0.35f);
             foreach (var rb in bodies)
             {
-                Quaternion rest = restRot[rb];
+                Quaternion rest = restRot[rb]; float side = restPos[rb].x < 0f ? -1f : 1f;      // which side of him it is on: outward is + on his right
                 if (rb.name == "Head") rest = Quaternion.Euler(Mathf.Sin(t * 1.1f) * 3f, Mathf.Sin(t * 0.7f) * 7f, Mathf.Sin(t * 0.9f) * 4f) * rest;
                 else if (rb.name == "Chest") rest = Quaternion.Euler(Mathf.Sin(t * 1.9f) * 1.5f, 0f, Mathf.Sin(t * 0.9f) * 1.5f) * rest;
-                else if (rb.name.StartsWith("UpperArm")) rest = Quaternion.Euler(Mathf.Sin(t * 1.9f + 0.6f) * 5f, 0f, rb.name.EndsWith("L") ? 9f : -9f) * rest;
+                else if (rb.name.StartsWith("UpperArm")) rest = Quaternion.Euler(Mathf.Sin(t * 1.9f + 0.6f) * 5f, 0f, side * 9f) * rest;
                 bool waving = wv > 0f && rb.name.Contains("Arm") && rb.name.EndsWith("R");
-                if (waving) rest = Quaternion.Euler(0f, 0f, -wv * (rb.name.StartsWith("Upper") ? 96f + 9f * Mathf.Sin(t * 11f) : 102f + 16f * Mathf.Sin(t * 11f - 0.5f))) * restRot[rb];
+                if (waving) rest = Quaternion.Euler(0f, 0f, side * wv * (rb.name.StartsWith("Upper") ? 134f + 9f * Mathf.Sin(t * 11f) : 146f + 18f * Mathf.Sin(t * 11f - 0.5f))) * restRot[rb];
                 Quaternion err = yaw * rest * Quaternion.Inverse(rb.rotation);
                 if (err.w < 0f) err = new Quaternion(-err.x, -err.y, -err.z, -err.w);
                 err.ToAngleAxis(out float deg, out Vector3 axis);

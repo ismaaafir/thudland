@@ -113,7 +113,7 @@ namespace Vibeskill.Thudland
                 var spr = Resources.Load<Sprite>($"Skins/skin_{i:00}");
                 if (spr != null)
                 {
-                    var img = UiKit.Rect("Portrait", face.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -138), new Vector2(276, 276)).gameObject.AddComponent<Image>();
+                    var img = UiKit.Rect("Portrait", face.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -126), new Vector2(246, 246)).gameObject.AddComponent<Image>();
                     img.sprite = spr; img.preserveAspect = true; img.raycastTarget = false; if (!unlocked) img.color = new Color(0.80f, 0.86f, 0.94f, 0.80f);
                 }
                 UiKit.Label(face.transform, All[i].name, UiKit.UiBlack, 30, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 44), new Vector2(-16, 50));

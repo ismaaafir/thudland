@@ -23,10 +23,10 @@ ANIMALS AND VEHICLES
 • Strap Thud into a go-kart, a monster truck or a rocket cart and crash it
 
 FOUR MAPS, DAY OR NIGHT
-Toy Park, Farm, Beach Town and Snow Town. Watch the sun go down, play under the moon, and switch on rain or snow whenever you like.
+Toy Park, Farm, Beach Town and Snow Town. Every map has its own scenery to crash into: a swing and a slide, a barn and a tractor, beach huts, snowmen. Watch the sun go down, play under the moon, and switch on rain or snow whenever you like.
 
 BUILD A SCENE, THEN BREAK IT
-12 props to play with: line up dominoes, stack crates and hay bales, add a ramp, a trampoline and a target. Save the scene and load it again later.
+12 props to play with: line up dominoes, stack crates and hay bales, add a ramp, a trampoline and a target. Save up to three scenes, load one later and wreck it again. Tap reset and Thud is back on his feet; tap clear and the map is empty for the next idea.
 
 5 ROTATING GOALS
 Fling Thud sky-high, hit the target, topple the dominoes, knock down the tower, launch him as far as you can. Beat the clock to win stars.
@@ -52,7 +52,7 @@ WHAT MAKES IT DIFFERENT
 
 Thud is a soft vinyl toy with ball joints and a big face, built to be thrown around his own playground.
 
-If you like physics sandbox games you can pick up for five minutes without a connection, Thudland is made for you. Throw first, ask questions later.""")
+If you like ragdoll games, physics simulators and offline games for short breaks, Thudland is made for you. Throw first, ask questions later.""")
 L["es-419"] = ("Parque ragdoll sin conexión: agarra, gira y lanza a Thud a 4 desastres", """Thudland es un ragdoll sandbox en 3D: agarra a Thud, hazlo girar y suéltalo. Física blandita, cuatro desastres locos, animales, vehículos y cuatro mapas, todo sin conexión.
 
 AGARRA. GIRA. LANZA.

@@ -97,8 +97,8 @@ namespace Vibeskill.Thudland
             }
             else if (TimeOfDay == "night")
             {
-                sky = UiKit.Hex("#22345C"); aSky = UiKit.Hex("#8292BE"); aEq = UiKit.Hex("#7079A0"); aGr = UiKit.Hex("#4A4C66");
-                kc = UiKit.Hex("#DDE3FF"); ki = 0.95f; keyPitch = 60f; ri = 0.7f;
+                sky = UiKit.Hex("#22345C"); aSky = UiKit.Hex("#8E9AC4"); aEq = UiKit.Hex("#8787A6"); aGr = UiKit.Hex("#57566C");
+                kc = UiKit.Hex("#F3EDFF"); ki = 1.22f; keyPitch = 56f; ri = 1.05f;      // bright moon: Thud keeps his orange
             }
             if (Weather != "clear") { sky = Color.Lerp(sky, UiKit.Hex("#9FB3C8"), Weather == "rain" ? 0.45f : 0.25f); ki *= Weather == "rain" ? 0.7f : 0.85f; }
             if (cam == null) cam = Camera.main;

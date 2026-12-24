@@ -143,8 +143,8 @@ namespace Vibeskill.Thudland
             drive.hero = hero; drive.rig = rig; drive.grab = grab; drive.hud = hudLayer; drive.canvas = uiRoot;
             drive.restPose = () => restPose; drive.toast = Toast;
             hint = UiKit.Label(h, "Drag Thud. Swing. Let go!", UiKit.UiBlack, 54, UiKit.Cream, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 520), new Vector2(1000, 90), outline: 4f);
-            toastPill = UiKit.Rect("Toast", uiRoot, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -376), new Vector2(600, 104));
-            var pill = toastPill.gameObject.AddComponent<Image>(); pill.sprite = UiKit.Fill; pill.type = Image.Type.Sliced; pill.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.92f); pill.raycastTarget = false;
+            toastPill = UiKit.Rect("Toast", uiRoot, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -442), new Vector2(600, 104));
+            var pill = toastPill.gameObject.AddComponent<Image>(); pill.sprite = UiKit.Fill; pill.type = Image.Type.Sliced; pill.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 1f); pill.raycastTarget = false;
             toast = UiKit.Label(toastPill, "", UiKit.UiBlack, 54, UiKit.Cream, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-40, 0)); toast.horizontalOverflow = HorizontalWrapMode.Overflow;
             toastPill.gameObject.SetActive(false);
             grab.OnThrow = _ => { Progress.AddXp(3f); if (hint != null) { Destroy(hint.gameObject); hint = null; } };
@@ -250,7 +250,7 @@ namespace Vibeskill.Thudland
         {
             if (toast == null) return;
             toast.text = msg; toastUntil = Time.time + 1.8f;
-            toastPill.anchoredPosition = new Vector2(0, DriveMode.Active ? -308 : -376);   // no HUD rows while driving
+            toastPill.anchoredPosition = new Vector2(0, DriveMode.Active ? -308 : -442);   // no HUD rows while driving
             toastPill.sizeDelta = new Vector2(Mathf.Min(1020f, toast.preferredWidth + 104f), 124f);
             toastPill.gameObject.SetActive(msg.Length > 0); toastPill.SetAsLastSibling();
         }

@@ -18,7 +18,7 @@ ORANGE, TEAL, YELLOW, NAVY, CREAM = "#FF7A1A", "#22B8E0", "#FFD23F", "#1B2A4A", 
 
 # (clip, trim start, length, caption, [(sfx, time in clip after trim, volume)])
 SHOTS = [
-    ("00_close", 0.0, 1.0, "GRAB HIM...", [("squeak_1", 0.35, 0.7), ("whoosh", 0.6, 0.5)]),
+    ("00_close", 0.2, 0.8, "GRAB HIM...", [("squeak_1", 0.05, 0.7), ("whoosh", 0.35, 0.5)]),
     ("00_grab", 0.45, 2.2, "...& THROW!", [("squeak_2", 0.1, 0.6), ("whoosh", 0.45, 0.6), ("whoosh", 1.0, 1.0), ("impact", 1.75, 1.0)]),
     ("04_tornado", 0.7, 1.7, "TORNADOES!", [("wind", 0.0, 0.9), ("whoosh", 0.8, 0.6)]),
     ("01_punch", 0.15, 1.05, "TOY WEAPONS!", [("punch", 0.35, 1.0), ("squeak_0", 0.5, 0.7), ("impact", 0.8, 0.8)]),
@@ -33,13 +33,13 @@ SHOTS = [
     ("07_tsunami", 0.0, 1.25, "TSUNAMIS!", [("wave", 0.0, 1.0), ("splash", 0.8, 0.8)]),
     ("11_goal", 0.2, 1.4, "WIN STARS!", [("whoosh", 0.2, 0.7), ("thwock", 0.45, 1.0), ("chime", 0.55, 0.9)]),
     ("08_skins", 0.0, 1.7, "UNLOCK LOOKS!", [("pop", 0.2 * i, 0.8) for i in range(8)]),
-    ("10_up", 0.45, 1.5, "HE GETS BACK UP!", [("boing", 0.4, 0.6), ("squeak_1", 0.8, 0.5)]),
+    ("10_up", 0.5, 1.85, "HE GETS BACK UP!", [("boing", 0.4, 0.6), ("squeak_1", 0.8, 0.5)]),
 ]
-END = 2.0
+END = 2.6
 def font(path, size): return ImageFont.truetype(path, size)
 
 def caption_png(text, path, room=0.88):
-    size = 104 if tall else 126
+    size = 104 if tall else 112
     f = font(FONT, size)
     while f.getbbox(text)[2] > W * room: size -= 4; f = font(FONT, size)
     pad = 60
@@ -82,11 +82,11 @@ def end_card(path):
     d = ImageDraw.Draw(im)
     # soft radial light behind the icon
     glow = Image.new("L", (W, H), 0); gd = ImageDraw.Draw(glow)
-    cx, cy = W // 2, int(H * (0.36 if tall else 0.40))
+    cx, cy = W // 2, int(H * (0.31 if tall else 0.27))
     r = int(min(W, H) * 0.42); gd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=120)
     im.paste(Image.new("RGB", (W, H), "#BFEAFF"), (0, 0), glow.filter(ImageFilter.GaussianBlur(r // 3)))
     icon = Image.open(ICON).convert("RGBA")
-    isz = int(min(W, H) * (0.42 if tall else 0.40)); icon = icon.resize((isz, isz), Image.LANCZOS)
+    isz = int(min(W, H) * (0.42 if tall else 0.36)); icon = icon.resize((isz, isz), Image.LANCZOS)
     m = Image.new("L", (isz, isz), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, isz - 1, isz - 1), radius=int(isz * 0.22), fill=255)
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((cx - isz // 2 + 10, cy - isz // 2 + 22, cx + isz // 2 + 10, cy + isz // 2 + 22), radius=int(isz * 0.22), fill=(27, 42, 74, 110))
     im = Image.alpha_composite(im.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(14)))
@@ -99,8 +99,12 @@ def end_card(path):
     im.paste(wm, ((W - ww) // 2, y - 6), wm); d = ImageDraw.Draw(im)
     y += 170 if tall else 135
     ctext("RAGDOLL SANDBOX 3D", y, font(FONT2, 64 if tall else 54), NAVY)
-    y += 130 if tall else 95
-    ctext("Works offline", y, font(FONT2, 78 if tall else 66), NAVY)
+    y += 140 if tall else 92
+    f = font(FONT, 62 if tall else 50); t = "THROW HIM YOURSELF!"; tw = d.textlength(t, font=f); ph = 150 if tall else 116; x0 = (W - tw) / 2 - 48
+    d.rounded_rectangle((x0, y + 12, x0 + tw + 96, y + ph + 12), 44, fill=NAVY); d.rounded_rectangle((x0, y, x0 + tw + 96, y + ph), 44, fill=YELLOW, outline=NAVY, width=9)
+    d.text((W / 2, y + ph / 2 - 2), t, font=f, fill=NAVY, anchor="mm")
+    y += ph + (52 if tall else 34)
+    ctext("Works offline", y, font(FONT2, 62 if tall else 52), NAVY)
     im.convert("RGB").save(path)
 
 # ---- build inputs
@@ -118,7 +122,7 @@ for i, (clip, ss, ln, cap, sfx) in enumerate(SHOTS):
     p = os.path.join(WORK, f"cap{i}.png"); size = caption_png(cap or " ", p, 0.88)
     span = ln; j = i + 1                                                             # one caption stays over the wordless shots that follow
     while j < len(SHOTS) and not SHOTS[j][3]: span += SHOTS[j][2]; j += 1
-    if cap: caps.append((p, t + 0.08, t + span - 0.05, size, (0.235 if tall else 0.07) if clip in ("09_ui", "12_tray") else ((0.12 if clip == "11_goal" else 0.16) if tall else 0.74 if clip in ("06_blackhole", "03_kart", "03_rocket") else 0.07)))
+    if cap: caps.append((p, t + 0.06, t + span, size, (0.235 if tall else 0.07) if clip in ("09_ui", "12_tray") else ((0.255 if clip == "11_goal" else 0.16) if tall else 0.045)))
     t += ln
 nclip = len(SHOTS)
 endp = os.path.join(WORK, "end.png"); end_card(endp)
@@ -129,12 +133,12 @@ ex = nclip + 1
 vf.append("".join(f"[v{i}]" for i in range(nclip + 1)) + f"concat=n={nclip + 1}:v=1:a=0[base]")
 last = "base"; idx = ex
 for k, (p, a, b, (cw, ch), yf) in enumerate(caps):
-    inputs += ["-loop", "1", "-t", f"{b - a:.2f}", "-i", p]
+    inputs += ["-loop", "1", "-framerate", "30", "-t", f"{b - a + 0.4:.2f}", "-i", p]
     side = False
     x = "W*0.27-w/2" if side else "(W-w)/2"; y = "(H-h)/2" if side else f"{int(H * yf)}"
     # pop: scale 0.55 -> 1.1 -> 1.0 over the first 0.25 s
-    vf.append(f"[{idx}:v]format=rgba,scale=w='trunc({cw}*if(lt(t,0.12),0.55+t/0.12*0.55,if(lt(t,0.25),1.1-(t-0.12)/0.13*0.1,1))/2)*2':h=-2:eval=frame,fade=out:st={b - a - 0.12:.2f}:d=0.12:alpha=1,setpts=PTS+{a:.3f}/TB[c{k}]")
-    vf.append(f"[{last}][c{k}]overlay=x='{x}':y='{y}':eof_action=pass:enable='between(t,{a:.3f},{b:.3f})'[o{k}]")
+    vf.append(f"[{idx}:v]format=rgba,scale=w='trunc({cw}*if(lt(t,0.12),0.55+t/0.12*0.55,if(lt(t,0.25),1.1-(t-0.12)/0.13*0.1,1))/2)*2':h=-2:eval=frame,setpts=PTS+{a:.3f}/TB[c{k}]")
+    vf.append(f"[{last}][c{k}]overlay=x='{x}':y='{y}':eof_action=pass:enable='between(t,{a:.3f},{b - 0.01:.3f})'[o{k}]")
     last = f"o{k}"; idx += 1
 vf.append(f"[{last}]tpad=stop_mode=clone:stop_duration=2,trim=0:{total:.2f}[vout]")
 # ---- audio: music + SFX at their times

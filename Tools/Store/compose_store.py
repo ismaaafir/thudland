@@ -1,7 +1,7 @@
 # Thudland 1.0 store screenshots from real in-game captures (DevTest.StoreShots bursts, 1600x2560, no HUD).
 # Same eight messages and order as the pre-registration set (captions.json); only the art changes to real frames.
 # usage: python3 compose_store.py <project_dir> <captions.json> <out_dir>
-import json, os, sys
+import json, math, os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 proj, caps_path, out = sys.argv[1:4]
@@ -9,20 +9,17 @@ B = os.path.join(proj, "Bridge")
 FONTS = os.path.join(proj, "Assets", "Thudland", "Resources", "Fonts")
 NAVY, YELLOW, CREAM, ORANGE = (27, 42, 74), (255, 210, 63), (255, 244, 226), (255, 122, 26)
 F = "store4_final/"
-PICK = {1: F + "01_throw/12", 3: F + "03_animals/16", 4: F + "04_toys/10", 5: F + "05_vehicles/12", 7: F + "07_dominoes/22"}
-PHONE = {4: F + "04_toysp/10", 7: F + "07_dominoesp/22"}          # screens with game UI are rendered at the phone's own 9:16 as well
+PICK = {1: F + "01_throw/14", 3: F + "03_animals/17", 4: F + "04_toys/10", 5: F + "05_vehicles/10", 7: F + "07_dominoes/20"}
+PHONE = {4: F + "04_toysp/10", 7: F + "07_dominoesp/20"}          # screens with game UI are rendered at the phone's own 9:16 as well
 # the game's pop-up messages are English: other languages use the neighbouring frame, taken without the message
-PICK_LOC, PHONE_LOC = {7: F + "07_dominoes/23"}, {7: F + "07_dominoesp/23"}
-MAPS = [F + "06_map_0/05", F + "06_map_1/06", F + "06_map_2/04", F + "06_map_3/05"]                 # 1600x760 each
-GOAL, GOAL_LOC = (F + "08_goal/10", 0, 430, 1600), (F + "08_goal/11", 230, 800, 1300)          # frame, crop left, top, width
-SKINS = [F + f"10_skin_{k}/05" for k in range(9)]                                                   # 786x1004 each
-LOOKS, LOOK_W = [SKINS[k] for k in (1, 2, 3, 6)], 0.56
-LOOK_X = (0.58, 0.42, 0.55, 0.47)                                                                   # where the head is in each look frame
+PICK_LOC, PHONE_LOC = {7: F + "07_dominoes/21"}, {7: F + "07_dominoesp/21"}
+MAPS = [F + "06_map_0/05", F + "06_map_1/06", F + "06_map_2/07", F + "06_map_3/05"]                 # 1600x760 each
+LOOKS = [(F + f"10_skin_{k}/05", st, cx) for k, (st, cx) in enumerate(((2, 662), (4, 539), (6, 518), (8, 646), (10, 513), (16, 646)))]      # 1190x1004 frames, the stars that unlock the look, where he stands
 # disaster cell: frame, crop box (left, top, width) in the 1600x2560 frame
 DISASTERS = [(F + "02_tornado/07", 160, 520, 1300), (F + "02_tsunami/10", 180, 500, 1300),
              (F + "02_meteor_rain/12", 0, 420, 1500), (F + "02_black_hole/06", 180, 400, 1300)]
-CROP = {1: (0.045, 0.10, 0.90), 3: (0.0, 0.08, 0.92)}      # tighter framing: left, top, size (part of the frame)
-RING = (0.76, 0.444)                                                # centre of the touch ring in the shot 1 frame
+CROP = {1: (0.0, 0.10, 0.88), 3: (0.0, 0.08, 0.92)}      # tighter framing: left, top, size (part of the frame)
+RING = (0.698, 0.314)                                                # centre of the touch ring in the shot 1 frame
 ORDER = [1, 2, 3, 4, 5, 6, 7, 8]
 OFFLINE = {1}
 SIZES = {"phone": (1080, 1920), "tablet7": (1200, 1920), "tablet10": (1600, 2560)}
@@ -70,23 +67,22 @@ def maps_master():
     for k in range(1, bands): d.line([(0, ly(k, 0)), (W, ly(k, W))], fill=CREAM, width=14)
     return canvas
 
-def goals_master(goal):
-    """A goal being hit (real HUD) over the looks its stars unlock."""
-    W, H = 1600, 2560; top = int(H * 0.205); gap = 14; gh = 1400; n = len(LOOKS)
-    canvas = caption_sky(SKINS[1], W, H); d = ImageDraw.Draw(canvas); d.rectangle((0, top - gap, W, H), fill=CREAM)
-    rel, gx, gy, zw = goal; zh = round(gh * zw / W); canvas.paste(grade(frame(rel)).crop((gx, gy, gx + zw, gy + zh)).resize((W, gh), Image.LANCZOS), (0, top))
-    y0 = top + gh + gap; x0 = 80; cw = (W - 2 * x0 - (n - 1) * gap) // n + 1; ch = H - y0
-    for k, rel in enumerate(LOOKS):
-        im = grade(frame(rel)); ww = int(im.width * LOOK_W); hh = int(ww * ch / cw); hh = min(hh, im.height); x = int(min(max(im.width * LOOK_X[k] - ww / 2, 0), im.width - ww)); y = int(im.height * 0.93) - hh
-        cell = im.crop((x, y, x + ww, y + hh)).resize((cw, ch), Image.LANCZOS); px = x0 + k * (cw + gap)
-        canvas.paste(cell, (px, y0))
-        if k == 0: canvas.paste(cell.crop((0, 0, 1, ch)).resize((x0, ch)), (0, y0)); canvas.paste(cell, (px, y0))
-        if k == n - 1: canvas.paste(cell.crop((cw - 1, 0, cw, ch)).resize((W - px - cw + 1, ch)), (px + cw - 1, y0))
+def looks_master():
+    """Six looks, big, each with the number of stars that unlocks it (the same chip as in the game's SKINS screen)."""
+    W, H = 1600, 2560; top = int(H * 0.205); gap = 14
+    canvas = caption_sky(LOOKS[0][0], W, H); d = ImageDraw.Draw(canvas); d.rectangle((0, top - gap, W, H), fill=CREAM)
+    cw = (W - gap) // 2; ch = (H - top - 2 * gap) // 3; f = ImageFont.truetype(os.path.join(FONTS, "Unbounded-Black.ttf"), 62)
+    for k, (rel, stars, cx) in enumerate(LOOKS):
+        x, y = (k % 2) * (cw + gap), top + (k // 2) * (ch + gap); zw = 740; zh = round(zw * ch / cw); canvas.paste(grade(frame(rel)).crop((cx - zw // 2, 1004 - zh, cx + zw // 2, 1004)).resize((cw, ch), Image.LANCZOS), (x, y))
+        bx, by, bw, bh = x + (100 if k % 2 == 0 else 30), y + 28, 196, 108
+        d.rounded_rectangle((bx, by + 10, bx + bw, by + bh + 10), 34, fill=NAVY); d.rounded_rectangle((bx, by, bx + bw, by + bh), 34, fill=YELLOW, outline=NAVY, width=8)
+        sx, sy, sr = bx + 58, by + bh / 2 + 2, 33; d.polygon([(sx + (sr if i % 2 == 0 else sr * 0.45) * math.cos(-math.pi / 2 + math.pi * i / 5), sy + (sr if i % 2 == 0 else sr * 0.45) * math.sin(-math.pi / 2 + math.pi * i / 5)) for i in range(10)], fill=NAVY)
+        d.text((bx + 100, by + bh / 2), str(stars), font=f if stars < 10 else ImageFont.truetype(f.path, 50), fill=NAVY, anchor="lm")
     return canvas
 
 def master(slot, loc=False):
     if slot == 6: return maps_master()
-    if slot == 8: return goals_master(GOAL_LOC if loc else GOAL)
+    if slot == 8: return looks_master()
     if slot == 2: return disasters_master()
     im = grade(frame(PICK_LOC.get(slot, PICK[slot]) if loc else PICK[slot]))
     if slot not in CROP: return im
@@ -171,7 +167,7 @@ def offline_badge(im, lang):
 caps = json.load(open(caps_path))
 M, PH = {}, {}
 for loc in (False, True):
-    for k in ORDER: M[loc, k] = master(k, loc) if not loc or k in PICK_LOC or k == 8 else M[False, k]
+    for k in ORDER: M[loc, k] = master(k, loc) if not loc or k in PICK_LOC else M[False, k]
     for k, rel in PHONE.items(): PH[loc, k] = grade(frame(PHONE_LOC.get(k, rel) if loc else rel))
 for lang, texts in caps.items():
     if lang == "ru-RU" or lang.startswith("_"): continue
