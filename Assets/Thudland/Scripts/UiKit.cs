@@ -144,7 +144,7 @@ namespace Vibeskill.Thudland
             var face = b.transform.Find("Face");
             face.Find("Gloss").gameObject.SetActive(false);
             Picture(face, Icon(icon), new Vector2(0.5f, 1f), new Vector2(0, -size * 0.40f), Vector2.one * size * 0.62f);
-            var t = face.GetComponentInChildren<Text>(); t.font = UiBlack; t.fontSize = Mathf.RoundToInt(size * 0.2f); t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var t = face.GetComponentInChildren<Text>(); t.font = UiBlack; t.fontSize = Mathf.RoundToInt(size * 0.215f); t.horizontalOverflow = HorizontalWrapMode.Overflow;
             var rt = t.rectTransform; rt.anchorMin = Vector2.zero; rt.anchorMax = new Vector2(1f, 0f); rt.anchoredPosition = new Vector2(0, size * 0.175f); rt.sizeDelta = new Vector2(0, size * 0.26f);
             return b;
         }

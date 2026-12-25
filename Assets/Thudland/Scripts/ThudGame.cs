@@ -59,7 +59,7 @@ namespace Vibeskill.Thudland
             rig.titleYaw = Mathf.Atan2(-front.x, -front.z) * Mathf.Rad2Deg; rig.distance = 4.6f; rig.pitch = 9f; rig.offset = new Vector3(0f, 0.62f, 0f);
             rig.titleMode = true;
             int group = PlayerPrefs.GetInt(AgeKey, -1);
-            if (group < 0) ShowAge(); else { Services.Start(group); ShowTitle(); }
+            if (group < 0) ShowAge(); else if (group == 0) ShowTooYoung(); else { Services.Start(group); ShowTitle(); }
         }
 
         // ---------- age screen (neutral: no default, no hint which answer unlocks what) ----------
@@ -86,13 +86,26 @@ namespace Vibeskill.Thudland
                 var b = UiKit.Button(ct, k, c, new Vector2(0.5f, 1), pos, new Vector2(220, 160), () =>
                 {
                     if (k == "DEL") { if (digits.Length > 0) digits = digits.Substring(0, digits.Length - 1); }
-                    else if (k == "OK") { if (digits.Length > 0) { int a = int.Parse(digits); int g = a < 13 ? 0 : a < 18 ? 1 : 2; PlayerPrefs.SetInt(AgeKey, g); PlayerPrefs.Save(); Destroy(ageLayer); Services.Start(g); ShowTitle(); return; } }
+                    else if (k == "OK") { if (digits.Length > 0) { int a = int.Parse(digits); int g = a < 13 ? 0 : a < 18 ? 1 : 2; PlayerPrefs.SetInt(AgeKey, g); PlayerPrefs.Save(); Destroy(ageLayer); if (g == 0) { ShowTooYoung(); return; } Services.Start(g); ShowTitle(); return; } }
                     else if (digits.Length < 2 && !(digits.Length == 0 && k == "0")) digits += k;
                     Refresh();
                 }, k.Length > 1 ? 46 : 64);
                 if (k == "OK") ok = b;
             }
             Refresh();
+        }
+
+        /// <summary>13+ game: under 13 nothing starts (no play, no ads, no SDK), and the answer is kept so the question can't be tried again.</summary>
+        void ShowTooYoung()
+        {
+            state = State.Age;
+            ageLayer = new GameObject("TooYoungLayer", typeof(RectTransform)); Stretch(ageLayer.transform);
+            var dim = UiKit.Rect("Dim", ageLayer.transform, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(900, 900));
+            dim.gameObject.AddComponent<Image>().color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.55f);
+            var card = UiKit.Panel(ageLayer.transform, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(900, 620));
+            UiKit.Label(card.transform, "See you later!", UiKit.UiBlack, 72, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -120), new Vector2(800, 110));
+            UiKit.Label(card.transform, "Sorry, you can't play Thudland right now.", UiKit.UiBlack, 46, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -260), new Vector2(760, 150));
+            UiKit.Button(card.transform, "CLOSE", UiKit.Yellow, new Vector2(0.5f, 0), new Vector2(0, 120), new Vector2(420, 150), Application.Quit, 54);
         }
 
         // ---------- title ----------
@@ -121,13 +134,14 @@ namespace Vibeskill.Thudland
             hero.Release(new Vector3(0, 1.5f, 0));
             hudLayer = new GameObject("HudLayer", typeof(RectTransform)); Stretch(hudLayer.transform);
             var h = hudLayer.transform;
-            // one row of picture buttons; the rest of the screen belongs to Thud
-            Button Hud(int k, string icon, string label, Color c, System.Action a) => UiKit.IconButton(h, icon, label, c, new Vector2(0.5f, 1), new Vector2((k - 3) * 148f, -96), a);
-            Hud(0, "menu", "MENU", UiKit.Yellow, ShowMenu);
-            Hud(1, "map", "MAP", UiKit.Hex("#FFFFFF"), ShowMaps);
-            Hud(2, "goal", "GOAL", UiKit.Hex("#FFFFFF"), () => { Fx.PlayUi("ui_tap"); goals.StartNext(); });
-            Hud(5, "reset", "RESET", UiKit.Teal, ResetHero);
-            Hud(6, "clear_all", "CLEAR", UiKit.Orange, () => { Item.ClearAll(); Fx.PlayUi("pop"); Toast("Cleared"); });
+            // picture buttons in two short columns just above the tray, where the thumbs already are; the middle and the top belong to Thud
+            Button Hud(int side, int row, string icon, string label, Color c, System.Action a)
+            { var b = UiKit.IconButton(h, icon, label, c, new Vector2(side < 0 ? 0f : 1f, 0), new Vector2(side < 0 ? 88f : -88f, 566f + row * 166f), a, 138f); b.gameObject.AddComponent<HudButton>(); return b; }
+            Hud(-1, 0, "goal", "GOAL", UiKit.Hex("#FFFFFF"), () => { Fx.PlayUi("ui_tap"); goals.StartNext(); });
+            Hud(-1, 1, "map", "MAP", UiKit.Hex("#FFFFFF"), ShowMaps);
+            Hud(-1, 2, "clear_all", "CLEAR", UiKit.Orange, ClearScene);
+            Hud(-1, 3, "menu", "MENU", UiKit.Yellow, ShowMenu);
+            Hud(1, 0, "reset", "RESET", UiKit.Teal, ResetHero);
             bar = ItemBar.Build(h, rig.GetComponent<Camera>());
             bar.canvas = uiRoot; bar.toast = Toast;
             ProgressBar.Build(h);
@@ -135,15 +149,15 @@ namespace Vibeskill.Thudland
             goals.canvas = uiRoot; goals.toast = Toast;
             Progress.OnUnlocked = OnUnlocked;
             Ads.I?.WarmRewarded("sandbox");      // locked tiles with a video offer are visible from the first second
-            timeButton = Hud(3, "day", "DAY", UiKit.Hex("#FFFFFF"), () => { if (maps == null) return; maps.CycleTime(); SkyButtons(); Fx.PlayUi("ui_tap"); });
-            weatherButton = Hud(4, "clear", "SUNNY", UiKit.Hex("#FFFFFF"), () => { if (maps == null) return; maps.CycleWeather(); SkyButtons(); Fx.PlayUi("ui_tap"); });
+            timeButton = Hud(1, 1, "day", "DAY", UiKit.Hex("#FFFFFF"), () => { if (maps == null) return; maps.CycleTime(); SkyButtons(); Fx.PlayUi("ui_tap"); });
+            weatherButton = Hud(1, 2, "clear", "SUNNY", UiKit.Hex("#FFFFFF"), () => { if (maps == null) return; maps.CycleWeather(); SkyButtons(); Fx.PlayUi("ui_tap"); });
             SkyButtons();
             var drive = gameObject.GetComponent<DriveMode>();
             if (drive == null) drive = gameObject.AddComponent<DriveMode>();
             drive.hero = hero; drive.rig = rig; drive.grab = grab; drive.hud = hudLayer; drive.canvas = uiRoot;
             drive.restPose = () => restPose; drive.toast = Toast;
-            hint = UiKit.Label(h, "Drag Thud. Swing. Let go!", UiKit.UiBlack, 54, UiKit.Cream, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 520), new Vector2(1000, 90), outline: 4f);
-            toastPill = UiKit.Rect("Toast", uiRoot, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -442), new Vector2(600, 104));
+            hint = UiKit.Label(h, "Drag Thud. Swing. Let go!", UiKit.UiBlack, 54, UiKit.Cream, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 548), new Vector2(760, 90), outline: 4f);
+            toastPill = UiKit.Rect("Toast", uiRoot, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(600, 104));
             var pill = toastPill.gameObject.AddComponent<Image>(); pill.sprite = UiKit.Fill; pill.type = Image.Type.Sliced; pill.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 1f); pill.raycastTarget = false;
             toast = UiKit.Label(toastPill, "", UiKit.UiBlack, 54, UiKit.Cream, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-40, 0)); toast.horizontalOverflow = HorizontalWrapMode.Overflow;
             toastPill.gameObject.SetActive(false);
@@ -153,6 +167,18 @@ namespace Vibeskill.Thudland
                 if (hint != null) hint.text = d.cat == Cat.Props ? "Drag it anywhere" : d.cat == Cat.Disasters ? "" : "Tap it to use it!";
                 if (d.cat == Cat.Disasters) Toast(d.name.ToUpperInvariant() + "!");
             };
+        }
+
+        /// <summary>CLEAR empties the map at once and offers UNDO for a few seconds, so a slip of the thumb costs nothing.</summary>
+        const int UndoSlot = 9; GameObject undo;
+        void ClearScene()
+        {
+            int kept = SceneStore.Save(UndoSlot);
+            Item.ClearAll(); Fx.PlayUi("pop");
+            if (undo != null) Destroy(undo);
+            if (kept <= 0) { Toast("Cleared"); return; }
+            var b = UiKit.Button(hudLayer.transform, "UNDO", UiKit.Yellow, new Vector2(0.5f, 0), new Vector2(0, 660), new Vector2(340, 130), () => { SceneStore.Load(UndoSlot); Fx.PlayUi("spawn"); Destroy(undo); }, 48);
+            undo = b.gameObject; Destroy(undo, 6f); Toast("Cleared");
         }
 
         /// <summary>The time and weather buttons show what is on now.</summary>
@@ -250,7 +276,7 @@ namespace Vibeskill.Thudland
         {
             if (toast == null) return;
             toast.text = msg; toastUntil = Time.time + 1.8f;
-            toastPill.anchoredPosition = new Vector2(0, DriveMode.Active ? -308 : -442);   // no HUD rows while driving
+            toastPill.anchoredPosition = new Vector2(0, goals != null && goals.HasBanner && FindFirstObjectByType<CelebrationLife>() != null ? -512 : -360);      // under the goal line and the unlock card
             toastPill.sizeDelta = new Vector2(Mathf.Min(1020f, toast.preferredWidth + 104f), 124f);
             toastPill.gameObject.SetActive(msg.Length > 0); toastPill.SetAsLastSibling();
         }
@@ -330,6 +356,9 @@ namespace Vibeskill.Thudland
             var rt = (RectTransform)tr; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
     }
+
+    /// <summary>Marks the round picture buttons beside the tray.</summary>
+    public sealed class HudButton : MonoBehaviour { }
 
     /// <summary>SDKs that start after the age screen. Ads/IAP code compiles only in CI release builds
     /// (THUD_ADS / THUD_IAP defines; the packages are injected there), so local builds stay SDK-free.</summary>

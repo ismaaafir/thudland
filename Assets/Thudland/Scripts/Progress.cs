@@ -35,8 +35,8 @@ namespace Vibeskill.Thudland
 
         public static bool IsLocked(string id) => System.Array.IndexOf(Order, id) >= 0 && !Set.Contains(id);
 
-        /// <summary>XP needed for the n-th unlock in the order (0-based): 25, then +70, +78, +86 ...</summary>
-        public static float Threshold(int n) { float t = 25f; for (int i = 1; i <= n; i++) t += 70f + 8f * (i - 1); return t; }
+        /// <summary>XP needed for the n-th unlock in the order (0-based): 25, then +80 each for the first eight (a player who only watches gets one every 80 s, a busy one every ~60 s), then slowly more</summary>
+        public static float Threshold(int n) { float t = 25f; for (int i = 1; i <= n; i++) t += 80f + 9f * Mathf.Max(0, i - 8); return t; }
 
         public static Sprite Icon(string id)
         {
@@ -138,7 +138,7 @@ namespace Vibeskill.Thudland
 
         public static ProgressBar Build(Transform hud)
         {
-            var root = UiKit.Rect("ProgressBar", hud, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 412), new Vector2(760, 64));
+            var root = UiKit.Rect("ProgressBar", hud, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 446), new Vector2(760, 64));
             var pb = root.gameObject.AddComponent<ProgressBar>();
             var bg = root.gameObject.AddComponent<Image>(); bg.sprite = UiKit.Fill; bg.type = Image.Type.Sliced; bg.color = UiKit.Cream; bg.raycastTarget = false;
             var fr = UiKit.Rect("Fill", root, new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, Vector2.zero);
@@ -172,17 +172,17 @@ namespace Vibeskill.Thudland
     {
         public static void Show(Transform canvas, string id, System.Action tryIt)
         {
-            var root = UiKit.Rect("Unlocked_" + id, canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -706), new Vector2(760, 360));
+            var root = UiKit.Rect("Unlocked_" + id, canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(DriveMode.Active ? -148 : 0, GameObject.Find("GoalBanner") != null ? -312 : -156), new Vector2(760, 252));
             var card = UiKit.Panel(root, UiKit.Yellow, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); card.raycastTarget = false;    // Thud can still be grabbed under it
-            UiKit.Label(card.transform, Progress.KindOf(id) + "!", UiKit.Display, 44, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -64), new Vector2(480, 70));
-            UiKit.Label(card.transform, Progress.NameOf(id), UiKit.UiBlack, 40, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -134), new Vector2(480, 60));
+            UiKit.Label(card.transform, Progress.KindOf(id) + "!", UiKit.Display, 38, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -44), new Vector2(500, 60));
+            UiKit.Label(card.transform, Progress.NameOf(id), UiKit.UiBlack, 38, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -92), new Vector2(500, 54));
             var spr = Progress.Icon(id);
             if (spr != null)
             {
-                var img = UiKit.Rect("Thumb", card.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(150, 10), new Vector2(230, 230)).gameObject.AddComponent<Image>();
+                var img = UiKit.Rect("Thumb", card.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(140, 6), new Vector2(190, 190)).gameObject.AddComponent<Image>();
                 img.sprite = spr; img.preserveAspect = true; img.raycastTarget = false;
             }
-            UiKit.Button(card.transform, "TRY IT", UiKit.Teal, new Vector2(0.5f, 0), new Vector2(110, 90), new Vector2(360, 120), () => { tryIt?.Invoke(); Object.Destroy(root.gameObject); }, 40);
+            UiKit.Button(card.transform, "TRY IT", UiKit.Teal, new Vector2(0.5f, 0), new Vector2(110, 72), new Vector2(340, 116), () => { tryIt?.Invoke(); Object.Destroy(root.gameObject); }, 40);
             root.gameObject.AddComponent<CelebrationLife>();
             var cam = Camera.main;
             if (cam != null) Fx.Confetti(cam.transform.position + cam.transform.forward * 4f + Vector3.up * 1.5f, Vector3.up, 90);
@@ -197,8 +197,8 @@ namespace Vibeskill.Thudland
         {
             t += Time.unscaledDeltaTime;
             float s = t < 0.25f ? Mathf.SmoothStep(0.3f, 1.05f, t / 0.25f) : t < 0.35f ? Mathf.Lerp(1.05f, 1f, (t - 0.25f) / 0.1f) : 1f;
-            transform.localScale = Vector3.one * (t > 5.6f ? Mathf.Max(0f, 1f - (t - 5.6f) / 0.3f) : s);
-            if (t > 5.9f) Destroy(gameObject);
+            transform.localScale = Vector3.one * (t > 4.2f ? Mathf.Max(0f, 1f - (t - 4.2f) / 0.3f) : s);
+            if (t > 4.5f) Destroy(gameObject);
         }
     }
 }

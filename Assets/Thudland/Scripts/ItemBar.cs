@@ -19,7 +19,7 @@ namespace Vibeskill.Thudland
 
         public static ItemBar Build(Transform hud, Camera cam)
         {
-            var tray = UiKit.Panel(hud, UiKit.Cream, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 196), new Vector2(-28, 360));
+            var tray = UiKit.Panel(hud, UiKit.Cream, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 213), new Vector2(-28, 394));
             var bar = tray.transform.parent.gameObject.AddComponent<ItemBar>();
             bar.cam = cam;
             var t = tray.transform;
@@ -30,12 +30,12 @@ namespace Vibeskill.Thudland
                 var c = cats[i];
                 float w = c == Cat.Disasters ? 236f : c == Cat.Animals ? 210f : 176f;
                 float x = -508f + new[] { 0f, 186f, 406f, 592f, 778f }[i] + w / 2f;
-                var tab = UiKit.Rect("Tab_" + c, t, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(x, -58), new Vector2(w, 84));
+                var tab = UiKit.Rect("Tab_" + c, t, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(x, -74), new Vector2(w, 118));
                 var tabFace = UiKit.Rect("Face", tab, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var face = tabFace.gameObject.AddComponent<Image>(); face.sprite = UiKit.Fill; face.type = Image.Type.Sliced; face.color = UiKit.Cream; face.raycastPadding = new Vector4(-5f, -10f, -5f, -34f);    // taps count a little outside the pill: 48 dp tall
+                var face = tabFace.gameObject.AddComponent<Image>(); face.sprite = UiKit.Fill; face.type = Image.Type.Sliced; face.color = UiKit.Cream; face.raycastPadding = new Vector4(-5f, -6f, -5f, -10f);
                 var stroke = UiKit.Rect("Stroke", tabFace, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 var si = stroke.gameObject.AddComponent<Image>(); si.sprite = UiKit.Ring; si.type = Image.Type.Sliced; si.color = UiKit.Navy; si.raycastTarget = false;
-                UiKit.Label(tabFace, Catalog.Label(c), UiKit.Display, 26, UiKit.Navy, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                UiKit.Label(tabFace, Catalog.Label(c), UiKit.Display, 28, UiKit.Navy, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 var b = tab.gameObject.AddComponent<Button>(); b.targetGraphic = face; b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() => { Fx.PlayUi("ui_tap"); bar.Show(c); });
                 tab.gameObject.AddComponent<PressScale>().face = tabFace;
@@ -74,7 +74,7 @@ namespace Vibeskill.Thudland
                 var thumb = Resources.Load<Sprite>("Thumbs/" + d.id);
                 if (thumb != null)
                 {
-                    var ti = UiKit.Rect("Thumb", face, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -72), new Vector2(136, 136)).gameObject.AddComponent<Image>();
+                    var ti = UiKit.Rect("Thumb", face, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -66), new Vector2(128, 128)).gameObject.AddComponent<Image>();
                     ti.sprite = thumb; ti.preserveAspect = true; ti.raycastTarget = false;
                 }
                 if (Progress.IsLocked(d.id))
@@ -83,7 +83,7 @@ namespace Vibeskill.Thudland
                     shade.sprite = UiKit.Fill; shade.type = Image.Type.Sliced; shade.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.26f); shade.raycastTarget = false;
                     UiKit.Picture(face, UiKit.Icon("lock"), new Vector2(1, 1), new Vector2(-40, -44), new Vector2(72, 72));
                 }
-                var lbl = UiKit.Label(face, d.name, UiKit.UiBlack, 24, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 34), new Vector2(-14, 62));
+                var lbl = UiKit.Label(face, d.name, UiKit.UiBlack, 27, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 38), new Vector2(-4, 76));
                 lbl.lineSpacing = 0.82f; lbl.verticalOverflow = VerticalWrapMode.Truncate;
                 var b = root.gameObject.AddComponent<Button>(); b.targetGraphic = fi; b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() =>

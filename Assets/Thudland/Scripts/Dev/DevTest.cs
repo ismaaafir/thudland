@@ -32,6 +32,7 @@ namespace Vibeskill.Thudland
         public static string Trailer() => StartSuite("trailer");          // 9:16 frames
         public static string TrailerWide() => StartSuite("trailerwide");  // 16:9 frames
         public static string Ui() => StartSuite("ui");                    // every screen, 9:16 and 20:9
+        public static string Evidence() => StartSuite("evidence");         // pictures for the reviewers: every effect while it runs
         public static string Escape() => StartSuite("escape");
         public static string Taps() => StartSuite("taps");                // presses every button the way a finger does
         public static string MapThumbs() => StartSuite("mapthumbs");      // the map picker's pictures
@@ -96,6 +97,7 @@ namespace Vibeskill.Thudland
             Shot("00_sandbox");
             if (suite == "ui") yield return UiRun();
             if (suite == "all" || suite == "taps") yield return TapsRun();
+            if (suite == "evidence") yield return EvidenceRun();
             if (suite == "all" || suite == "escape") yield return EscapeRun();
             if (suite == "mapthumbs") yield return MapThumbsRun();
             if (suite == "diag") yield return DiagRun();
@@ -981,7 +983,7 @@ namespace Vibeskill.Thudland
             foreach (var btn in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 var rt = (RectTransform)btn.transform;
-                if (rt.anchorMin.y > 0.99f && rt.parent != null && rt.parent.GetComponentInParent<Canvas>() != null && rt.parent.name.ToLowerInvariant().Contains("hud")) btn.gameObject.SetActive(on);
+                if (btn.GetComponent<HudButton>() != null) btn.gameObject.SetActive(on);
             }
             var pb = FindFirstObjectByType<ProgressBar>(FindObjectsInactive.Include); if (pb != null) pb.gameObject.SetActive(on);
         }
@@ -1336,6 +1338,38 @@ namespace Vibeskill.Thudland
             TopHud(true); SetUi(true);
             rig.distance = d0; rig.pitch = p0; rig.yaw = trailerYaw;
             PlayerPrefs.DeleteKey("unlocked"); PlayerPrefs.SetInt("review_asked", reviewAsked); PlayerPrefs.Save();
+        }
+
+        IEnumerator EvidenceRun()
+        {
+            object Call(string m, params object[] a) => typeof(ThudGame).GetMethod(m, Priv).Invoke(game, a);
+            var w = new WaitForSeconds(0.4f); HideHint();
+            var props = Catalog.All.Where(d => d.cat == Cat.Props).ToList(); Item.ClearAll(); yield return w;
+            Vector3 right = Vector3.Cross(Vector3.up, CamFwd); var at = HeroPos; at.y = 0f;
+            for (int i = 0; i < props.Count; i++) Item.Spawn(props[i].id, at + right * ((i % 4) - 1.5f) * 2.1f + CamFwd * (2.2f + (i / 4) * 2.3f), Quaternion.LookRotation(-CamFwd));
+            yield return new WaitForSeconds(1.2f); Shot("ev_props");
+            int n = Item.All.Count; SceneStore.Save(8); Item.ClearAll(); yield return w; Shot("ev_scene_cleared"); SceneStore.Load(8); yield return new WaitForSeconds(1f); Shot("ev_scene_loaded");
+            report.Add($"scene: saved {n}, loaded {Item.All.Count}");
+            Call("ClearScene"); yield return w; Shot("ev_clear_undo"); report.Add("undo tap " + Tap("Button_UNDO")); yield return w; report.Add($"after undo: {Item.All.Count} things (had {n})");
+            foreach (var id in new[] { "crate", "barrel", "present" })
+            {
+                Item.ClearAll(); yield return w;
+                for (int i = 0; i < 3; i++) Item.Spawn(id, at + right * (i - 1f) * 1.3f + CamFwd * 1.5f + Vector3.up * 7f, Quaternion.identity);
+                yield return new WaitForSeconds(0.65f);
+                foreach (var it in Item.All) foreach (var rb in it.GetComponentsInChildren<Rigidbody>()) rb.linearVelocity = Vector3.down * 14f;
+                yield return new WaitForSeconds(0.5f); Shot("ev_break_" + id); yield return new WaitForSeconds(0.8f);
+            }
+            foreach (var id in new[] { "tornado", "tsunami", "meteor_rain", "black_hole" })
+            {
+                Item.ClearAll(); Call("ResetHero"); yield return new WaitForSeconds(0.8f);
+                at = HeroPos; at.y = 0f; foreach (var (pid, x, z) in new[] { ("crate", -1.6f, 1.5f), ("beach_ball", 1.5f, 1f), ("goat", 2f, 2.6f), ("foam_block", -2.2f, 2.8f) }) Item.Spawn(pid, at + right * x + CamFwd * z, Quaternion.identity);
+                yield return new WaitForSeconds(0.8f); Disaster.Begin(id);
+                for (int k = 1; k <= 5; k++) { yield return new WaitForSeconds(1.1f); Shot($"ev_{id}_{k}"); }
+                yield return new WaitForSeconds(5f);
+            }
+            Item.ClearAll(); Call("ResetHero"); yield return new WaitForSeconds(1f);
+            Call("ShowTooYoung"); yield return w; Shot("ev_under13"); Destroy(GameObject.Find("TooYoungLayer")); yield return w;
+            Call("ShowAge"); yield return w; Shot("ev_age"); Destroy(GameObject.Find("AgeLayer"));
         }
 
         IEnumerator EscapeRun()

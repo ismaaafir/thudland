@@ -16,6 +16,9 @@ namespace Vibeskill.Thudland
         public enum Kind { Tornado, Tsunami, MeteorRain, BlackHole }
         public static Disaster Current { get; private set; }
         public static System.Action<string> OnStarted;
+        /// <summary>For the camera: a tornado or black hole is running, and where its middle is.</summary>
+        public static bool Showing => Current != null && (Current.kind == Kind.Tornado || Current.kind == Kind.BlackHole);
+        public static Vector3 Point => Current == null ? Vector3.zero : Current.transform.position + (Current.kind == Kind.Tornado ? Vector3.up * 2f : Vector3.zero);
 
         Kind kind;
         float started, duration;

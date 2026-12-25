@@ -48,10 +48,10 @@ namespace Vibeskill.Thudland
             if (Active || hero == null) return;
             car = v;
             var vrb = v.GetComponent<Rigidbody>();
-            // seat point: kart/rocket in the cockpit, monster truck on the roof
+            // seat point: kart/rocket in the cockpit, monster truck in the open back behind the cab
             var b = Bounds(v.gameObject);
             Vector3 seatLocal = v.kind == Vehicle.Kind.Truck
-                ? v.transform.InverseTransformPoint(new Vector3(b.center.x, b.max.y + 0.05f, b.center.z))
+                ? v.transform.InverseTransformPoint(b.center) + new Vector3(0f, b.extents.y * 0.38f, -b.extents.z * 0.52f)
                 : v.transform.InverseTransformPoint(b.center) + new Vector3(0f, b.extents.y * 0.15f, -b.extents.z * 0.18f);
             Vector3 seatWorld = v.transform.TransformPoint(seatLocal);
             // collisions off between Thud and the car before he appears inside it

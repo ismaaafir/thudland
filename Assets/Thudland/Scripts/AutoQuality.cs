@@ -25,7 +25,8 @@ namespace Vibeskill.Thudland
             int start = PlayerPrefs.GetInt(Key, Guess());
             if (start > 0 && PlayerPrefs.GetInt(GoodKey, 0) == 1) { start--; PlayerPrefs.SetInt(Key, start); PlayerPrefs.SetInt(GoodKey, 0); PlayerPrefs.Save(); }
             Apply(Mathf.Clamp(forced >= 0 ? forced : start, 0, Last));
-            if (forced >= 0) { held = true; Debug.Log("[Thudland] quality level fixed at " + Level); }
+            if (forced >= 0) { held = true; if (forced == 5) urp.renderScale = 0.3f; if (forced == 6) Camera.main.cullingMask = 0;      // 5: is it fill-bound? 6: what does this device do with an empty scene?
+                Debug.Log("[Thudland] quality level fixed at " + Level); }
         }
 
         /// <summary>Test switch: adb shell am start ... --ei thud_gfx 0..4 holds one level so each can be measured.</summary>

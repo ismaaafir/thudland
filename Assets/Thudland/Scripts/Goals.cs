@@ -33,6 +33,7 @@ namespace Vibeskill.Thudland
             running = StartCoroutine(kind switch { 0 => FlingHigh(), 1 => HitTarget(), 2 => Dominoes(), 3 => Tower(), _ => LaunchFar() });
         }
 
+        public bool HasBanner => banner != null;
         public void Stop(bool cancelled)
         {
             if (running != null) StopCoroutine(running);
@@ -46,10 +47,10 @@ namespace Vibeskill.Thudland
         void Banner(string text)
         {
             if (banner != null) Destroy(banner);
-            var root = UiKit.Rect("GoalBanner", canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -252), new Vector2(900, 110));
+            var root = UiKit.Rect("GoalBanner", canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -110), new Vector2(960, 116));
             banner = root.gameObject;
             var card = UiKit.Panel(root, UiKit.Hex("#FFFFFF"), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); card.raycastTarget = false;    // only its X is a control
-            bannerText = UiKit.Label(card.transform, text, UiKit.UiBlack, 36, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(-40, 0), new Vector2(-120, 0));
+            bannerText = UiKit.Label(card.transform, text, UiKit.UiBlack, 40, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(-40, 0), new Vector2(-120, 0));
             var x = UiKit.Rect("X", card.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-56, 0), new Vector2(84, 84));
             var xi = x.gameObject.AddComponent<Image>(); xi.sprite = UiKit.Fill; xi.type = Image.Type.Sliced; xi.color = UiKit.Orange; xi.raycastPadding = Vector4.one * -22f;
             UiKit.Label(x, "X", UiKit.Display, 36, UiKit.Navy, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
