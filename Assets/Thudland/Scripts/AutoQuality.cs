@@ -10,9 +10,9 @@ namespace Vibeskill.Thudland
 {
     public sealed class AutoQuality : MonoBehaviour
     {
-        const string Key = "gfx_level"; const int Last = 4; const float LowFps = 45f, Window = 3f;
+        const string Key = "gfx_level", GoodKey = "gfx_good"; const int Last = 4; const float LowFps = 45f, Window = 3f;
         public static int Level { get; private set; }
-        float time, wait = 4f, baseDistance; int frames, good;
+        float time, wait = 4f, baseDistance; int frames, good, low;
         UniversalRenderPipelineAsset urp;
 
         void Start()
@@ -22,7 +22,9 @@ namespace Vibeskill.Thudland
             if (urp == null) { enabled = false; return; }
             baseDistance = urp.shadowDistance;
             int forced = Forced();
-            Apply(Mathf.Clamp(forced >= 0 ? forced : PlayerPrefs.GetInt(Key, Guess()), 0, Last));
+            int start = PlayerPrefs.GetInt(Key, Guess());
+            if (start > 0 && PlayerPrefs.GetInt(GoodKey, 0) == 1) { start--; PlayerPrefs.SetInt(Key, start); PlayerPrefs.SetInt(GoodKey, 0); PlayerPrefs.Save(); }
+            Apply(Mathf.Clamp(forced >= 0 ? forced : start, 0, Last));
             if (forced >= 0) { held = true; Debug.Log("[Thudland] quality level fixed at " + Level); }
         }
 
@@ -59,8 +61,14 @@ namespace Vibeskill.Thudland
             time += dt; frames++;
             if (time < Window) return;
             float fps = frames / time; time = 0f; frames = 0;
-            if (fps >= LowFps || Level == Last) { wait = ++good > 3 ? 20f : 0.5f; return; }
-            good = 0; wait = 2f; Apply(Mathf.Min(Last, Level + (fps < 28f ? 2 : 1)));
+            if (fps >= LowFps || Level == Last)
+            {
+                low = 0; wait = ++good > 3 ? 20f : 0.5f;
+                if (fps >= 57f && good == 8 && Level > 0) { PlayerPrefs.SetInt(GoodKey, 1); PlayerPrefs.Save(); }      // runs easily: the next start tries one level better
+                return;
+            }
+            good = 0; if (++low < 2) { wait = 1f; return; }                                                          // one slow moment (loading, an ad, a call) is not a slow phone
+            low = 0; wait = 2f; PlayerPrefs.SetInt(GoodKey, 0); Apply(Mathf.Min(Last, Level + (fps < 28f ? 2 : 1)));
             PlayerPrefs.SetInt(Key, Level); PlayerPrefs.Save();
             Debug.Log($"[Thudland] quality level {Level} (was {fps:F0} fps)");
         }

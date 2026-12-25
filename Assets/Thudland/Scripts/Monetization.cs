@@ -55,6 +55,7 @@ namespace Vibeskill.Thudland
         public void OnMapChanged() { mapChangesSinceAd++; }
         public void OnInterstitialShown() { lastFullscreenAdAt = sessionSeconds; mapChangesSinceAd = 0; }
         public void OnRewardedShown() { lastFullscreenAdAt = sessionSeconds; }
+        public void OnFullscreenClosed() { lastFullscreenAdAt = sessionSeconds; }      // the quiet time counts from the moment the player is back in the game
         public bool ShouldShowInterstitial()
         {
             if (mapChangesSinceAd < 1) return Deny("no_map_change");
@@ -190,7 +191,7 @@ namespace Vibeskill.Thudland
                 retryRewarded.Reset(); rewarded = ad; rewardedLoadedAt = Now; RewardedReady = true; Emit("rewarded_loaded");
                 ad.OnAdImpressionRecorded += () => Emit("rewarded_impression");
                 ad.OnAdPaid += v => Emit($"rewarded_paid {v.Value} {v.CurrencyCode}");
-                ad.OnAdFullScreenContentClosed += () => OnMain(() => { Emit("rewarded_closed"); WarmRewarded("after_close"); });
+                ad.OnAdFullScreenContentClosed += () => OnMain(() => { Emit("rewarded_closed"); Rules.OnFullscreenClosed(); WarmRewarded("after_close"); });
                 ad.OnAdFullScreenContentFailed += e => OnMain(() => { Emit("rewarded_show_failed " + e?.GetMessage()); WarmRewarded("after_fail"); });
             }));
         }
@@ -225,7 +226,7 @@ namespace Vibeskill.Thudland
                 retryInterstitial.Reset(); interstitial = ad; interstitialLoadedAt = Now; Emit("interstitial_loaded");
                 ad.OnAdImpressionRecorded += () => Emit("interstitial_impression");
                 ad.OnAdPaid += v => Emit($"interstitial_paid {v.Value} {v.CurrencyCode}");
-                ad.OnAdFullScreenContentClosed += () => OnMain(() => Emit("interstitial_closed"));
+                ad.OnAdFullScreenContentClosed += () => OnMain(() => { Emit("interstitial_closed"); Rules.OnFullscreenClosed(); });
                 ad.OnAdFullScreenContentFailed += e => OnMain(() => Emit("interstitial_show_failed " + e?.GetMessage()));
             }));
         }
