@@ -33,6 +33,7 @@ namespace Vibeskill.Thudland
         public static string TrailerWide() => StartSuite("trailerwide");  // 16:9 frames
         public static string Ui() => StartSuite("ui");                    // every screen, 9:16 and 20:9
         public static string Evidence() => StartSuite("evidence");         // pictures for the reviewers: every effect while it runs
+        public static string Abuse() => StartSuite("abuse");
         public static string Edge() => StartSuite("edge");                // is Thud well in view wherever he stands?
         public static string Escape() => StartSuite("escape");
         public static string Taps() => StartSuite("taps");                // presses every button the way a finger does
@@ -98,6 +99,7 @@ namespace Vibeskill.Thudland
             Shot("00_sandbox");
             if (suite == "ui") yield return UiRun();
             if (suite == "all" || suite == "taps") yield return TapsRun();
+            if (suite == "all" || suite == "abuse") yield return AbuseRun();
             if (suite == "all" || suite == "edge") yield return EdgeRun();
             if (suite == "evidence") yield return EvidenceRun();
             if (suite == "all" || suite == "escape") yield return EscapeRun();
@@ -1340,6 +1342,34 @@ namespace Vibeskill.Thudland
             TopHud(true); SetUi(true);
             rig.distance = d0; rig.pitch = p0; rig.yaw = trailerYaw;
             PlayerPrefs.DeleteKey("unlocked"); PlayerPrefs.SetInt("review_asked", reviewAsked); PlayerPrefs.Save();
+        }
+
+        /// <summary>Every item, used and hit over and over as fast as possible, must still have its own size afterwards.</summary>
+        IEnumerator AbuseRun()
+        {
+            Item.ClearAll(); yield return new WaitForSeconds(0.4f); int bad = 0;
+            foreach (var d in Catalog.All.Where(d => d.cat != Cat.Disasters))
+            {
+                Vector3 want = Resources.Load<GameObject>("Items/" + d.id).transform.localScale;
+                var a = Item.Spawn(d.id, new Vector3(0f, 1f, 3f), Quaternion.identity); var b = Item.Spawn(d.id, new Vector3(0.3f, 2.4f, 3f), Quaternion.identity);
+                yield return new WaitForSeconds(0.4f); float top = 0f;
+                for (int i = 0; i < 24; i++)
+                {
+                    foreach (var it in new[] { a, b })
+                    {
+                        if (it == null) continue;
+                        if (d.cat != Cat.Vehicles) it.Activate();
+                        var toy = it.GetComponent<Toy>(); if (toy != null) toy.StartCoroutine("Squash");
+                        top = Mathf.Max(top, it.transform.localScale.magnitude / want.magnitude);
+                    }
+                    yield return new WaitForSeconds(0.05f);
+                }
+                yield return new WaitForSeconds(0.6f);
+                foreach (var it in new[] { a, b }) if (it != null && (it.transform.localScale - want).magnitude > 0.02f * want.magnitude) { bad++; report.Add($"SIZE FAILED {d.id}: {it.transform.localScale} instead of {want}"); }
+                if (top > 2.2f) { bad++; report.Add($"SIZE FAILED {d.id}: grew to x{top:F1}"); }
+                Item.ClearAll(); if (DriveMode.Active) DriveMode.Instance.Exit(false);
+            }
+            report.Add($"abuse: every item tapped 48 times in a second, {bad} wrong sizes"); yield return new WaitForSeconds(0.5f);
         }
 
         IEnumerator EdgeRun()

@@ -34,7 +34,7 @@ namespace Vibeskill.Thudland
         void Awake()
         {
             Application.targetFrameRate = 60;
-            Time.fixedDeltaTime = 1f / 60f;
+            Time.fixedDeltaTime = 1f / 60f; Time.maximumDeltaTime = 0.06f;      // a heavy moment slows down for a blink instead of piling up physics steps
             Physics.defaultSolverIterations = 12;
             Physics.defaultSolverVelocityIterations = 4;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;

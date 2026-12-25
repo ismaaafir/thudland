@@ -20,7 +20,9 @@ namespace Vibeskill.Thudland
         float armedUntil, lastHit;
         static readonly Collider[] hits = new Collider[48];
 
-        void Awake() { rb = GetComponent<Rigidbody>(); }
+        /// <summary>The toy's real size, read before anything animates it. Every squash and stretch starts from and ends at this, so hits in quick succession can never make it grow.</summary>
+        Vector3 size; bool squashing;
+        void Awake() { rb = GetComponent<Rigidbody>(); size = transform.localScale; }
 
         Vector3 Tip => transform.position + transform.TransformDirection(axis) * length;
         Quaternion Facing(Vector3 dir) => axis == Vector3.forward ? Quaternion.LookRotation(dir, Vector3.up) : Quaternion.FromToRotation(axis, dir);
@@ -59,14 +61,16 @@ namespace Vibeskill.Thudland
 
         IEnumerator Squash()
         {
-            Vector3 s = transform.localScale;
+            if (squashing) yield break;
+            squashing = true;
+            Vector3 s = size;
             for (float k = 0; k < 1f; k += Time.deltaTime / 0.18f)
             {
                 float q = Mathf.Sin(k * Mathf.PI) * 0.22f;
                 transform.localScale = new Vector3(s.x * (1 + q), s.y * (1 - q), s.z * (1 + q));
                 yield return null;
             }
-            transform.localScale = s;
+            transform.localScale = s; squashing = false;
         }
 
         // ---------------- tap ----------------
@@ -153,7 +157,7 @@ namespace Vibeskill.Thudland
 
         IEnumerator Stretch(float amount)
         {
-            Vector3 s = transform.localScale;
+            Vector3 s = size;
             for (float k = 0; k < 1f; k += Time.deltaTime / 0.3f)
             {
                 float q = k < 0.25f ? k / 0.25f : 1f - (k - 0.25f) / 0.75f;
@@ -279,7 +283,7 @@ namespace Vibeskill.Thudland
         {
             busy = true;
             var src = Fx.Loop(gameObject, "fuse", 0.6f);
-            Vector3 s = transform.localScale;
+            Vector3 s = size;
             for (float t = 0; t < seconds; t += Time.deltaTime)
             {
                 float beat = Mathf.Lerp(5f, 16f, t / seconds);
