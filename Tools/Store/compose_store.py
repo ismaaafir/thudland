@@ -18,7 +18,7 @@ LOOKS = [(F + f"10_skin_{k}/05", st, cx) for k, (st, cx) in enumerate(((2, 662),
 # disaster cell: frame, crop box (left, top, width) in the 1600x2560 frame
 DISASTERS = [(F + "02_tornado/07", 160, 520, 1300), (F + "02_tsunami/10", 180, 500, 1300),
              (F + "02_meteor_rain/12", 0, 420, 1500), (F + "02_black_hole/06", 180, 400, 1300)]
-CROP = {1: (0.0, 0.10, 0.88), 3: (0.0, 0.08, 0.92)}      # tighter framing: left, top, size (part of the frame)
+CROP = {1: (0.0, 0.072, 0.88), 3: (0.0, 0.08, 0.92)}      # tighter framing: left, top, size (part of the frame)
 RING = (0.698, 0.314)                                                # centre of the touch ring in the shot 1 frame
 ORDER = [1, 2, 3, 4, 5, 6, 7, 8]
 OFFLINE = {1}

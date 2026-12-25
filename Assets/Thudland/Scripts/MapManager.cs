@@ -45,6 +45,7 @@ namespace Vibeskill.Thudland
             mapGo = Instantiate(prefab);
             mapGo.name = "Map_" + id;
             Current = mapGo.GetComponent<MapInfo>();
+            if (CameraRig.Instance != null) CameraRig.Instance.SetScenery(Current.lowScenery);
             Targets.Area = new Bounds(mapGo.transform.position, Current.areaSize);
             PlayerPrefs.SetString("map", id); PlayerPrefs.Save();
             SetWeather(Current.weather);

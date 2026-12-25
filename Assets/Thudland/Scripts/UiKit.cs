@@ -84,7 +84,7 @@ namespace Vibeskill.Thudland
             var rt = Rect("Panel", parent, anchorMin, anchorMax, pos, size);
             if (stroke) { var sh = Rect("Drop", rt, Vector2.zero, Vector2.one, new Vector2(0, -10), Vector2.zero); Img(sh, Fill, Navy); }
             var bodyRt = Rect("Body", rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            var body = Img(bodyRt, Fill, c);
+            var body = Img(bodyRt, Fill, c); body.raycastTarget = true;    // a panel stops touches: tiles inside answer them, the backdrop does not
             if (stroke) { var r = Rect("Stroke", bodyRt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); Img(r, Ring, Navy); }
             return body;
         }

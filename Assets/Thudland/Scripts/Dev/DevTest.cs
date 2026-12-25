@@ -32,6 +32,7 @@ namespace Vibeskill.Thudland
         public static string Trailer() => StartSuite("trailer");          // 9:16 frames
         public static string TrailerWide() => StartSuite("trailerwide");  // 16:9 frames
         public static string Ui() => StartSuite("ui");                    // every screen, 9:16 and 20:9
+        public static string Taps() => StartSuite("taps");                // presses every button the way a finger does
         public static string MapThumbs() => StartSuite("mapthumbs");      // the map picker's pictures
         public static string StoreShots() => StartSuite("storeshots");    // bursts for the store screenshots
         public static string StoreTarget() => StartSuite("storetarget");
@@ -86,11 +87,14 @@ namespace Vibeskill.Thudland
                 yield return new WaitForSeconds(0.6f); Shot("ui_01_title"); yield return new WaitForSeconds(0.5f); Shot("ui_02_title_wave"); yield return new WaitForSeconds(6f); Shot("ui_03_title_later");
             }
             var start = typeof(ThudGame).GetMethod("StartSandbox", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (suite == "all" || suite == "taps") AuditTaps("title");
+            if (suite.StartsWith("store") || suite.StartsWith("trailer") || suite == "mapthumbs" || suite == "facediag") CameraRig.Instance.clearView = false;   // framed by hand
             start?.Invoke(game, null);
             yield return new WaitForSeconds(2f);
             if (suite != "maps" && MapManager.Instance != null) { MapManager.Instance.Load("toy_park", false); yield return new WaitForSeconds(0.6f); }   // same ground every run
             Shot("00_sandbox");
             if (suite == "ui") yield return UiRun();
+            if (suite == "all" || suite == "taps") yield return TapsRun();
             if (suite == "mapthumbs") yield return MapThumbsRun();
             if (suite == "diag") yield return DiagRun();
             if (suite == "all" || suite == "toys") yield return ToysRun();
@@ -313,6 +317,111 @@ namespace Vibeskill.Thudland
             var kart = Item.Spawn("go_kart", HeroPos - Vector3.up * HeroPos.y + CamFwd * 2.5f, Quaternion.LookRotation(CamFwd)); yield return new WaitForSeconds(0.5f); kart.Activate(); yield return new WaitForSeconds(1.2f); Shot("ui_14_drive");
             Call("Back"); yield return new WaitForSeconds(0.6f); report.Add("back leaves the car: " + !DriveMode.Active);
             PlayerPrefs.DeleteKey("unlocked"); PlayerPrefs.DeleteKey("xp"); PlayerPrefs.Save();
+        }
+
+        // ---------------- finger tests: every press goes through the same raycast as a real touch ----------------
+        int tapsOk, tapsDead;
+        static readonly List<UnityEngine.EventSystems.RaycastResult> tapHits = new List<UnityEngine.EventSystems.RaycastResult>();
+
+        static Vector2 TapPoint(RectTransform rt)
+        {
+            return RectTransformUtility.WorldToScreenPoint(CanvasCam(rt), rt.TransformPoint(rt.rect.center));
+        }
+        static Camera CanvasCam(RectTransform rt)
+        {
+            var c = rt.GetComponentInParent<Canvas>().rootCanvas; return c.renderMode == RenderMode.ScreenSpaceOverlay ? null : c.worldCamera;
+        }
+
+        static GameObject TapTarget(Vector2 at, out UnityEngine.EventSystems.PointerEventData e)
+        {
+            var es = UnityEngine.EventSystems.EventSystem.current; e = new UnityEngine.EventSystems.PointerEventData(es) { position = at };
+            tapHits.Clear(); es.RaycastAll(e, tapHits);
+            return tapHits.Count == 0 ? null : UnityEngine.EventSystems.ExecuteEvents.GetEventHandler<UnityEngine.EventSystems.IPointerClickHandler>(tapHits[0].gameObject);
+        }
+
+        static Transform TopLayer()
+        {
+            var root = FindFirstObjectByType<Canvas>().rootCanvas.transform;
+            Transform top = null;
+            foreach (var t in root.GetComponentsInChildren<Transform>()) if (t.name == "Dim") top = t.parent;
+            return top;
+        }
+
+        /// <summary>Does a tap in the middle of each visible button reach that button?</summary>
+        void AuditTaps(string screen)
+        {
+            var top = TopLayer(); int n = 0; var small = new List<string>();
+            foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.None))
+            {
+                if (!b.isActiveAndEnabled || !b.interactable || b.name == "Dim" || (top != null && !b.transform.IsChildOf(top))) continue;
+                var rt = (RectTransform)b.transform; Vector2 at = TapPoint(rt);
+                if (at.x < 0 || at.y < 0 || at.x > Screen.width || at.y > Screen.height) continue;
+                var mask = b.GetComponentInParent<RectMask2D>();
+                if (mask != null && !RectTransformUtility.RectangleContainsScreenPoint(mask.rectTransform, at, CanvasCam(rt))) continue;
+                n++;
+                var got = TapTarget(at, out _);
+                if (got == b.gameObject) tapsOk++;
+                else { tapsDead++; report.Add($"DEAD BUTTON {screen}/{b.name}: the tap lands on {(got == null ? "nothing" : got.name)}"); }
+                if (Mathf.Min(rt.rect.width, rt.rect.height) < 110f) small.Add($"{b.name} {rt.rect.width:0}x{rt.rect.height:0}");
+            }
+            if (top != null)
+            {
+                // a tap on the card itself, away from its buttons, must not close it
+                var card = top.Find("Panel") as RectTransform;
+                if (card != null) { var got = TapTarget(TapPoint(card) + new Vector2(0, 0), out _); if (got != null && got.name == "Dim") { tapsDead++; report.Add($"DEAD CARD {screen}: a tap on the card closes it"); } }
+            }
+            report.Add($"taps {screen}: {n} buttons" + (small.Count > 0 ? ", under 110 units: " + string.Join(", ", small) : ""));
+        }
+
+        bool Tap(string name)
+        {
+            var top = TopLayer();
+            foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.None))
+            {
+                if (b.name != name || (top != null && !b.transform.IsChildOf(top))) continue;
+                var got = TapTarget(TapPoint((RectTransform)b.transform), out var e);
+                if (got != b.gameObject) { report.Add($"TAP MISSED {name}: landed on {(got == null ? "nothing" : got.name)}"); return false; }
+                UnityEngine.EventSystems.ExecuteEvents.Execute(got, e, UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler); return true;
+            }
+            report.Add("TAP: no button " + name); return false;
+        }
+
+        IEnumerator TapsRun()
+        {
+            object Call(string m, params object[] a) => typeof(ThudGame).GetMethod(m, Priv).Invoke(game, a);
+            WaitForSeconds w = new WaitForSeconds(0.35f); bool ok;
+            foreach (var id in MapManager.Ids) Progress.Unlock(id);
+            yield return new WaitForSeconds(6.5f);
+            foreach (Cat c in System.Enum.GetValues(typeof(Cat))) { ShowTab(c); yield return w; AuditTaps("tray " + c); }
+            for (int i = 1; i <= MapManager.Ids.Length; i++)
+            {
+                string id = MapManager.Ids[i % MapManager.Ids.Length];
+                Call("ShowMaps"); yield return w; if (i == 1) AuditTaps("maps");
+                Tap("Map_" + id); yield return new WaitForSeconds(1f);
+                ok = MapManager.Instance.Current.id == id; report.Add($"tap map {id}: {(ok ? "ok" : "FAILED, still " + MapManager.Instance.Current.id)}"); if (!ok) tapsDead++;
+                report.Add($"  draw: {UnityEditor.UnityStats.batches} batches, {UnityEditor.UnityStats.setPassCalls} set-pass, {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityEditor.UnityStats.shadowCasters} shadow casters"); Shot("taps_map_" + id);
+            }
+            var by = new Dictionary<string, (int r, int m, int s)>();
+            foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                string k = r.transform.root.name + (r.transform.root.name.StartsWith("Map_") ? "" : "/" + r.GetType().Name); by.TryGetValue(k, out var v);
+                by[k] = (v.r + 1, v.m + r.sharedMaterials.Length, v.s + (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off ? 1 : 0));
+            }
+            report.Add("renderers: " + string.Join("; ", by.OrderByDescending(k => k.Value.m).Take(14).Select(k => $"{k.Key} {k.Value.r} ({k.Value.m} materials, {k.Value.s} shadow)")));
+            var rig = CameraRig.Instance; Vector3 toCam = Flat(rig.transform.position - HeroPos);
+            rig.SetScenery(new[] { new Bounds(new Vector3(HeroPos.x, 0.5f, HeroPos.z) + toCam * 1.6f, new Vector3(1.2f, 1f, 1.2f)) });
+            yield return new WaitForSeconds(1.8f); float up = rig.Lift; rig.SetScenery(new Bounds[0]); yield return new WaitForSeconds(2.5f);
+            ok = up > 5f && rig.Lift < 1f; report.Add($"bush in front of Thud: camera rises {up:F0} degrees, then back to {rig.Lift:F1}: {(ok ? "ok" : "FAILED")}");
+            Settings.OpenSkins(); yield return w; AuditTaps("skins"); Tap("Skin2"); yield return w;
+            ok = Skins.Current == 2; report.Add("tap skin 2: " + (ok ? "ok" : "FAILED")); if (!ok) tapsDead++; Skins.Apply(Targets.Hero, 0);
+            Settings.OpenSkins(); yield return w; Tap("Skin8"); yield return w; AuditTaps("skin offer"); Call("Back"); yield return w;
+            Call("ShowMenu"); yield return w; AuditTaps("menu"); Tap("Button_SAVE SCENE"); yield return w; AuditTaps("save"); Call("Back"); yield return w;
+            Call("ShowMenu"); yield return w; Tap("Button_LOAD SCENE"); yield return w; AuditTaps("load"); Call("Back"); yield return w;
+            Settings.AskReview(FindFirstObjectByType<ItemBar>().canvas); yield return w; AuditTaps("review"); Call("Back"); yield return w;
+            var goals = FindFirstObjectByType<Goals>(); goals.StartNext(); yield return w; AuditTaps("goal"); goals.Stop(false); yield return w;
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) report.Add($"canvas {c.name} {((RectTransform)c.transform).rect.size} scale {c.scaleFactor:F2}");
+            report.Add($"TAPS: {tapsOk} reach their button, {tapsDead} do not");
         }
 
         /// <summary>The map picker's four pictures: the map with Thud in it, as the player sees it.</summary>

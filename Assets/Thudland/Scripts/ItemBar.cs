@@ -32,7 +32,7 @@ namespace Vibeskill.Thudland
                 float x = -508f + new[] { 0f, 186f, 406f, 592f, 778f }[i] + w / 2f;
                 var tab = UiKit.Rect("Tab_" + c, t, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(x, -58), new Vector2(w, 84));
                 var tabFace = UiKit.Rect("Face", tab, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                var face = tabFace.gameObject.AddComponent<Image>(); face.sprite = UiKit.Fill; face.type = Image.Type.Sliced; face.color = UiKit.Cream;
+                var face = tabFace.gameObject.AddComponent<Image>(); face.sprite = UiKit.Fill; face.type = Image.Type.Sliced; face.color = UiKit.Cream; face.raycastPadding = new Vector4(-5f, -10f, -5f, -34f);    // taps count a little outside the pill: 48 dp tall
                 var stroke = UiKit.Rect("Stroke", tabFace, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 var si = stroke.gameObject.AddComponent<Image>(); si.sprite = UiKit.Ring; si.type = Image.Type.Sliced; si.color = UiKit.Navy; si.raycastTarget = false;
                 UiKit.Label(tabFace, Catalog.Label(c), UiKit.Display, 26, UiKit.Navy, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);

@@ -12,6 +12,7 @@ namespace Vibeskill.Thudland
         public Color keyColor = new Color(1f, 0.93f, 0.84f);
         public float keyIntensity = 1.35f;
         public string weather = "clear";
+        public Bounds[] lowScenery = System.Array.Empty<Bounds>();   // see CameraRig.SetScenery
         [TextArea] public string defaults = "";      // "id:x,z,yaw;id:x,z,yaw"
     }
 }

@@ -20,7 +20,14 @@ namespace Vibeskill.Thudland
             urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (urp == null) { enabled = false; return; }
             baseDistance = urp.shadowDistance;
-            Apply(Mathf.Clamp(PlayerPrefs.GetInt(Key, 0), 0, Last));
+            Apply(Mathf.Clamp(PlayerPrefs.GetInt(Key, Guess()), 0, Last));
+        }
+
+        /// <summary>First start: little memory or few cores begin one or two levels down instead of stuttering first.</summary>
+        static int Guess()
+        {
+            int ram = SystemInfo.systemMemorySize, cores = SystemInfo.processorCount;
+            return ram < 3300 || cores < 6 ? 2 : ram < 5000 ? 1 : 0;
         }
 
         void Update()
@@ -32,7 +39,7 @@ namespace Vibeskill.Thudland
             if (time < Window) return;
             float fps = frames / time; time = 0f; frames = 0;
             if (fps >= LowFps || Level == Last) { wait = ++good > 3 ? 20f : 0.5f; return; }
-            good = 0; wait = 2f; Apply(Level + 1);
+            good = 0; wait = 2f; Apply(Mathf.Min(Last, Level + (fps < 28f ? 2 : 1)));
             PlayerPrefs.SetInt(Key, Level); PlayerPrefs.Save();
             Debug.Log($"[Thudland] quality level {Level} (was {fps:F0} fps)");
         }

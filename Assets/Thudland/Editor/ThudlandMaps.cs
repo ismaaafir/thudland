@@ -257,9 +257,62 @@ namespace Vibeskill.Thudland.EditorTools
                     break;
             }
             Bounds();
+            info.lowScenery = LowScenery();
+            Merge(id);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, MapsDir + "/" + id + ".prefab");
             Object.DestroyImmediate(root.gameObject);
             return prefab;
+        }
+
+        /// <summary>Bushes and other knee-to-head-high pieces without a collider: the camera rises over these when they hide Thud.</summary>
+        static Bounds[] LowScenery()
+        {
+            var list = new List<Bounds>();
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
+            {
+                var b = r.bounds;
+                if (r.GetComponent<Collider>() != null || b.size.y < 0.5f || b.size.y > 3f || b.size.x > 5f || b.size.z > 5f) continue;
+                b.size *= 0.8f; list.Add(b);
+            }
+            return list.ToArray();
+        }
+
+        /// <summary>Draws the scenery in a few big pieces instead of hundreds: everything that shares a material becomes one mesh
+        /// (inside the play area and outside it apart, so the outside is skipped by the shadow pass when it is out of range).
+        /// Colliders stay on the original objects. The only lights are directional, so no per-object light limit is hit.</summary>
+        static void Merge(string id)
+        {
+            var groups = new Dictionary<(Material, bool), List<CombineInstance>>();
+            int before = 0;
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
+            {
+                var mf = r.GetComponent<MeshFilter>(); if (mf == null || mf.sharedMesh == null || r.name == "Ground" || r.name == "PlayFloor") continue;
+                var c = r.bounds.center; bool outside = Mathf.Abs(c.x) > Half + 1f || Mathf.Abs(c.z) > Half + 1f;
+                var mats = r.sharedMaterials;
+                for (int s = 0; s < mf.sharedMesh.subMeshCount; s++)
+                {
+                    var mat = mats[Mathf.Min(s, mats.Length - 1)]; if (mat == null) continue;
+                    if (!groups.TryGetValue((mat, outside), out var l)) groups[(mat, outside)] = l = new List<CombineInstance>();
+                    l.Add(new CombineInstance { mesh = mf.sharedMesh, subMeshIndex = s, transform = r.localToWorldMatrix }); before++;
+                }
+                Object.DestroyImmediate(r); Object.DestroyImmediate(mf);
+            }
+            string path = MapsDir + "/" + id + "_art.asset"; AssetDatabase.DeleteAsset(path);
+            MapInfo holder = root.GetComponent<MapInfo>(); bool first = true; int after = 0;
+            var art = new GameObject("Art").transform; art.SetParent(root, false);
+            foreach (var kv in groups)
+            {
+                var mesh = new Mesh { name = kv.Key.Item1.name + (kv.Key.Item2 ? "_out" : "_in"), indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mesh.CombineMeshes(kv.Value.ToArray(), true, true, false);
+                if (mesh.vertexCount < 65000) { var tri = mesh.triangles; mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt16; mesh.triangles = tri; }
+                mesh.colors = null; mesh.uv2 = null; mesh.RecalculateBounds(); MeshUtility.Optimize(mesh);
+                if (first) { AssetDatabase.CreateAsset(mesh, path); first = false; } else AssetDatabase.AddObjectToAsset(mesh, path);
+                var so = new SerializedObject(mesh); var rd = so.FindProperty("m_IsReadable"); if (rd != null) { rd.boolValue = false; so.ApplyModifiedPropertiesWithoutUndo(); }
+                var go = new GameObject(mesh.name, typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(art, false); go.isStatic = true;
+                go.GetComponent<MeshFilter>().sharedMesh = mesh; go.GetComponent<MeshRenderer>().sharedMaterial = kv.Key.Item1; after++;
+            }
+            AssetDatabase.SaveAssets();
+            Log.Append($"{id}: {before} pieces drawn as {after}, {holder.lowScenery.Length} low; ");
         }
 
         /// <summary>Picker card: a 512x384 render of the map from the starting camera angle, raised.</summary>
