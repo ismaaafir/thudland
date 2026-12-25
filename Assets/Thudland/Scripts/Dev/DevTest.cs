@@ -493,6 +493,7 @@ namespace Vibeskill.Thudland
             report.Add($"skins: {Skins.All.Length}, unlocked with 5 stars: {unlocked} (expect 6 free + 2)");
             Settings.OpenSkins?.Invoke(); yield return new WaitForSeconds(0.5f); Shot("skins_picker");
             var picker = GameObject.Find("Skins"); if (picker != null) Destroy(picker);
+            for (int i = 1; i < 10; i++) { Skins.Apply(Targets.Hero, i); yield return new WaitForSeconds(0.25f); Shot($"skinplay_{i:00}"); }      // from the play camera: are the eyes in view?
             var rig = CameraRig.Instance; float d0 = rig.distance, p0 = rig.pitch, y0 = rig.yaw; rig.distance = 3.4f; rig.pitch = 10f;
             report.Add($"hero frozen at spawn: {Targets.Hero.Frozen}");   // the suite runs before any throw: Thud still stands at spawn
             foreach (int i in new[] { 1, 2, 3, 5, 6, 7, 8, 9, 14 })

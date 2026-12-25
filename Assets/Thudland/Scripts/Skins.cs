@@ -55,7 +55,10 @@ namespace Vibeskill.Thudland
                     if (prefab != null)
                     {
                         var h = Object.Instantiate(prefab, head, false); h.name = "Hat";
-                        h.transform.localPosition = Vector3.zero; h.transform.localRotation = Quaternion.identity;
+                        // peaked hats sit tipped back round the middle of the head: the play camera looks down on Thud and a level peak hides his eyes
+                        var tip = Quaternion.AngleAxis(skin.hat == "hat_cap" ? -14f : skin.hat == "hat_cowboy" ? -13f : skin.hat == "hat_tophat" ? -5f : 0f, Vector3.right);
+                        var mf = head.GetComponent<MeshFilter>(); Vector3 mid = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.center : Vector3.zero;
+                        h.transform.localPosition = mid - tip * mid; h.transform.localRotation = tip;
                         foreach (var c in h.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
                     }
                 }
