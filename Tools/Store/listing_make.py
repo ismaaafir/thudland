@@ -58,7 +58,7 @@ L["es-419"] = ("Parque ragdoll sin conexión: agarra, gira y lanza a Thud a 4 de
 AGARRA. GIRA. LANZA.
 Pon un dedo sobre Thud y arrastra. Se tambalea, se balancea y da vueltas con física ragdoll de verdad, y vuela por el mapa en cuanto lo sueltas. Después se levanta solo y te mira, listo para el siguiente lanzamiento.
 
-Thudland es un juego de física ragdoll hecho para experimentar, un ragdoll playground de bolsillo. Hay 34 cosas en la bandeja y caben hasta 60 en un mapa: mezcla armas, animales, vehículos y desastres en un mismo mapa y mira qué le pasa a Thud.
+Thudland es un juego de física ragdoll hecho para experimentar, un parque ragdoll de bolsillo. Hay 34 cosas en la bandeja y caben hasta 60 en un mapa: mezcla armas, animales, vehículos y desastres en un mismo mapa y mira qué le pasa a Thud.
 
 CUATRO DESASTRES LOCOS
 • Un tornado que se traga todo lo que tiene cerca
@@ -74,10 +74,10 @@ ANIMALES Y VEHÍCULOS
 • Sube a Thud a un kart, un monster truck o un carrito cohete y estréllalo
 
 CUATRO MAPAS, DE DÍA O DE NOCHE
-Parque de juguetes, granja, pueblo playero y pueblo nevado. Mira cómo cae el sol, juega bajo la luna y activa la lluvia o la nieve cuando quieras.
+Parque de juguetes, granja, pueblo playero y pueblo nevado. Cada mapa tiene su propio escenario para estrellarse: columpios y un tobogán, un granero y un tractor, casetas de playa, muñecos de nieve. Mira cómo cae el sol, juega bajo la luna y activa la lluvia o la nieve cuando quieras.
 
 ARMA UNA ESCENA Y DESTRÚYELA
-12 objetos para jugar: alinea fichas de dominó, apila cajas y pacas de heno, agrega una rampa, un trampolín y un blanco. Guarda la escena y vuelve a cargarla después.
+12 objetos para jugar: alinea fichas de dominó, apila cajas y pacas de heno, agrega una rampa, un trampolín y un blanco. Guarda hasta tres escenas, carga una más tarde y destrózala otra vez. Toca reiniciar y Thud vuelve a estar de pie; toca limpiar y el mapa queda vacío para la próxima idea.
 
 5 DESAFÍOS QUE SE TURNAN
 Lanza a Thud a lo más alto, dale al blanco, tira el dominó, derriba la torre y mándalo lo más lejos que puedas. Gánale al reloj para conseguir estrellas.
@@ -105,13 +105,13 @@ Los textos dentro del juego están en inglés.
 
 Thud es un muñeco de vinilo suave con articulaciones esféricas y una cara grande, hecho para salir volando por su propio parque de juegos.
 
-Si te gustan los juegos de ragdoll, los simuladores de física y los juegos sin internet para partidas cortas, Thudland es para ti.""")
+Si te gustan los juegos de ragdoll, los simuladores de física y los juegos sin internet para partidas cortas, Thudland es para ti. Primero lanza, después pregunta.""")
 L["pt-BR"] = ("Parquinho ragdoll offline: agarre, gire e arremesse o Thud em 4 desastres", """Thudland é um ragdoll sandbox em 3D: agarre o Thud, gire ele no ar e solte. Física molenga, quatro desastres malucos, animais, veículos e quatro mapas, tudo offline.
 
 AGARRE. GIRE. ARREMESSE.
 Coloque um dedo no Thud e arraste. Ele balança, gira e rodopia com física ragdoll de verdade e sai voando pelo mapa assim que você solta. Depois ele se levanta sozinho e olha para você, pronto para o próximo arremesso.
 
-Thudland é um jogo de física ragdoll feito para experimentos, um ragdoll playground de bolso. São 34 coisas na bandeja e cabem até 60 em um mapa: misture armas, animais, veículos e desastres no mesmo mapa e veja o que acontece com o Thud.
+Thudland é um jogo de física ragdoll feito para experimentos, um parquinho ragdoll de bolso. São 34 coisas na bandeja e cabem até 60 em um mapa: misture armas, animais, veículos e desastres no mesmo mapa e veja o que acontece com o Thud.
 
 QUATRO DESASTRES MALUCOS
 • Um tornado que suga tudo o que está por perto
@@ -127,10 +127,10 @@ ANIMAIS E VEÍCULOS
 • Coloque o Thud num kart, num monster truck ou num carrinho-foguete e bata com tudo
 
 QUATRO MAPAS, DE DIA OU DE NOITE
-Parque de brinquedos, fazenda, cidade praiana e cidade nevada. Veja o sol se pôr, jogue sob a lua e ligue a chuva ou a neve quando quiser.
+Parque de brinquedos, fazenda, cidade praiana e cidade nevada. Cada mapa tem seu próprio cenário para bater: balanço e escorregador, celeiro e trator, cabanas de praia, bonecos de neve. Veja o sol se pôr, jogue sob a lua e ligue a chuva ou a neve quando quiser.
 
 MONTE UMA CENA E DESTRUA
-12 objetos para brincar: alinhe dominós, empilhe caixas e fardos de feno, coloque uma rampa, um trampolim e um alvo. Salve a cena e carregue de novo depois.
+12 objetos para brincar: alinhe dominós, empilhe caixas e fardos de feno, coloque uma rampa, um trampolim e um alvo. Salve até três cenas, carregue uma depois e destrua tudo de novo. Toque em reiniciar e o Thud volta a ficar de pé; toque em limpar e o mapa fica vazio para a próxima ideia.
 
 5 DESAFIOS QUE SE REVEZAM
 Jogue o Thud lá no alto, acerte o alvo, derrube os dominós, derrube a torre e mande ele o mais longe que conseguir. Vença o relógio para ganhar estrelas.
@@ -158,13 +158,13 @@ Os textos dentro do jogo estão em inglês.
 
 Thud é um boneco de vinil macio com articulações esféricas e um rosto grande, feito para ser arremessado pelo seu próprio parquinho.
 
-Se você gosta de jogos de ragdoll, simuladores de física e jogos offline para partidas curtas, o Thudland é para você.""")
+Se você gosta de jogos de ragdoll, simuladores de física e jogos offline para partidas curtas, o Thudland é para você. Primeiro arremesse, depois pergunte.""")
 L["fr-FR"] = ("Bac à sable ragdoll hors ligne : attrape, balance et lance Thud au chaos", """Thudland est un ragdoll sandbox en 3D : attrape Thud, fais-le tournoyer et lâche-le. Physique toute molle, quatre désastres délirants, des animaux, des véhicules et quatre cartes. Tout se joue hors ligne.
 
 ATTRAPE. BALANCE. LANCE.
 Pose un doigt sur Thud et fais glisser. Il ballotte, se balance et tournoie avec une vraie physique ragdoll, puis s'envole à travers la carte dès que tu le lâches. Ensuite il se relève tout seul et te regarde, prêt pour le prochain lancer.
 
-Thudland est un jeu de physique ragdoll fait pour expérimenter, un ragdoll playground de poche. 34 choses dans la barre, jusqu'à 60 sur une carte : mélange armes, animaux, véhicules et désastres sur une même carte et regarde ce qui arrive à Thud.
+Thudland est un jeu de physique ragdoll fait pour expérimenter, un bac à sable ragdoll de poche. 34 choses dans la barre, jusqu'à 60 sur une carte : mélange armes, animaux, véhicules et désastres sur une même carte et regarde ce qui arrive à Thud.
 
 QUATRE DÉSASTRES DÉLIRANTS
 • Une tornade qui aspire tout ce qui passe à sa portée
@@ -180,10 +180,10 @@ ANIMAUX ET VÉHICULES
 • Installe Thud dans un kart, un monster truck ou un chariot-fusée et fonce dans le décor
 
 QUATRE CARTES, DE JOUR COMME DE NUIT
-Parc à jouets, ferme, ville de plage et ville enneigée. Regarde le soleil se coucher, joue sous la lune et déclenche la pluie ou la neige quand tu veux.
+Parc à jouets, ferme, ville de plage et ville enneigée. Chaque carte a son décor à percuter : une balançoire et un toboggan, une grange et un tracteur, des cabines de plage, des bonshommes de neige. Regarde le soleil se coucher, joue sous la lune et déclenche la pluie ou la neige quand tu veux.
 
 CONSTRUIS UNE SCÈNE, PUIS CASSE-LA
-12 objets pour t'amuser : aligne des dominos, empile des caisses et des bottes de foin, ajoute une rampe, un trampoline et une cible. Sauvegarde la scène et recharge-la plus tard.
+12 objets pour t'amuser : aligne des dominos, empile des caisses et des bottes de foin, ajoute une rampe, un trampoline et une cible. Sauvegarde jusqu'à trois scènes, recharge-en une plus tard et casse tout à nouveau. Touche réinitialiser et Thud est de nouveau debout ; touche effacer et la carte est vide pour ta prochaine idée.
 
 5 DÉFIS À TOUR DE RÔLE
 Envoie Thud tout en haut, touche la cible, fais tomber les dominos, renverse la tour et lance-le le plus loin possible. Bats le chrono pour gagner des étoiles.
@@ -211,13 +211,13 @@ Les textes du jeu sont en anglais.
 
 Thud est un jouet en vinyle tout doux avec des articulations à rotule et un grand visage, conçu pour voler à travers son propre terrain de jeu.
 
-Si tu aimes les jeux de ragdoll, les simulateurs de physique et les jeux hors ligne pour des parties courtes, Thudland est fait pour toi.""")
+Si tu aimes les jeux de ragdoll, les simulateurs de physique et les jeux hors ligne pour des parties courtes, Thudland est fait pour toi. Lance d'abord, pose les questions après.""")
 L["id"] = ("Taman ragdoll offline: pegang, ayun, dan lempar Thud ke 4 bencana gila", """Thudland adalah ragdoll sandbox 3D: pegang Thud, ayunkan dia, lalu lepaskan. Fisika yang lentur, empat bencana gila, hewan, kendaraan, dan empat peta. Semuanya bisa dimainkan offline.
 
 PEGANG. AYUN. LEMPAR.
 Taruh satu jari di Thud lalu tarik. Dia terkulai, berayun, dan berputar dengan fisika ragdoll sungguhan, lalu terbang melintasi peta begitu kamu melepaskannya. Setelah itu dia bangun sendiri dan menatapmu, siap dilempar lagi.
 
-Thudland adalah game fisika ragdoll untuk bereksperimen, sebuah ragdoll playground di sakumu. Ada 34 benda di baki dan sampai 60 muat di satu peta: gabungkan senjata, hewan, kendaraan, dan bencana di satu peta, lalu lihat apa yang terjadi pada Thud.
+Thudland adalah game fisika ragdoll untuk bereksperimen, taman bermain ragdoll di sakumu. Ada 34 benda di baki dan sampai 60 muat di satu peta: gabungkan senjata, hewan, kendaraan, dan bencana di satu peta, lalu lihat apa yang terjadi pada Thud.
 
 EMPAT BENCANA GILA
 • Tornado yang menyedot semua yang ada di dekatnya
@@ -233,10 +233,10 @@ HEWAN DAN KENDARAAN
 • Dudukkan Thud di gokart, monster truck, atau mobil roket, lalu tabrakkan
 
 EMPAT PETA, SIANG ATAU MALAM
-Taman Mainan, Peternakan, Kota Pantai, dan Kota Salju. Lihat matahari terbenam, main di bawah bulan, dan nyalakan hujan atau salju kapan saja.
+Taman Mainan, Peternakan, Kota Pantai, dan Kota Salju. Tiap peta punya benda sendiri untuk ditabrak: ayunan dan perosotan, lumbung dan traktor, pondok pantai, manusia salju. Lihat matahari terbenam, main di bawah bulan, dan nyalakan hujan atau salju kapan saja.
 
 BANGUN ADEGAN, LALU HANCURKAN
-12 benda untuk dimainkan: susun domino, tumpuk peti dan jerami, tambahkan ramp, trampolin, dan papan target. Simpan adegannya dan buka lagi nanti.
+12 benda untuk dimainkan: susun domino, tumpuk peti dan jerami, tambahkan ramp, trampolin, dan papan target. Simpan sampai tiga adegan, buka salah satunya nanti, lalu hancurkan lagi. Ketuk reset dan Thud berdiri lagi; ketuk bersihkan dan peta kosong untuk ide berikutnya.
 
 5 TANTANGAN BERGILIR
 Lempar Thud setinggi mungkin, kenai target, robohkan domino, runtuhkan menara, dan lontarkan dia sejauh mungkin. Kalahkan waktu untuk mendapat bintang.
@@ -264,13 +264,13 @@ Teks di dalam game berbahasa Inggris.
 
 Thud adalah mainan vinyl lembut dengan sendi bola dan wajah besar, dibuat untuk dilempar ke seluruh taman bermainnya sendiri.
 
-Kalau kamu suka game ragdoll, simulator fisika, dan game offline untuk main sebentar, Thudland cocok untukmu.""")
+Kalau kamu suka game ragdoll, simulator fisika, dan game offline untuk main sebentar, Thudland cocok untukmu. Lempar dulu, tanya belakangan.""")
 L["th"] = ("สนามเล่น ragdoll ออฟไลน์: จับ เหวี่ยง โยน Thud ใส่ภัยพิบัติ 4 แบบ", """Thudland คือเกม ragdoll sandbox แบบ 3D: จับ Thud เหวี่ยงไปมา แล้วปล่อยมือ ฟิสิกส์ตัวอ่อนปวกเปียก ภัยพิบัติสุดป่วนสี่แบบ สัตว์ ยานพาหนะ และแผนที่สี่แบบ เล่นออฟไลน์ได้ทั้งหมด
 
 จับ เหวี่ยง โยน
 วางนิ้วบน Thud แล้วลาก เขาจะห้อยต่องแต่ง แกว่ง และหมุนด้วยฟิสิกส์ ragdoll ของจริง แล้วลอยข้ามแผนที่ทันทีที่คุณปล่อยมือ จากนั้นเขาจะลุกขึ้นยืนเองและหันมามองคุณ พร้อมสำหรับการโยนครั้งต่อไป
 
-Thudland คือเกมฟิสิกส์ ragdoll สำหรับการทดลอง เป็น ragdoll playground ในมือคุณ มีของในถาด 34 อย่าง และวางในแผนที่เดียวได้ถึง 60 ชิ้น: ผสมอาวุธ สัตว์ ยานพาหนะ และภัยพิบัติไว้ในแผนที่เดียวกัน แล้วดูว่าจะเกิดอะไรขึ้นกับ Thud
+Thudland คือเกมฟิสิกส์ ragdoll สำหรับการทดลอง เป็นสนามเล่น ragdoll ในมือคุณ มีของในถาด 34 อย่าง และวางในแผนที่เดียวได้ถึง 60 ชิ้น: ผสมอาวุธ สัตว์ ยานพาหนะ และภัยพิบัติไว้ในแผนที่เดียวกัน แล้วดูว่าจะเกิดอะไรขึ้นกับ Thud
 
 ภัยพิบัติสุดป่วนสี่แบบ
 • พายุทอร์นาโดที่ดูดทุกอย่างที่อยู่ใกล้
@@ -286,10 +286,10 @@ Thudland คือเกมฟิสิกส์ ragdoll สำหรับก�
 • ให้ Thud ขับโกคาร์ต รถมอนสเตอร์ทรัค หรือรถจรวด แล้วชนให้กระจาย
 
 แผนที่สี่แบบ กลางวันหรือกลางคืน
-สวนของเล่น ฟาร์ม เมืองชายหาด และเมืองหิมะ ดูพระอาทิตย์ตก เล่นใต้แสงจันทร์ และเปิดฝนหรือหิมะได้ทุกเมื่อ
+สวนของเล่น ฟาร์ม เมืองชายหาด และเมืองหิมะ แต่ละแผนที่มีฉากให้ชนไม่ซ้ำกัน: ชิงช้ากับสไลเดอร์ โรงนากับรถแทรกเตอร์ กระท่อมริมหาด ตุ๊กตาหิมะ ดูพระอาทิตย์ตก เล่นใต้แสงจันทร์ และเปิดฝนหรือหิมะได้ทุกเมื่อ
 
 สร้างฉาก แล้วทำลายมัน
-ของเล่นประกอบฉาก 12 ชิ้น: เรียงโดมิโน ซ้อนลังและก้อนฟาง เพิ่มทางลาด แทรมโพลีน และเป้า บันทึกฉาก แล้วเปิดเล่นอีกครั้งภายหลัง
+ของเล่นประกอบฉาก 12 ชิ้น: เรียงโดมิโน ซ้อนลังและก้อนฟาง เพิ่มทางลาด แทรมโพลีน และเป้า บันทึกได้สูงสุดสามฉาก เปิดฉากเดิมทีหลังแล้วพังมันอีกรอบ แตะรีเซ็ตแล้ว Thud จะกลับมายืน แตะล้างแล้วแผนที่จะว่างสำหรับไอเดียต่อไป
 
 5 ภารกิจสลับกันไป
 เหวี่ยง Thud ให้สูงลิ่ว ปาให้โดนเป้า ล้มโดมิโน พังหอคอย และโยนเขาให้ไกลที่สุด ทำให้ทันเวลาเพื่อรับดาว
@@ -317,13 +317,13 @@ Thudland คือเกมฟิสิกส์ ragdoll สำหรับก�
 
 Thud คือของเล่นไวนิลนุ่ม ๆ ที่มีข้อต่อแบบลูกบอลและใบหน้าใหญ่ ถูกสร้างมาเพื่อโดนโยนไปทั่วสนามเด็กเล่นของเขาเอง
 
-ถ้าคุณชอบเกม ragdoll เกมจำลองฟิสิกส์ และเกมออฟไลน์ที่เล่นได้ในไม่กี่นาที Thudland เหมาะกับคุณ""")
+ถ้าคุณชอบเกม ragdoll เกมจำลองฟิสิกส์ และเกมออฟไลน์ที่เล่นได้ในไม่กี่นาที Thudland เหมาะกับคุณ โยนก่อน แล้วค่อยถามทีหลัง""")
 L["vi"] = ("Sân chơi ragdoll offline: nắm, vung và ném Thud vào 4 thảm họa điên rồ", """Thudland là game ragdoll sandbox 3D: nắm lấy Thud, vung cậu ấy thật mạnh rồi thả tay. Vật lý ragdoll mềm dẻo, bốn thảm họa điên rồ, động vật, xe cộ và bốn bản đồ, chơi hoàn toàn offline.
 
 NẮM. VUNG. NÉM.
 Đặt một ngón tay lên Thud và kéo. Cậu ấy lắc lư, đung đưa và xoay tròn với vật lý ragdoll thật, rồi bay vút qua bản đồ ngay khi bạn thả tay. Sau đó cậu ấy tự đứng dậy và nhìn bạn, sẵn sàng cho cú ném tiếp theo.
 
-Thudland là game vật lý ragdoll để thỏa sức thí nghiệm, một ragdoll playground trong túi bạn. Có 34 món trong khay và tối đa 60 món trên một bản đồ: kết hợp vũ khí, động vật, xe cộ và thảm họa trên cùng một bản đồ rồi xem chuyện gì xảy ra với Thud.
+Thudland là game vật lý ragdoll để thỏa sức thí nghiệm, một sân chơi ragdoll trong túi bạn. Có 34 món trong khay và tối đa 60 món trên một bản đồ: kết hợp vũ khí, động vật, xe cộ và thảm họa trên cùng một bản đồ rồi xem chuyện gì xảy ra với Thud.
 
 BỐN THẢM HỌA ĐIÊN RỒ
 • Lốc xoáy cuốn bay mọi thứ ở gần
@@ -339,10 +339,10 @@ Găng lò xo, búa kêu chít chít, chùy gà, bom tiệc tùng, đại bác ho
 • Cho Thud ngồi xe go-kart, xe tải quái vật hoặc xe tên lửa rồi đâm thật đã
 
 BỐN BẢN ĐỒ, NGÀY HOẶC ĐÊM
-Công viên đồ chơi, nông trại, thị trấn biển và thị trấn tuyết. Ngắm mặt trời lặn, chơi dưới ánh trăng và bật mưa hoặc tuyết bất cứ lúc nào.
+Công viên đồ chơi, nông trại, thị trấn biển và thị trấn tuyết. Mỗi bản đồ có cảnh vật riêng để đâm vào: xích đu và cầu trượt, nhà kho và máy kéo, chòi bãi biển, người tuyết. Ngắm mặt trời lặn, chơi dưới ánh trăng và bật mưa hoặc tuyết bất cứ lúc nào.
 
 DỰNG CẢNH RỒI PHÁ TAN
-12 đạo cụ để chơi: xếp domino, chồng thùng gỗ và kiện rơm, thêm dốc, bạt nhún và bia ngắm. Lưu cảnh và mở lại sau.
+12 đạo cụ để chơi: xếp domino, chồng thùng gỗ và kiện rơm, thêm dốc, bạt nhún và bia ngắm. Lưu tối đa ba cảnh, mở lại một cảnh sau đó rồi phá tan lần nữa. Chạm đặt lại là Thud đứng dậy; chạm xóa là bản đồ trống cho ý tưởng tiếp theo.
 
 5 THỬ THÁCH LUÂN PHIÊN
 Tung Thud lên thật cao, ném trúng bia, làm đổ domino, đánh sập tháp và phóng cậu ấy đi xa nhất có thể. Thắng đồng hồ để nhận sao.
@@ -370,7 +370,7 @@ Chữ trong game là tiếng Anh.
 
 Thud là một món đồ chơi vinyl mềm có khớp cầu và khuôn mặt to, sinh ra để bị ném khắp sân chơi của riêng mình.
 
-Nếu bạn thích game ragdoll, game mô phỏng vật lý và game offline chơi nhanh vài phút, Thudland dành cho bạn.""")
+Nếu bạn thích game ragdoll, game mô phỏng vật lý và game offline chơi nhanh vài phút, Thudland dành cho bạn. Ném trước, hỏi sau.""")
 for k, (s, f) in L.items():
     assert len(T) <= 30 and len(s) <= 80 and len(f) <= 4000, (k, len(s), len(f))
     json.dump({"locale": k, "title": T, "short": s, "full": f, "version": "1.0"}, open(f"{out}/{k}.json", "w"), ensure_ascii=False, indent=1)
