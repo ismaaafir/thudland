@@ -1,6 +1,7 @@
 // Thudland — keeps the game smooth on weak phones. While the player is in the sandbox the frame rate is measured in
 // short windows; when it stays low the picture steps down one level (post effects, then resolution and edge
-// smoothing, then shadows) and that level is remembered. The last level swaps live shadows for a soft spot under Thud. Nothing in the game itself changes. Editor: does nothing.
+// smoothing, then shadows) and that level is remembered. The last level swaps live shadows for soft spots on the ground. Nothing in the game itself changes. Editor: does nothing.
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -64,8 +65,26 @@ namespace Vibeskill.Thudland
             Debug.Log($"[Thudland] quality level {Level} (was {fps:F0} fps)");
         }
 
-        Transform spot; Material spotMat;
-        void MakeSpot()
+        // last level: soft round spots stand in for shadows, under Thud and under every loose thing (they share one sprite and one material)
+        const int MaxSpots = 28;
+        struct Caster { public Rigidbody rb; public float size, rest, due; }
+        readonly List<SpriteRenderer> spots = new List<SpriteRenderer>(); readonly Dictionary<Item, Caster> casters = new Dictionary<Item, Caster>();
+        Sprite spotSprite; int used; float sweep;
+
+        void Spot(Vector3 at, float size, float high)
+        {
+            if (used >= MaxSpots) return;
+            if (used == spots.Count)
+            {
+                var go = new GameObject("Spot", typeof(SpriteRenderer)); go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                var n = go.GetComponent<SpriteRenderer>(); n.sprite = spotSprite; spots.Add(n);
+            }
+            var r = spots[used++]; if (!r.gameObject.activeSelf) r.gameObject.SetActive(true);
+            r.transform.position = new Vector3(at.x, 0.035f, at.z); r.transform.localScale = Vector3.one * (size * (1f + high * 0.16f));
+            r.color = new Color(1f, 1f, 1f, Mathf.Clamp01(1f - high * 0.12f));
+        }
+
+        static Sprite SpotSprite()
         {
             const int N = 64; var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; var px = new Color32[N * N];
             for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
@@ -74,16 +93,36 @@ namespace Vibeskill.Thudland
                 px[y * N + x] = new Color32(27, 42, 74, (byte)(150f * Mathf.SmoothStep(1f, 0f, d)));
             }
             tex.SetPixels32(px); tex.Apply(false, true);
-            var go = new GameObject("ThudSpot", typeof(SpriteRenderer)); spot = go.transform; spot.rotation = Quaternion.Euler(90f, 0f, 0f);
-            var r = go.GetComponent<SpriteRenderer>(); r.sprite = Sprite.Create(tex, new Rect(0, 0, N, N), Vector2.one * 0.5f, N); spotMat = r.material;
+            return Sprite.Create(tex, new Rect(0, 0, N, N), Vector2.one * 0.5f, N);
         }
 
         void LateUpdate()
         {
-            if (spot == null || !spot.gameObject.activeSelf || Targets.Hero == null || Targets.Hero.pelvis == null) return;
-            Vector3 p = Targets.Hero.pelvis.position; float high = Mathf.Max(0f, p.y - 0.6f);
-            spot.position = new Vector3(p.x, 0.035f, p.z); spot.localScale = Vector3.one * (1.5f + high * 0.25f);
-            spotMat.color = new Color(1f, 1f, 1f, Mathf.Clamp01(1f - high * 0.12f));
+            if (Level != Last || spotSprite == null) return;
+            used = 0;
+            var hero = Targets.Hero;
+            if (hero != null && hero.pelvis != null) Spot(hero.pelvis.position, 1.5f, Mathf.Max(0f, hero.pelvis.position.y - 0.6f));
+            foreach (var it in Item.All)
+            {
+                if (it == null) continue;
+                if (!casters.TryGetValue(it, out var c)) casters[it] = c = new Caster { due = Time.time + 0.5f };      // things pop in from small: measure them full size
+                if (c.due > 0f) { if (Time.time < c.due) continue; casters[it] = c = Measure(it); }
+                if (c.rb == null || c.size <= 0f) continue;
+                Vector3 at = c.rb.worldCenterOfMass; Spot(at, c.size, Mathf.Max(0f, at.y - c.rest));
+            }
+            for (int i = used; i < spots.Count; i++) if (spots[i].gameObject.activeSelf) spots[i].gameObject.SetActive(false);
+            if (Time.unscaledTime > sweep) { sweep = Time.unscaledTime + 20f; if (casters.Count > Item.All.Count + 20) casters.Clear(); }
+        }
+
+        /// <summary>Footprint of a thing the first time it is seen (it has just been put on the ground).</summary>
+        static Caster Measure(Item it)
+        {
+            var c = new Caster { rb = it.GetComponentInChildren<Rigidbody>() }; if (c.rb == null || c.rb.isKinematic) return default;
+            Bounds b = default; bool any = false;
+            foreach (var r in it.GetComponentsInChildren<MeshRenderer>()) { if (any) b.Encapsulate(r.bounds); else { b = r.bounds; any = true; } }
+            if (!any) return default;
+            c.size = Mathf.Clamp((b.size.x + b.size.z) * 0.5f * 1.35f, 0.4f, 5f); c.rest = c.rb.worldCenterOfMass.y - b.min.y;
+            return c;
         }
 
         void Apply(int level)
@@ -97,8 +136,7 @@ namespace Vibeskill.Thudland
             urp.shadowDistance = level < 2 ? baseDistance : level == 2 ? 16f : 12f;
             urp.mainLightShadowmapResolution = level < 2 ? 2048 : 1024;
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.name == "KeyLight") l.shadows = level < 4 ? LightShadows.Soft : LightShadows.None;
-            if (level == 4 && spot == null) MakeSpot();
-            if (spot != null) spot.gameObject.SetActive(level == 4);
+            if (level == Last && spotSprite == null) spotSprite = SpotSprite();
         }
     }
 }

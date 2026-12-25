@@ -32,6 +32,7 @@ namespace Vibeskill.Thudland
         public static string Trailer() => StartSuite("trailer");          // 9:16 frames
         public static string TrailerWide() => StartSuite("trailerwide");  // 16:9 frames
         public static string Ui() => StartSuite("ui");                    // every screen, 9:16 and 20:9
+        public static string Escape() => StartSuite("escape");
         public static string Taps() => StartSuite("taps");                // presses every button the way a finger does
         public static string MapThumbs() => StartSuite("mapthumbs");      // the map picker's pictures
         public static string StoreShots() => StartSuite("storeshots");    // bursts for the store screenshots
@@ -95,6 +96,7 @@ namespace Vibeskill.Thudland
             Shot("00_sandbox");
             if (suite == "ui") yield return UiRun();
             if (suite == "all" || suite == "taps") yield return TapsRun();
+            if (suite == "all" || suite == "escape") yield return EscapeRun();
             if (suite == "mapthumbs") yield return MapThumbsRun();
             if (suite == "diag") yield return DiagRun();
             if (suite == "all" || suite == "toys") yield return ToysRun();
@@ -1334,6 +1336,30 @@ namespace Vibeskill.Thudland
             TopHud(true); SetUi(true);
             rig.distance = d0; rig.pitch = p0; rig.yaw = trailerYaw;
             PlayerPrefs.DeleteKey("unlocked"); PlayerPrefs.SetInt("review_asked", reviewAsked); PlayerPrefs.Save();
+        }
+
+        IEnumerator EscapeRun()
+        {
+            Item.ClearAll(); yield return new WaitForSeconds(0.5f);
+            foreach (var far in new[] { new Vector3(60f, 1f, 0f), new Vector3(0f, -9f, 0f), new Vector3(3f, 40f, -50f) })
+            {
+                foreach (var id in new[] { "crate", "bull", "go_kart" }) Item.Spawn(id, new Vector3(3f, 0.5f, 3f), Quaternion.identity);
+                yield return new WaitForSeconds(0.8f);
+                Vector3 move = far - HeroPos;
+                ThudGame.Shift(Targets.Hero.gameObject, move); foreach (var it in Item.All) ThudGame.Shift(it.gameObject, move);
+                yield return new WaitForSeconds(2.5f);
+                bool In(Vector3 p) => Mathf.Abs(p.x) < 18f && Mathf.Abs(p.z) < 18f && p.y > -0.3f && p.y < 6f;
+                bool h = In(HeroPos), all = Item.All.All(i => In(i.PoseRoot.position));
+                report.Add($"escape to {far}: Thud back {(h ? "ok" : "FAILED " + HeroPos)}, {Item.All.Count} things back {(all ? "ok" : "FAILED " + string.Join(" ", Item.All.Select(i => i.id + i.PoseRoot.position)))}");
+                Item.ClearAll(); yield return new WaitForSeconds(0.4f);
+            }
+            // thrown as hard as the game allows at every wall
+            foreach (var dir in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back, Vector3.up })
+            {
+                Targets.Hero.AddImpulse((dir * 45f + Vector3.up * 4f) * Targets.Hero.TotalMass); float worst = 0f;
+                for (float t = 0; t < 2.2f; t += Time.deltaTime) { worst = Mathf.Max(worst, Mathf.Abs(HeroPos.x), Mathf.Abs(HeroPos.z)); yield return null; }
+                report.Add($"45 m/s {dir}: farthest {worst:F1} m (wall at 17), peak ok {HeroPos.y > -0.3f}");
+            }
         }
 
         IEnumerator MapsRun()

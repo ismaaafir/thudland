@@ -101,7 +101,7 @@ namespace Vibeskill.Thudland
             var ray = cam.ScreenPointToRay(screen);
             if (!dragPlane.Raycast(ray, out float enter)) return;
             Vector3 p = ray.GetPoint(enter);
-            p.y = Mathf.Max(p.y, 0.15f);                       // never drag below the floor
+            p = Targets.Clamp(p); p.y = Mathf.Clamp(p.y, 0.15f, 12.5f);      // never below the floor, through a wall or the ceiling
             float dt = Mathf.Max(Time.deltaTime, 1e-3f);
             fingerVel = Vector3.Lerp(fingerVel, (p - lastAnchor) / dt, 0.35f);
             lastAnchor = p;

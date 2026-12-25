@@ -267,8 +267,42 @@ namespace Vibeskill.Thudland
             hero.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
         }
 
+        /// <summary>Safety net: whatever still gets out of the map (or under it) is put back inside within half a second.</summary>
+        float nextNet;
+        static bool Outside(Vector3 p)
+        {
+            var a = Targets.Area; const float m = 1.3f;
+            return !(p.x > a.min.x - m && p.x < a.max.x + m && p.z > a.min.z - m && p.z < a.max.z + m && p.y > -0.8f && p.y < 16f);      // written so that NaN counts as outside
+        }
+
+        /// <summary>Moves a thing made of one or many jointed bodies as one piece, and stops it.</summary>
+        public static void Shift(GameObject go, Vector3 by)
+        {
+            var all = go.GetComponentsInChildren<Rigidbody>(); var to = new Vector3[all.Length];
+            for (int i = 0; i < all.Length; i++) to[i] = all[i].position + by;      // read first: moving a parent moves its children
+            for (int i = 0; i < all.Length; i++)
+            {
+                all[i].transform.position = to[i]; all[i].position = to[i];
+                if (!all[i].isKinematic) { all[i].linearVelocity = Vector3.zero; all[i].angularVelocity = Vector3.zero; }
+            }
+        }
+
+        void BringBack()
+        {
+            if (hero != null && hero.pelvis != null && !hero.Frozen && Outside(hero.pelvis.position)) { ResetHero(); Toast("Thud is back!"); Debug.Log("[Thudland] brought Thud back into the map"); }
+            for (int i = Item.All.Count - 1; i >= 0; i--)
+            {
+                var it = Item.All[i]; var main = it != null ? it.PoseRoot.GetComponent<Rigidbody>() : null;
+                if (main == null || main.isKinematic || !Outside(main.position)) continue;
+                Vector3 p = main.position, to = float.IsNaN(p.x + p.y + p.z) ? Vector3.zero : Targets.Clamp(p); to.y = 1.6f;
+                if (float.IsNaN(p.x + p.y + p.z)) { Destroy(it.gameObject); continue; }
+                Shift(it.gameObject, to - p);
+            }
+        }
+
         void Update()
         {
+            if (state == State.Sandbox && Time.time > nextNet) { nextNet = Time.time + 0.4f; BringBack(); }
             if (toast != null && toast.text.Length > 0 && Time.time > toastUntil) { toast.text = ""; toastPill.gameObject.SetActive(false); }
             if (state == State.Sandbox) Progress.AddXp(Time.deltaTime);
             if (state == State.Sandbox && (playTick += Time.deltaTime) > 10f) { PlayerPrefs.SetFloat("play_seconds", PlayerPrefs.GetFloat("play_seconds", 0f) + playTick); playTick = 0f; }

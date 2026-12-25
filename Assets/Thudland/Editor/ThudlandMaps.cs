@@ -132,12 +132,13 @@ namespace Vibeskill.Thudland.EditorTools
         {
             var b = new GameObject("PlayBounds").transform; b.SetParent(root, false);
             void W(string n, Vector3 c, Vector3 s) { var w = new GameObject(n, typeof(BoxCollider)) { layer = 2 }; w.transform.SetParent(b, false); w.transform.localPosition = c; w.GetComponent<BoxCollider>().size = s; }
-            float L = Half * 2 + 2f;
-            W("BoundL", new Vector3(-Half - 0.5f, height / 2, 0), new Vector3(1, height, L));
-            W("BoundR", new Vector3(Half + 0.5f, height / 2, 0), new Vector3(1, height, L));
-            W("BoundF", new Vector3(0, height / 2, -Half - 0.5f), new Vector3(L, height, 1));
-            W("BoundB", new Vector3(0, height / 2, Half + 0.5f), new Vector3(L, height, 1));
-            W("Ceiling", new Vector3(0, height + 0.5f, 0), new Vector3(L, 1, L));
+            const float T = 8f;      // thick: nothing thrown hard can step through in one physics tick
+            float L = Half * 2 + 2f * T, H = height + 2f * T, y = height / 2;
+            W("BoundL", new Vector3(-Half - T / 2, y, 0), new Vector3(T, H, L));
+            W("BoundR", new Vector3(Half + T / 2, y, 0), new Vector3(T, H, L));
+            W("BoundF", new Vector3(0, y, -Half - T / 2), new Vector3(L, H, T));
+            W("BoundB", new Vector3(0, y, Half + T / 2), new Vector3(L, H, T));
+            W("Ceiling", new Vector3(0, height + T / 2, 0), new Vector3(L, T, L));
         }
 
         /// <summary>Scenery ring just outside the play walls so the edges read as a place, not a cliff.</summary>
