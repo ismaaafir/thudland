@@ -52,14 +52,22 @@ namespace Vibeskill.Thudland
             if (grab == null) grab = FindFirstObjectByType<GrabThrow>();
             if (grab != null && grab.IsGrabbing) return;
             float need = 0f;
-            for (int i = 0; i < 4; i++) { need = i * 11f; if (!Hidden(need)) break; if (i == 3) need = 0f; }      // nothing helps: keep the player's angle
+            for (int i = 0; i < 5; i++) { need = i * 10f; if (!Hidden(need)) break; if (i == 4) { need = 20f; TurnToHim(); } }      // nothing is fully clear: from above is still better than flat
             if (need >= liftGoal) { if (need > liftGoal || need > 0f) liftHold = Time.time + 0.9f; liftGoal = need; }
             else if (Time.time > liftHold) liftGoal = need;
         }
 
-        bool Hidden(float extra)
+        /// <summary>He stands right behind something tall: swing round to the nearest side he can be seen from.</summary>
+        float turn;
+        void TurnToHim()
         {
-            Vector3 cam = focus - Quaternion.Euler(Mathf.Min(pitch + extra, Mathf.Max(pitch, maxPitch)), yaw, 0f) * Vector3.forward * distance;
+            if (followYawOf != null || Mathf.Abs(turn) > 0.5f) return;
+            foreach (float by in new[] { 40f, -40f, 75f, -75f, 115f, -115f, 180f }) if (!Hidden(10f, by)) { turn = by; return; }
+        }
+
+        bool Hidden(float extra, float side = 0f)
+        {
+            Vector3 cam = focus - Quaternion.Euler(Mathf.Min(pitch + extra, Mathf.Max(pitch, maxPitch)), yaw + side, 0f) * Vector3.forward * distance;
             cam.y = Mathf.Max(cam.y, 0.4f);
             return Blocked(target.position + Vector3.up * 0.1f, cam) || Blocked(new Vector3(target.position.x, Mathf.Max(0.3f, target.position.y - 0.6f), target.position.z), cam);
         }
@@ -87,6 +95,8 @@ namespace Vibeskill.Thudland
 #endif
             if (titleMode) yaw = titleYaw + 34f * Mathf.Sin(Time.time * 0.32f);      // sways round his front
             if (followYawOf != null && !orbiting) yaw = Mathf.LerpAngle(yaw, followYawOf.eulerAngles.y, 1f - Mathf.Exp(-2.5f * Time.deltaTime));
+            if (orbiting || titleMode || followYawOf != null) turn = 0f;
+            else if (turn != 0f) { float step = Mathf.Clamp(turn, -170f * Time.deltaTime, 170f * Time.deltaTime); yaw += step; turn -= step; }
             Vector3 goal = (target != null ? target.position : Vector3.zero) + offset;
             goal.y = Mathf.Max(goal.y, 0.6f);
             // a tornado or black hole shares the picture with Thud: look between them from a little further away
@@ -94,17 +104,17 @@ namespace Vibeskill.Thudland
             if (show) { Vector3 to = Disaster.Point - goal; to.y *= 0.5f; goal += Vector3.ClampMagnitude(to * 0.45f, 3.2f); }
             wide = Mathf.MoveTowards(wide, show ? 3f : 0f, 3.5f * Time.deltaTime);
             focus = Vector3.Lerp(focus, goal, 1f - Mathf.Exp(-followSharpness * Time.deltaTime));
-            if (clearView && !titleMode) focus = goal + Vector3.ClampMagnitude(focus - goal, 2.4f);      // however fast he flies, he stays in view
+            if (clearView && !titleMode) focus = goal + Vector3.ClampMagnitude(focus - goal, 1.6f);      // however fast he flies, he stays in view
             lift = titleMode || !clearView ? 0f : Mathf.SmoothDamp(lift, liftGoal, ref liftVel, 0.45f);
             if (Time.time >= nextLook) { nextLook = Time.time + 0.15f; LookForClearView(); }
             var rot = Quaternion.Euler(Mathf.Min(pitch + lift, Mathf.Max(pitch, maxPitch)), yaw, 0f);
             Vector3 pos = focus - rot * Vector3.forward * (distance + wide);
-            // don't let walls block the view: pull in in front of any static wall between focus and camera
+            // something solid in the way: the view first rises over it (LookForClearView); only then it comes a little closer, never into Thud's face
             Vector3 back = pos - focus; float want = back.magnitude;
             if (want > 0.5f && Physics.SphereCast(focus, 0.35f, back / want, out var hit, want, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.rigidbody == null)
             {
-                float d = Mathf.Max(hit.distance - 0.2f, minDist * 0.6f);
-                pulled = d < pulled ? d : Mathf.MoveTowards(pulled, d, Time.deltaTime * 6f);   // snap in, ease out
+                float d = Mathf.Max(hit.distance - 0.2f, titleMode || !clearView ? minDist * 0.6f : Mathf.Min(want, 5f));
+                pulled = Mathf.MoveTowards(Mathf.Min(pulled, want), d, Time.deltaTime * (titleMode || !clearView ? 99f : 7f));
             }
             else pulled = Mathf.MoveTowards(pulled, want, Time.deltaTime * 6f);
             pulled = Mathf.Min(pulled, want);

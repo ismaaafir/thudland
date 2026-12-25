@@ -294,7 +294,7 @@ namespace Vibeskill.Thudland
         }
 
         /// <summary>Safety net: whatever still gets out of the map (or under it) is put back inside within half a second.</summary>
-        float nextNet;
+        float nextNet, nextWarm;
         static bool Outside(Vector3 p)
         {
             var a = Targets.Area; const float m = 1.3f;
@@ -328,7 +328,7 @@ namespace Vibeskill.Thudland
 
         void Update()
         {
-            if (state == State.Sandbox && Time.time > nextNet) { nextNet = Time.time + 0.4f; BringBack(); }
+            if (state == State.Sandbox && Time.time > nextNet) { nextNet = Time.time + 0.4f; BringBack(); if (Time.time > nextWarm) { nextWarm = Time.time + 12f; Ads.I?.WarmInterstitialIfSoon(); } }
             if (toast != null && toast.text.Length > 0 && Time.time > toastUntil) { toast.text = ""; toastPill.gameObject.SetActive(false); }
             if (state == State.Sandbox) Progress.AddXp(Time.deltaTime);
             if (state == State.Sandbox && (playTick += Time.deltaTime) > 10f) { PlayerPrefs.SetFloat("play_seconds", PlayerPrefs.GetFloat("play_seconds", 0f) + playTick); playTick = 0f; }

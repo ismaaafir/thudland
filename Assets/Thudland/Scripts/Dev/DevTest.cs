@@ -33,6 +33,7 @@ namespace Vibeskill.Thudland
         public static string TrailerWide() => StartSuite("trailerwide");  // 16:9 frames
         public static string Ui() => StartSuite("ui");                    // every screen, 9:16 and 20:9
         public static string Evidence() => StartSuite("evidence");         // pictures for the reviewers: every effect while it runs
+        public static string Edge() => StartSuite("edge");                // is Thud well in view wherever he stands?
         public static string Escape() => StartSuite("escape");
         public static string Taps() => StartSuite("taps");                // presses every button the way a finger does
         public static string MapThumbs() => StartSuite("mapthumbs");      // the map picker's pictures
@@ -97,6 +98,7 @@ namespace Vibeskill.Thudland
             Shot("00_sandbox");
             if (suite == "ui") yield return UiRun();
             if (suite == "all" || suite == "taps") yield return TapsRun();
+            if (suite == "all" || suite == "edge") yield return EdgeRun();
             if (suite == "evidence") yield return EvidenceRun();
             if (suite == "all" || suite == "escape") yield return EscapeRun();
             if (suite == "mapthumbs") yield return MapThumbsRun();
@@ -1338,6 +1340,31 @@ namespace Vibeskill.Thudland
             TopHud(true); SetUi(true);
             rig.distance = d0; rig.pitch = p0; rig.yaw = trailerYaw;
             PlayerPrefs.DeleteKey("unlocked"); PlayerPrefs.SetInt("review_asked", reviewAsked); PlayerPrefs.Save();
+        }
+
+        IEnumerator EdgeRun()
+        {
+            var rig = CameraRig.Instance; float yaw0 = rig.yaw, pitch0 = rig.pitch;
+            foreach (var map in MapManager.Ids)
+            {
+                MapManager.Instance.Load(map); yield return new WaitForSeconds(0.6f);
+                float near = 99f; int close = 0, hidden = 0, n = 0; string worst = "";
+                for (int i = 0; i < 20; i++)
+                {
+                    // 12 spots round the edge, 8 inside; four view directions
+                    float a = i * 137.5f * Mathf.Deg2Rad, r = i < 12 ? 15.4f : 8f; var spot = new Vector3(Mathf.Clamp(Mathf.Cos(a) * r * 1.3f, -15.6f, 15.6f), 0f, Mathf.Clamp(Mathf.Sin(a) * r * 1.3f, -15.6f, 15.6f));
+                    rig.yaw = yaw0 + 90f * (i % 4); rig.pitch = 20f;
+                    Targets.Hero.ResetTo((List<(Transform, Vector3, Quaternion)>)typeof(ThudGame).GetField("restPose", Priv).GetValue(game), spot, Quaternion.identity);
+                    yield return new WaitForSeconds(1.7f);
+                    Vector3 cam = rig.transform.position, p = HeroPos + Vector3.up * 0.2f; float d = Vector3.Distance(cam, p); n++;
+                    bool block = Physics.Linecast(cam, p, out var h, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.rigidbody == null;
+                    if (block) { hidden++; worst += $" [{i}:{h.collider.name}]"; }
+                    if (d < 4.4f) close++; near = Mathf.Min(near, d);
+                    if (i < 12 && i % 4 == 1) Shot($"edge_{map}_{i:00}");
+                }
+                report.Add($"edge {map}: {n} spots, nearest camera {near:F1} m, too close {close}, covered {hidden}{worst}");
+            }
+            rig.yaw = yaw0; rig.pitch = pitch0; MapManager.Instance.Load("toy_park"); typeof(ThudGame).GetMethod("ResetHero", Priv).Invoke(game, null); yield return new WaitForSeconds(1f);
         }
 
         IEnumerator EvidenceRun()
