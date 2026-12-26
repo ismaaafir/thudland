@@ -32,6 +32,7 @@ namespace Vibeskill.Thudland
         public static string Trailer() => StartSuite("trailer");          // 9:16 frames
         public static string TrailerWide() => StartSuite("trailerwide");  // 16:9 frames
         public static string Ui() => StartSuite("ui");                    // every screen, 9:16 and 20:9
+        public static string Cap() => StartSuite("cap");         // more things than the limit, all of them used, in a storm
         public static string Land() => StartSuite("land");         // hard landings, frame by frame
         public static string Evidence() => StartSuite("evidence");         // pictures for the reviewers: every effect while it runs
         public static string Abuse() => StartSuite("abuse");
@@ -102,6 +103,7 @@ namespace Vibeskill.Thudland
             if (suite == "all" || suite == "taps") yield return TapsRun();
             if (suite == "all" || suite == "abuse") yield return AbuseRun();
             if (suite == "all" || suite == "edge") yield return EdgeRun();
+            if (suite == "cap") yield return CapRun();
             if (suite == "land") yield return LandRun();
             if (suite == "evidence") yield return EvidenceRun();
             if (suite == "all" || suite == "escape") yield return EscapeRun();
@@ -1398,6 +1400,18 @@ namespace Vibeskill.Thudland
                 report.Add($"edge {map}: {n} spots, nearest camera {near:F1} m, too close {close}, covered {hidden}{worst}");
             }
             rig.yaw = yaw0; rig.pitch = pitch0; MapManager.Instance.Load("toy_park"); typeof(ThudGame).GetMethod("ResetHero", Priv).Invoke(game, null); yield return new WaitForSeconds(1f);
+        }
+
+        IEnumerator CapRun()
+        {
+            Skins.Apply(Targets.Hero, 0); HideHint(); Item.ClearAll(); yield return new WaitForSeconds(0.6f); int most = 0, asked = 0; var bar = FindFirstObjectByType<ItemBar>();
+            var defs = Catalog.All.Where(d => d.cat != Cat.Disasters).ToArray();
+            while (asked < 90) { bar.Spawn(defs[asked % defs.Length]); asked++; most = Mathf.Max(most, Item.All.Count); if (asked == 45) Shot("cap_45"); yield return new WaitForSeconds(0.12f); if (DriveMode.Active) DriveMode.Instance.Exit(false); }
+            yield return new WaitForSeconds(1f); Shot("cap_90"); report.Add($"tray tapped {asked} times: at most {most} things alive (limit {Item.MaxItems}), now {Item.All.Count}");
+            foreach (var it in Item.All.ToArray()) if (it != null && it.GetComponent<Vehicle>() == null) it.Activate();
+            yield return new WaitForSeconds(0.5f); Shot("cap_all_used"); Disaster.Begin("tornado"); yield return new WaitForSeconds(4f); Shot("cap_storm"); yield return new WaitForSeconds(9f);
+            float wall = Item.All.Count == 0 ? 0f : Item.All.Max(i => Mathf.Max(Mathf.Abs(i.transform.position.x), Mathf.Abs(i.transform.position.z)));
+            report.Add($"after using them all and a tornado: {Item.All.Count} things, farthest {wall:F1} m from the middle (wall at 17), Thud standing {Targets.Hero.Standing}");
         }
 
         IEnumerator LandRun()
