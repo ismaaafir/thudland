@@ -227,8 +227,8 @@ namespace Vibeskill.Thudland
                     yield return new WaitForSeconds(1.5f);
                     if (round == 0) Shot("animals_" + id + "_stand");
                     h0 = HeroPos; it.Activate();
-                    float move = 0f;
-                    for (float t = 0; t < 4f; t += 0.1f) { yield return new WaitForSeconds(0.1f); move = Mathf.Max(move, (HeroPos - h0).magnitude); peak = Mathf.Max(peak, HeroPos.y); if (round == 0 && Mathf.Abs(t - 0.8f) < 0.05f) Shot("animals_" + id + "_act"); }
+                    float move = 0f; bool shot = false;
+                    for (float t = 0; t < 4f; t += 0.1f) { yield return new WaitForSeconds(0.1f); move = Mathf.Max(move, (HeroPos - h0).magnitude); peak = Mathf.Max(peak, HeroPos.y); if (round == 0 && !shot && (move > 0.35f || t > 3f)) { shot = true; Shot("animals_" + id + "_act"); } }
                     if (move > 1f) hits++; best = Mathf.Max(best, move);
                     var a = it.GetComponentInChildren<AnimalBody>();
                     end = $"up·Y {Vector3.Dot(a.body.transform.up, Vector3.up):F2}, height {a.body.position.y:F2} (stand {a.standHeight:F2})";
@@ -399,6 +399,7 @@ namespace Vibeskill.Thudland
             object Call(string m, params object[] a) => typeof(ThudGame).GetMethod(m, Priv).Invoke(game, a);
             WaitForSeconds w = new WaitForSeconds(0.35f); bool ok;
             foreach (var id in MapManager.Ids) Progress.Unlock(id);
+            PlayerPrefs.SetInt("stars", 2);      // few enough that a locked skin is still locked
             yield return new WaitForSeconds(6.5f);
             foreach (Cat c in System.Enum.GetValues(typeof(Cat))) { ShowTab(c); yield return w; AuditTaps("tray " + c); }
             for (int i = 1; i <= MapManager.Ids.Length; i++)
@@ -1404,7 +1405,7 @@ namespace Vibeskill.Thudland
             var props = Catalog.All.Where(d => d.cat == Cat.Props).ToList(); Item.ClearAll(); yield return w;
             Vector3 right = Vector3.Cross(Vector3.up, CamFwd); var at = HeroPos; at.y = 0f;
             for (int i = 0; i < props.Count; i++) Item.Spawn(props[i].id, at + right * ((i % 4) - 1.5f) * 2.1f + CamFwd * (2.2f + (i / 4) * 2.3f), Quaternion.LookRotation(-CamFwd));
-            yield return new WaitForSeconds(1.2f); Shot("ev_props");
+            { var rg = CameraRig.Instance; float p0 = rg.pitch, d0 = rg.distance; rg.pitch = 46f; rg.distance = 11.5f; yield return new WaitForSeconds(2.2f); Shot("ev_props"); rg.pitch = p0; rg.distance = d0; yield return new WaitForSeconds(1f); }
             int n = Item.All.Count; SceneStore.Save(8); Item.ClearAll(); yield return w; Shot("ev_scene_cleared"); SceneStore.Load(8); yield return new WaitForSeconds(1f); Shot("ev_scene_loaded");
             report.Add($"scene: saved {n}, loaded {Item.All.Count}");
             Call("ClearScene"); yield return w; Shot("ev_clear_undo"); report.Add("undo tap " + Tap("Button_UNDO")); yield return w; report.Add($"after undo: {Item.All.Count} things (had {n})");

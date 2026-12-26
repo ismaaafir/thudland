@@ -64,7 +64,22 @@ lip = box("lip", (1.34, 0.1, 0.08), (0, 1.1, 0.76), M("cream"), 0.03)
 OBJS.append(join("ramp_own", [r, lip] + stripes))
 
 # ---- foam block (tinted at runtime)
-OBJS.append(join("foam_block", [box("fb", (0.5, 0.5, 0.5), (0, 0, 0.25), M("orange"), 0.07)]))
+def foam_block():
+    """Soft-play cube: round corners, a pressed groove round every face and a raised cushion inside it, so it reads as moulded foam."""
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=0.5)
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.075, segments=2, profile=0.55, affect="EDGES")
+    big = [f for f in bm.faces if f.calc_area() > 0.08]
+    r = bmesh.ops.inset_individual(bm, faces=big, thickness=0.02, depth=0.0)
+    bmesh.ops.inset_individual(bm, faces=big, thickness=0.016, depth=-0.022)
+    bmesh.ops.inset_individual(bm, faces=big, thickness=0.03, depth=0.030)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    for x in bm.verts: x.co.z += 0.25
+    ob = obj_from_bm("fb", bm, [M("orange")])
+    for p in ob.data.polygons: p.use_smooth = True
+    bpy.context.view_layer.objects.active = ob
+    md = ob.modifiers.new("e", "EDGE_SPLIT"); md.split_angle = math.radians(42); bpy.ops.object.modifier_apply(modifier="e")
+    return ob
+OBJS.append(join("foam_block", [foam_block()]))
 
 # ---- domino slab with dots
 dom = box("dom", (0.5, 0.12, 0.9), (0, 0, 0.45), M("cream"), 0.035)

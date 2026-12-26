@@ -91,13 +91,13 @@ namespace Vibeskill.Thudland
             if (strength <= 0f)
             {
                 down += dt; float loose = 1f + down * 4f;      // the longer he rolls about on the ground, the less it takes
-                if (down < 1.6f && (pelvis.linearVelocity.sqrMagnitude > 2.4f * loose || pelvis.angularVelocity.sqrMagnitude > 16f * loose)) return;   // still tumbling
+                if (down < 0.9f && (pelvis.linearVelocity.sqrMagnitude > 2.4f * loose || pelvis.angularVelocity.sqrMagnitude > 16f * loose)) return;   // still tumbling
                 down = 0f;
                 Vector3 f = pelvis.rotation * Quaternion.Inverse(restRot[pelvis]) * Vector3.forward; f.y = 0f;
                 heading = f.sqrMagnitude > 0.01f ? Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg : heading;
                 SetFace("grin");
             }
-            strength = Mathf.MoveTowards(strength, 1f, dt / 0.6f);
+            strength = Mathf.MoveTowards(strength, 1f, dt / 0.45f);
             float k = Mathf.SmoothStep(0f, 1f, strength);
             // turn to the player when he is looking away
             var cam = Camera.main;
@@ -247,7 +247,7 @@ namespace Vibeskill.Thudland
         {
             if (Frozen) return;
             float speed = c.relativeVelocity.magnitude;
-            if (speed > 4.5f) GoLimp(speed > 9f ? 1.2f : 0.7f);
+            if (speed > 4.5f) GoLimp(speed > 9f ? 0.8f : 0.4f);
             if (speed < 3f || Time.time - lastThud < 0.12f) return;
             lastThud = Time.time;
             if (voice != null && thuds != null && thuds.Length > 0)

@@ -59,7 +59,7 @@ namespace Vibeskill.Thudland
             if (skyMat != null) { skyMat.SetColor("_Top", top); skyMat.SetColor("_Horizon", hor); skyMat.SetFloat("_Stars", night && weather != "rain" ? 1f : 0f);
                 Color disc = night ? UiKit.Hex("#FFF4D6") : UiKit.Hex("#FFF0C2"); disc.a = weather != "rain" && (night || dusk) ? 1f : 0f;
                 skyMat.SetColor("_Disc", disc);
-                skyMat.SetVector("_DiscDir", night ? new Vector4(0.13f, 0.04f, 0.95f, 0.9988f) : new Vector4(-0.22f, 0.13f, 0.95f, 0.9945f));   // moon high right, sun low left of the barn
+                skyMat.SetVector("_DiscDir", night ? new Vector4(0.13f, 0.062f, 0.95f, 0.9988f) : new Vector4(-0.22f, 0.13f, 0.95f, 0.9945f));   // moon high right, sun low left of the barn
             }
             if (cloudMat != null)
             {

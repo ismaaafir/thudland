@@ -69,6 +69,7 @@ namespace Vibeskill.Thudland
             yield return new WaitForSeconds(4f);
             var game = FindFirstObjectByType<ThudGame>(); game.SendMessage("StartSandbox");
             yield return new WaitForSeconds(3f);
+            if (Scenario() == 2) { yield return Long(game, 25f); yield break; }
             Say($"level chosen for this phone: {AutoQuality.Level}; screen now {FramePace.Hz:F0} Hz, aiming for {Application.targetFrameRate}"); int own = AutoQuality.Level;
             for (int l = 0; l <= 4; l++) { AutoQuality.Hold(l); yield return new WaitForSeconds(1.5f); yield return Measure("calm", 7f); }
             Crowd(); yield return new WaitForSeconds(2.5f);
@@ -88,6 +89,33 @@ namespace Vibeskill.Thudland
             Hand(log.ToString());
             yield return new WaitForSeconds(1f);
             using (var a = Activity()) a.Call("finish");
+        }
+
+        static int Scenario() { try { using var i = Intent(); return i.Call<int>("getIntExtra", "scenario", 1); } catch (System.Exception) { return 1; } }
+
+        /// <summary>Second test: 25 minutes of play in one piece, a new map every 75 seconds, things and disasters all the time. One line a minute.</summary>
+        IEnumerator Long(ThudGame game, float minutes)
+        {
+            var things = Catalog.All.Where(d => d.cat != Cat.Disasters).Select(d => d.id).ToArray(); var storms = Catalog.All.Where(d => d.cat == Cat.Disasters).Select(d => d.id).ToArray();
+            float t0 = Time.realtimeSinceStartup, nextMap = 0f, nextThing = 0f, nextStorm = 15f, nextThrow = 0f, slowest = 999f; int maps = 0, minute = 0, spawned = 0, thrown = 0, stormsRun = 0;
+            ms.Clear(); measuring = true;
+            while (true)
+            {
+                float t = Time.realtimeSinceStartup - t0;
+                if (t > nextMap) { nextMap = t + 75f; MapManager.Instance.Load(MapManager.Ids[maps++ % MapManager.Ids.Length]); game.SendMessage("ResetHero"); if (maps % 3 == 0) MapManager.Instance.CycleTime(); if (maps % 2 == 0) MapManager.Instance.CycleWeather(); }
+                if (t > nextThing) { nextThing = t + 2.2f; if (Item.All.Count > 45) Item.ClearAll(); var it = Item.Spawn(things[Random.Range(0, things.Length)], new Vector3(Random.Range(-7f, 7f), 0.8f, Random.Range(-7f, 7f)), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f)); spawned++; if (it != null && Random.value < 0.6f) it.Activate(); }
+                if (t > nextThrow) { nextThrow = t + 5f; Throw(); thrown++; }
+                if (t > nextStorm) { nextStorm = t + 32f; Disaster.Begin(storms[stormsRun++ % storms.Length]); }
+                if (t > (minute + 1) * 60f)
+                {
+                    minute++; var s = ms.OrderBy(x => x).ToList(); float fps = 1000f * s.Count / s.Sum(); slowest = Mathf.Min(slowest, fps); ms.Clear();
+                    Say($"minute {minute}: {fps:F1} fps, 99% of frames under {s[(int)(s.Count * 0.99f)]:F0} ms, level {AutoQuality.Level}, {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, {Item.All.Count} things");
+                    if (minute >= minutes) break;
+                }
+                yield return null;
+            }
+            measuring = false; Say($"long run done: {minute} minutes, {maps} maps, {spawned} things, {thrown} throws, {stormsRun} disasters, slowest minute {slowest:F1} fps");
+            Hand(log.ToString()); yield return new WaitForSeconds(1f); using (var a = Activity()) a.Call("finish");
         }
 
         static float SinceStart()

@@ -4,6 +4,7 @@
 // re-lights the scene and drops the map's starting props. Time of day: day → dusk → night. Weather: clear →
 // rain → snow (camera-following particles). The choice of map is remembered.
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Vibeskill.Thudland
@@ -44,7 +45,7 @@ namespace Vibeskill.Thudland
             if (mapGo != null) Destroy(mapGo);
             mapGo = Instantiate(prefab);
             mapGo.name = "Map_" + id;
-            Current = mapGo.GetComponent<MapInfo>();
+            Current = mapGo.GetComponent<MapInfo>(); FindLamps();
             if (CameraRig.Instance != null) CameraRig.Instance.SetScenery(Current.lowScenery);
             Targets.Area = new Bounds(mapGo.transform.position, Current.areaSize);
             PlayerPrefs.SetString("map", id); PlayerPrefs.Save();
@@ -98,8 +99,8 @@ namespace Vibeskill.Thudland
             }
             else if (TimeOfDay == "night")
             {
-                sky = UiKit.Hex("#22345C"); aSky = UiKit.Hex("#8E9AC4"); aEq = UiKit.Hex("#8787A6"); aGr = UiKit.Hex("#57566C");
-                kc = UiKit.Hex("#D3DBFF"); ki = 0.95f; keyPitch = 56f; ri = 1.05f;      // bright moon: Thud keeps his orange
+                sky = UiKit.Hex("#1C2C52"); aSky = UiKit.Hex("#7484B8"); aEq = UiKit.Hex("#6C7099"); aGr = UiKit.Hex("#4A4B66");
+                kc = UiKit.Hex("#D3DBFF"); ki = 0.62f; keyPitch = 56f; ri = 1.3f;      // bright moon: Thud keeps his orange
             }
             if (Weather != "clear") { sky = Color.Lerp(sky, UiKit.Hex("#9FB3C8"), Weather == "rain" ? 0.45f : 0.25f); ki *= Weather == "rain" ? 0.7f : 0.85f; }
             if (cam == null) cam = Camera.main;
@@ -113,6 +114,29 @@ namespace Vibeskill.Thudland
             RenderSettings.fogStartDistance = 30f; RenderSettings.fogEndDistance = 85f;
             if (key != null) { key.color = kc; key.intensity = ki; var e = key.transform.eulerAngles; key.transform.rotation = Quaternion.Euler(keyPitch, e.y, 0); }
             if (rim != null) rim.intensity = ri;
+            Lamps(TimeOfDay == "night" ? 1f : TimeOfDay == "dusk" ? 0.55f : 0f);
+        }
+
+        // ---------- lamps: at dusk and at night the windows, lanterns and light strings glow, and each lantern lights a pool on the ground ----------
+        GameObject pools; Material poolMat; readonly List<(Material m, Color c)> glowing = new List<(Material, Color)>();
+        void FindLamps()
+        {
+            glowing.Clear(); pools = null; if (Current == null) return;
+            foreach (var r in mapGo.GetComponentsInChildren<MeshRenderer>()) { var m = r.sharedMaterial; if (m != null && (m.name.StartsWith("K_window") || m.name.StartsWith("K_bulb"))) { var own = r.material; glowing.Add((own, own.GetColor("_BaseColor").linear)); } }
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            void Quad(Vector3 c, Vector3 x, Vector3 y) { int n = v.Count; v.Add(c - x - y); v.Add(c + x - y); v.Add(c - x + y); v.Add(c + x + y); uv.Add(new Vector2(0, 0)); uv.Add(new Vector2(1, 0)); uv.Add(new Vector2(0, 1)); uv.Add(new Vector2(1, 1)); t.AddRange(new[] { n, n + 2, n + 1, n + 1, n + 2, n + 3 }); }
+            foreach (var l in Current.lamps) { Quad(new Vector3(l.x, 0.05f, l.z), Vector3.right * l.w, Vector3.forward * l.w); Quad(new Vector3(l.x, l.y, l.z - 0.25f), Vector3.right * 0.95f, Vector3.up * 0.95f); }
+            if (v.Count == 0) return;
+            var mesh = new Mesh { name = "LampLight" }; mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0); mesh.RecalculateBounds();
+            pools = new GameObject("LampLight", typeof(MeshFilter), typeof(MeshRenderer)); pools.transform.SetParent(mapGo.transform, false); pools.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = pools.GetComponent<MeshRenderer>(); poolMat = new Material(Fx.SoftMaterial); mr.sharedMaterial = poolMat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        void Lamps(float on)
+        {
+            foreach (var (m, c) in glowing) m.SetColor("_EmissionColor", c * Mathf.Lerp(0.3f, 1.5f, on));
+            if (pools == null) return;
+            pools.SetActive(on > 0f); poolMat.SetColor("_BaseColor", new Color(1f, 0.78f, 0.36f, 0.62f * on));
         }
 
         void SetWeather(string w)

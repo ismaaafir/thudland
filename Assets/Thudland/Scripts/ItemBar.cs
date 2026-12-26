@@ -17,6 +17,12 @@ namespace Vibeskill.Thudland
         public Transform canvas;
         public System.Action<string> toast;
         public void Refresh() => Show(current);
+        GameObject more; RectTransform view;
+        void LateUpdate()
+        {
+            if (more == null || content == null) return;
+            bool on = content.sizeDelta.x + content.anchoredPosition.x > view.rect.width + 30f; if (more.activeSelf != on) more.SetActive(on);
+        }
 
         public static ItemBar Build(Transform hud, Camera cam)
         {
@@ -51,6 +57,10 @@ namespace Vibeskill.Thudland
             var sr = view.gameObject.AddComponent<ScrollRect>();
             sr.content = bar.content; sr.horizontal = true; sr.vertical = false; sr.movementType = ScrollRect.MovementType.Elastic;
             sr.scrollSensitivity = 30f; sr.decelerationRate = 0.12f;
+            // an arrow on the edge while there is more to the right; a tap scrolls on
+            var more = UiKit.Rect("More", t, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-40, 140), new Vector2(66, 128)); var mi = more.gameObject.AddComponent<Image>(); mi.sprite = UiKit.Fill; mi.type = Image.Type.Sliced; mi.color = UiKit.Navy; mi.raycastPadding = new Vector4(-14f, -6f, -10f, -6f);
+            UiKit.Label(more, "›", UiKit.UiBlack, 92, UiKit.Yellow, Vector2.zero, Vector2.one, new Vector2(0, 8), Vector2.zero).raycastTarget = false;
+            more.gameObject.AddComponent<Button>().onClick.AddListener(() => { Fx.PlayUi("ui_tap"); sr.velocity = new Vector2(-2600f, 0f); }); bar.more = more.gameObject; bar.view = view;
             bar.Show(Cat.Toys);
             return bar;
         }
@@ -60,7 +70,7 @@ namespace Vibeskill.Thudland
             current = c;
             foreach (var kv in tabFaces) kv.Value.color = kv.Key == c ? UiKit.Yellow : UiKit.Hex("#FFFFFF");
             for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
-            float x = 12f; const float tile = 186f, gap = 14f;
+            float x = 12f; const float tile = 182f, gap = 12f;      // five and the edge of a sixth, so the row reads as a row that goes on
             foreach (var d in Catalog.All)
             {
                 if (d.cat != c) continue;
@@ -84,7 +94,7 @@ namespace Vibeskill.Thudland
                     shade.sprite = UiKit.Fill; shade.type = Image.Type.Sliced; shade.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.26f); shade.raycastTarget = false;
                     UiKit.Picture(face, UiKit.Icon("lock"), new Vector2(1, 1), new Vector2(-40, -44), new Vector2(72, 72));
                 }
-                var lbl = UiKit.Label(face, d.name, UiKit.UiBlack, d.name.Split(' ').Any(w => w.Length > 9) ? 28 : 31, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 40), new Vector2(-18, 80));
+                var lbl = UiKit.Label(face, d.name, UiKit.UiBlack, d.name.Split(' ').Any(w => w.Length > 9) ? 27 : 31, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 40), new Vector2(-12, 80));
                 lbl.lineSpacing = 0.82f; lbl.verticalOverflow = VerticalWrapMode.Truncate;
                 var b = root.gameObject.AddComponent<Button>(); b.targetGraphic = fi; b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() =>

@@ -531,7 +531,7 @@ namespace Vibeskill.Thudland.EditorTools
             string p = "Assets/Plugins/Android/ThudlandManifest.androidlib/src/main/AndroidManifest.xml", s = File.ReadAllText(p);
             if (s.Contains("TEST_LOOP")) return;
             File.WriteAllText(p, s.Replace("</manifest>", @"    <application>
-        <meta-data android:name=""com.google.test.loops"" android:value=""1"" />
+        <meta-data android:name=""com.google.test.loops"" android:value=""2"" />
         <activity android:name=""com.unity3d.player.UnityPlayerGameActivity"" android:exported=""true"">
             <intent-filter>
                 <action android:name=""com.google.intent.action.TEST_LOOP"" />

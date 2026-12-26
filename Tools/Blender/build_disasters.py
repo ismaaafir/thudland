@@ -53,46 +53,44 @@ for v in iv: v.co.x *= 0.97; v.co.y *= 0.97
 bmesh.ops.reverse_faces(bm, faces=[e for e in inner["geom"] if isinstance(e, bmesh.types.BMFace)])
 OBJS.append(obj("tornado", bm, [glass("cream", 0.55), glass("sky", 0.4)]))
 
-# ---------------- tsunami wave: curling sheet extruded along X, foam crest tube
-def wave_profile(n=26):
+# ---------------- tsunami wave: a breaking wave. The front is hollow, the lip hangs over it and is thrown forward unevenly
+def wave_profile(n=34):
     pts = []
     for k in range(n + 1):
         t = k / n
-        if t < 0.62:                       # long rising back slope
-            u = t / 0.62
-            y, z = -3.2 + 3.0 * u, 2.6 * (u ** 1.8)
-        else:                              # curl over the front
-            u = (t - 0.62) / 0.38
-            a = math.pi * 0.5 + u * math.pi * 1.05
-            y, z = -0.2 + 0.85 * math.cos(a) * -1 + 0.0, 2.6 - 0.85 + 0.85 * math.sin(a)
-        pts.append((y, z))
+        if t < 0.40:                                              # long back
+            u = t / 0.40; pts.append((3.3 - 2.9 * u, 2.55 * u ** 1.7))
+        elif t < 0.66:                                            # over the top and down the lip (forward is -Y)
+            u = (t - 0.40) / 0.26; a = math.radians(60 + 165 * u); pts.append((-0.62 + 1.12 * math.cos(a) * (1 + 0.25 * u), 1.62 + 1.08 * math.sin(a)))
+        else:                                                     # back under the lip, down the hollow front to the foot
+            u = (t - 0.66) / 0.34; y0, z0 = -1.55, 0.86
+            pts.append((y0 + 1.75 * math.sin(u * math.pi * 0.62) * (1 - 0.55 * u) - 0.55 * u * u, z0 + 0.62 * math.sin(u * math.pi) * (1 - u) - z0 * u))
     return pts
-prof = wave_profile()
-W, nx = 14.0, 40
-bm = bmesh.new()
-rows = []
+prof = wave_profile(); W, nx = 14.0, 72
+bm = bmesh.new(); rows = []
 for i in range(nx + 1):
     x = -W / 2 + W * i / nx
-    bump = 0.18 * math.sin(i * 0.9) + 0.12 * math.sin(i * 2.3)
-    rows.append([bm.verts.new((x, y, max(0.0, z * (1 + bump * 0.25)))) for (y, z) in prof])
+    push = 0.42 * math.sin(x * 0.95 + 0.6) + 0.22 * math.sin(x * 2.3) + 0.10 * math.sin(x * 5.1)      # the front bulges, so the light plays on it
+    tall = 1 + 0.10 * math.sin(x * 0.7 + 1.1) + 0.05 * math.sin(x * 2.7)
+    rows.append([bm.verts.new((x, y - push * min(1.0, z / 1.6 + 0.15), max(0.0, z * tall))) for (y, z) in prof])
 for i in range(nx):
     for k in range(len(prof) - 1):
-        f = bm.faces.new((rows[i][k], rows[i + 1][k], rows[i + 1][k + 1], rows[i][k + 1]))
-        f.material_index = 1 if k < len(prof) * 0.35 else 0
+        f = bm.faces.new((rows[i][k], rows[i + 1][k], rows[i + 1][k + 1], rows[i][k + 1])); f.material_index = 0 if k > 8 else 1
+lip = [min(range(len(prof)), key=lambda k: prof[k][0])] * (nx + 1)
+lip_at = [rows[i][lip[i]].co.copy() for i in range(nx + 1)]
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-dup = bmesh.ops.duplicate(bm, geom=bm.faces[:])
-bmesh.ops.reverse_faces(bm, faces=[e for e in dup["geom"] if isinstance(e, bmesh.types.BMFace)])
 wave = obj("wave_sheet", bm, [kitmat.mat("teal"), kitmat.mat("tealdk")])
-# foam crest: a lumpy tube along the lip
-lip_y, lip_z = prof[int(len(prof) * 0.62)]
-bpy.ops.mesh.primitive_cylinder_add(radius=0.32, depth=W, vertices=14, location=(0, lip_y + 0.1, lip_z - 0.05), rotation=(0, math.pi / 2, 0))
-crest = bpy.context.active_object
-for v in crest.data.vertices:
-    v.co += Vector(v.co).normalized() * 0.08 * noise.noise(Vector(v.co) * 2.5)
-crest.data.materials.append(kitmat.mat("cream"))
-for p in crest.data.polygons: p.use_smooth = True
+random.seed(9); blobs = []
+for i in range(0, nx + 1):                                        # foam rolls along the lip, big and small
+    for k in range(2):
+        r = random.uniform(0.16, 0.42) if k == 0 else random.uniform(0.10, 0.2)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=r, location=lip_at[i] + Vector((random.uniform(-0.1, 0.1), random.uniform(-0.12, 0.25), random.uniform(-0.05, 0.38 if k else 0.12))))
+        o = bpy.context.active_object; o.scale.z = 0.85; o.data.materials.append(kitmat.mat("cream"))
+        for p in o.data.polygons: p.use_smooth = True
+        blobs.append(o)
 for o in bpy.context.selected_objects: o.select_set(False)
-wave.select_set(True); crest.select_set(True); bpy.context.view_layer.objects.active = wave
+for o in blobs + [wave]: o.select_set(True)
+bpy.context.view_layer.objects.active = wave
 bpy.ops.object.join(); wave = bpy.context.active_object; wave.name = "tsunami"
 OBJS.append(wave)
 

@@ -13,6 +13,7 @@ namespace Vibeskill.Thudland
         public float keyIntensity = 1.35f;
         public string weather = "clear";
         public Bounds[] lowScenery = System.Array.Empty<Bounds>();   // see CameraRig.SetScenery
+        public Vector4[] lamps = System.Array.Empty<Vector4>();      // lit at dusk and at night: position and the size of the pool of light
         [TextArea] public string defaults = "";      // "id:x,z,yaw;id:x,z,yaw"
     }
 }

@@ -127,10 +127,37 @@ namespace Vibeskill.Thudland.EditorTools
             }
         }
 
-        /// <summary>A hanging string of coloured bulbs between two lanterns.</summary>
-        static void FairyLights(Vector3 a, Vector3 b, float top = 2.55f, float sag = 0.55f, int bulbs = 9)
+        static readonly List<Vector4> lamps = new List<Vector4>();
+        static void Lamp(float x, float z)
         {
-            string[] colours = { "K_orange", "K_yellow", "K_teal", "K_blush" };
+            var l = Place("sc_lantern", x, z, 0f, 1.9f, false); Swap(l, "K_warm", "K_window"); Swap(l, "K_yellowdk", "K_window"); lamps.Add(new Vector4(x, 1.86f, z, 3.4f));
+        }
+
+        /// <summary>Two rings of low rolling hills far outside the play area, so the world ends in a landscape and not in a line.</summary>
+        static void Hills(string near, string far, int seedling, bool sea = false)
+        {
+            foreach (var (mat, radius, height, k) in new[] { (far, 54f, 7.6f, 1), (near, 45f, 4.8f, 0) })
+            {
+                const int N = 96; var v = new List<Vector3>(); var t = new List<int>(); float ph = seedling * 1.7f + k * 2.3f;
+                for (int i = 0; i <= N; i++)
+                {
+                    float a = i * Mathf.PI * 2f / N; Vector3 d = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                    float h = 0.52f + 0.30f * Mathf.Sin(a * 3f + ph) + 0.20f * Mathf.Sin(a * 7f + ph * 2.1f) + 0.10f * Mathf.Sin(a * 13f + ph * 0.7f);
+                    h = Mathf.Max(0.12f, h) * height; if (sea) h *= Mathf.Clamp01((0.55f - d.z) * 2.2f) + (k == 1 ? 0.55f * Mathf.Max(0f, Mathf.Sin(a * 5f + 0.8f)) * Mathf.Clamp01(d.z * 3f) : 0f);      // open water ahead, with a few islands
+                    v.Add(d * (radius - 7f) + Vector3.up * -0.6f); v.Add(d * (radius - 3.5f) + Vector3.up * (h * 0.62f - 0.3f)); v.Add(d * radius + Vector3.up * (h - 0.3f)); v.Add(d * (radius + 4f) + Vector3.up * -0.6f);
+                    if (i == 0) continue;
+                    for (int q = 0; q < 3; q++) { int p = (i - 1) * 4 + q, r = i * 4 + q; t.AddRange(new[] { p, p + 1, r, r, p + 1, r + 1 }); }
+                }
+                var m = Finish(v, t); var ns = m.normals; if (ns[2].y < 0f) { t.Reverse(); m.SetTriangles(t, 0); m.RecalculateNormals(); }
+                var go = new GameObject("Hills" + k, typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(root, false); go.isStatic = true;
+                go.GetComponent<MeshFilter>().sharedMesh = m; go.GetComponent<MeshRenderer>().sharedMaterial = ThudlandItems.KitMaterial(mat);
+            }
+        }
+
+        /// <summary>A hanging string of coloured bulbs between two lanterns.</summary>
+        static void FairyLights(Vector3 a, Vector3 b, float top = 2.22f, float sag = 0.42f, int bulbs = 9)
+        {
+            string[] colours = { "K_bulbo", "K_bulby", "K_bulbt", "K_bulbb" };
             Vector3 At(float t) => Vector3.Lerp(a, b, t) + Vector3.up * (top - sag * 4f * t * (1f - t));
             void Part(string n, Mesh m, string mat) { var g = new GameObject(n, typeof(MeshFilter), typeof(MeshRenderer)); g.transform.SetParent(root, false); g.GetComponent<MeshFilter>().sharedMesh = m; g.GetComponent<MeshRenderer>().sharedMaterial = ThudlandItems.KitMaterial(mat); g.isStatic = true; }
             var wire = new List<Vector3>(); for (int i = 0; i <= 12; i++) wire.Add(At(i / 12f));
@@ -246,6 +273,7 @@ namespace Vibeskill.Thudland.EditorTools
                         }
                     }
                     Place("sc_slide", 10f, -4f, -90f); Place("sc_pedestal", -10f, -3f, 0f, 1f);
+                    Lamp(-5.5f, 16f); Lamp(5.5f, 16f); Lamp(-16f, 4f); Lamp(16f, 4f); Lamp(-16f, -9f); Lamp(16f, -9f); Hills("K_hillg", "K_hillgf", 1);
                     Ring(new[] { "sc_tree_round", "sc_bush", "sc_tree_fat", "sc_bush_small" }, Half + 4f, 34, 1.5f);
                     info.sky = Hex("#9FE3F7"); info.ambientSky = Hex("#BFEAFF"); info.ambientEquator = Hex("#A9DDF0"); info.ambientGround = Hex("#E8D6BC");
                     info.defaults = "ramp:-5,3,180;trampoline:5,3,0;foam_block:-1.2,11.5,0,0.05;foam_block:0,11.5,0,0.05;foam_block:1.2,11.5,0,0.05;foam_block:-0.6,11.5,0,0.67;foam_block:0.6,11.5,0,0.67;foam_block:0,11.5,0,1.29;beach_ball:3,-3,0";
@@ -259,6 +287,7 @@ namespace Vibeskill.Thudland.EditorTools
                     for (int i = 0; i < 5; i++) for (int j = 0; j < 8; j++) Place("sc_corn", -14.5f + i * 1.3f, -2f + j * 1.4f, R(0, 360), R(0.9f, 1.1f), false);
                     for (int i = 0; i < 5; i++) for (int j = 0; j < 7; j++) Place("sc_wheat", 9.5f + i * 1.1f, -1f + j * 1.2f, R(0, 360), R(0.9f, 1.15f), false);
                     for (int i = 0; i < 7; i++) Place("sc_pumpkin", R(-6f, 6f), R(9f, 11.5f), R(0, 360), R(0.8f, 1.3f), false);
+                    Lamp(-2.7f, 9.6f); Lamp(2.7f, 9.6f); Hills("K_hillg", "K_hillgf", 3);
                     // fence all the way round
                     for (int i = 0; i < 17; i++) { float fa = -16f + i * 2f; Place("sc_fence", fa, 16.3f, 0f); Place("sc_fence", -16.3f, fa, 90f); Place("sc_fence", 16.3f, fa, 90f); Place("sc_fence", fa, -16.3f, 0f); }
                     Ring(new[] { "sc_tree_oak", "sc_tree_round", "sc_bush" }, Half + 4f, 28, 2f);
@@ -270,7 +299,14 @@ namespace Vibeskill.Thudland.EditorTools
                     info = Begin(id, "Beach Town", 303);
                     Plane("Ground", GroundMat("ground_sand", 7f, 0.1f, 1f, 0.82f), new Vector3(0, 0, -10f), new Vector2(90, 70), true);
                     Plane("Sea", GroundMat("ground_water", 10f, 0.85f), new Vector3(0, 0.03f, 42f), new Vector2(120, 50), false);
-                    for (int i = 0; i < 5; i++) Place("sc_beach_hut", -12f + i * 6f, 14.5f, 180f);
+                    for (int i = 0; i < 5; i++)
+                    {
+                        var hut = Place("sc_beach_hut", -12f + i * 6f, 14.5f, 180f); string[] roof = { "K_yellow", "K_orange", "K_blush", "K_yellow", "K_orange" }, stripe = { "K_teal", "K_yellow", "K_teal", "K_blush", "K_tealdk" };
+                        Recolor(hut, new Dictionary<string, string> { ["K_yellow"] = roof[i], ["K_teal"] = stripe[i] });
+                    }
+                    for (int i = 0; i < 4; i++) Lamp(-9f + i * 6f, 12.4f);
+                    for (int i = 0; i < 3; i++) FairyLights(new Vector3(-9f + i * 6f, 0f, 12.4f), new Vector3(-3f + i * 6f, 0f, 12.4f));
+                    Hills("K_hillb", "K_hillbf", 9, sea: true);
                     for (int i = 0; i < 6; i++) Place("sc_umbrella", R(-14f, 14f), R(4f, 11f), R(0, 360), 1f, false);
                     for (int i = 0; i < 9; i++)
                     {
@@ -298,7 +334,8 @@ namespace Vibeskill.Thudland.EditorTools
                     for (int i = 0; i < 5; i++) FairyLights(new Vector3(-12.5f + i * 5f, 0f, 13f), new Vector3(-7.5f + i * 5f, 0f, 13f));
                     Place("sc_tree_decorated", 0f, 11f, 0f, 1.2f);
                     for (int i = 0; i < 3; i++) Place("sc_snowman", -10f + i * 10f, 7f + (i % 2) * 2f, 180f + R(-20, 20), R(0.9f, 1.1f));
-                    for (int i = 0; i < 6; i++) Place("sc_lantern", -12.5f + i * 5f, 13f, 0f, 1f, false);
+                    for (int i = 0; i < 6; i++) Lamp(-12.5f + i * 5f, 13f);
+                    Hills("K_hills", "K_hillsf", 5);
                     Place("sc_sled", -6f, 3f, 30f); Place("sc_sled", 7f, 1f, -50f); Place("sc_rocks_snow", 13f, 11f, 0f); Place("sc_rocks_snow", -14f, -6f, 90f);
                     Ring(new[] { "sc_pine_snow_a", "sc_pine_snow_b" }, Half + 3.5f, 32, 2f, false, 0.9f, 1.3f);
                     info.sky = Hex("#C9E9F6"); info.ambientSky = Hex("#DDF2FF"); info.ambientEquator = Hex("#CFE6F2"); info.ambientGround = Hex("#E9F1F7");
@@ -307,7 +344,7 @@ namespace Vibeskill.Thudland.EditorTools
                     break;
             }
             Bounds();
-            info.lowScenery = LowScenery();
+            info.lowScenery = LowScenery(); info.lamps = lamps.ToArray(); lamps.Clear();
             Merge(id);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, MapsDir + "/" + id + ".prefab");
             Object.DestroyImmediate(root.gameObject);
@@ -337,7 +374,7 @@ namespace Vibeskill.Thudland.EditorTools
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
             {
                 var mf = r.GetComponent<MeshFilter>(); if (mf == null || mf.sharedMesh == null || r.name == "Ground" || r.name == "PlayFloor") continue;
-                var c = r.bounds.center; bool outside = Mathf.Abs(c.x) > Half + 1f || Mathf.Abs(c.z) > Half + 1f;
+                var c = r.bounds.center; bool outside = Mathf.Abs(c.x) > Half + 1f || Mathf.Abs(c.z) > Half + 1f || r.name.StartsWith("Hills");
                 var mats = r.sharedMaterials;
                 for (int s = 0; s < mf.sharedMesh.subMeshCount; s++)
                 {

@@ -74,8 +74,9 @@ namespace Vibeskill.Thudland
                     transform.rotation = Quaternion.LookRotation(-dir);   // the curl faces the model's -Z
                     visual = Visual("tsunami");
                     visual.localScale = new Vector3(1f, 1.7f, 1.2f);       // taller than Thud: reads as a wall of water
-                    Foam(new Vector3(0f, 3.75f, -CrestAhead + 0.35f), 0.8f, 120, 0.3f);    // tumbling crest
-                    Foam(new Vector3(0f, 0.25f, -CrestAhead - 0.3f), 0.85f, 60, 0.15f);    // churn at its foot
+                    Foam(new Vector3(0f, 2.75f, -CrestAhead - 0.3f), 0.62f, 110, 0.12f);    // foam rolling along the lip
+                    Foam(new Vector3(0f, 4.35f, -CrestAhead + 1.6f), 0.34f, 60, 0.7f);    // spray off the top
+                    Foam(new Vector3(0f, 0.3f, -CrestAhead - 1.15f), 0.8f, 60, 0.15f);    // churn at its foot
                     Fx.Play("wave", HeroPos, 1f);
                     break;
                 case Kind.MeteorRain:
@@ -249,7 +250,7 @@ namespace Vibeskill.Thudland
                 Vector3 target = Random.value < 0.3f ? HeroPos : Targets.Clamp(HeroPos + new Vector3(Random.Range(-6f, 6f), 0, Random.Range(-6f, 6f)));
                 target.y = 0f;
                 StartCoroutine(Meteor(target));
-                yield return new WaitForSeconds(Random.Range(0.3f, 0.55f));
+                yield return new WaitForSeconds(Random.Range(0.2f, 0.4f));
             }
         }
 
