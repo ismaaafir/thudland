@@ -5,11 +5,11 @@ on:
     inputs:
       seconds: { description: "Seconds of play", default: "1800" }
 permissions:
-  contents: read
+  contents: write      # results go to out-soak-<name> branches
 jobs:
   soak:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
@@ -45,6 +45,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: false
           script: bash Tools/Soak/soak.sh universal.apk ${{ inputs.seconds }} ${{ matrix.w }} ${{ matrix.h }} ${{ matrix.name }}
-      - uses: actions/upload-artifact@v4
+      - name: Publish the results
         if: always()
-        with: { name: "soak-${{ matrix.name }}", path: "soak-*" }
+        run: |
+          mkdir -p /tmp/res && cp -r soak-*/ /tmp/res/ && cd /tmp/res && git init -q -b r && git add -A
+          git -c user.name=ismaaafir -c user.email=ismail.aafir@edu.uca.ma commit -qm "soak ${{ matrix.name }}, run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:out-soak-${{ matrix.name }}
