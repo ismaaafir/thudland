@@ -18,6 +18,7 @@ namespace Vibeskill.Thudland
         public static System.Action<string> OnStarted;
         /// <summary>For the camera: a tornado or black hole is running, and where its middle is.</summary>
         public static bool Showing => Current != null && (Current.kind == Kind.Tornado || Current.kind == Kind.BlackHole);
+        public static bool Overhead => Current != null && Current.kind == Kind.BlackHole;
         public static Vector3 Point => Current == null ? Vector3.zero : Current.transform.position + (Current.kind == Kind.Tornado ? Vector3.up * 2f : Vector3.zero);
 
         Kind kind;
@@ -145,7 +146,7 @@ namespace Vibeskill.Thudland
                 case Kind.Tornado:
                     Vector3 to = Flat(HeroPos - transform.position);
                     Vector3 drift = (to + Quaternion.Euler(0, 90, 0) * to * Mathf.Sin(t * 0.9f)).normalized;
-                    transform.position = Targets.Clamp(transform.position + drift * 1.7f * Time.deltaTime);
+                    transform.position = Targets.Clamp(transform.position + drift * Mathf.Lerp(1.7f, 4.2f, (Vector3.ProjectOnPlane(HeroPos - transform.position, Vector3.up).magnitude - 3f) / 5f) * Time.deltaTime);
                     if (visual != null)
                     {
                         visual.Rotate(Vector3.up, 260f * Time.deltaTime, Space.World);
@@ -247,10 +248,10 @@ namespace Vibeskill.Thudland
         {
             while (Time.time - started < duration - 1f)
             {
-                Vector3 target = Random.value < 0.3f ? HeroPos : Targets.Clamp(HeroPos + new Vector3(Random.Range(-6f, 6f), 0, Random.Range(-6f, 6f)));
+                Vector3 target = Random.value < 0.3f ? HeroPos : Targets.Clamp(HeroPos + CamFwd * Random.Range(-0.5f, 8f) + Vector3.Cross(Vector3.up, CamFwd) * Random.Range(-3.5f, 3.5f));      // where the player is looking
                 target.y = 0f;
                 StartCoroutine(Meteor(target));
-                yield return new WaitForSeconds(Random.Range(0.2f, 0.4f));
+                yield return new WaitForSeconds(Random.Range(0.16f, 0.32f));
             }
         }
 
@@ -263,7 +264,7 @@ namespace Vibeskill.Thudland
             var trail = Fx.Stream(rock, Vector3.zero, Vector3.up, true);
             GrabFx.Comet(rock);
             Fx.Play("whistle", from, 0.45f, Random.Range(0.9f, 1.15f));
-            Vector3 v = (target - from) / 0.75f;
+            Vector3 v = (target - from) / 0.95f;
             Vector3 spin = Random.onUnitSphere * 360f;
             float t = 0f;
             while (t < 2f)

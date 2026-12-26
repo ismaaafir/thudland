@@ -1401,11 +1401,11 @@ namespace Vibeskill.Thudland
         IEnumerator EvidenceRun()
         {
             object Call(string m, params object[] a) => typeof(ThudGame).GetMethod(m, Priv).Invoke(game, a);
-            var w = new WaitForSeconds(0.4f); HideHint();
+            var w = new WaitForSeconds(0.4f); HideHint(); Skins.Apply(Targets.Hero, 0);
             var props = Catalog.All.Where(d => d.cat == Cat.Props).ToList(); Item.ClearAll(); yield return w;
             Vector3 right = Vector3.Cross(Vector3.up, CamFwd); var at = HeroPos; at.y = 0f;
-            for (int i = 0; i < props.Count; i++) Item.Spawn(props[i].id, at + right * ((i % 4) - 1.5f) * 2.1f + CamFwd * (2.2f + (i / 4) * 2.3f), Quaternion.LookRotation(-CamFwd));
-            { var rg = CameraRig.Instance; float p0 = rg.pitch, d0 = rg.distance; rg.pitch = 46f; rg.distance = 11.5f; yield return new WaitForSeconds(2.2f); Shot("ev_props"); rg.pitch = p0; rg.distance = d0; yield return new WaitForSeconds(1f); }
+            for (int i = 0; i < props.Count; i++) Item.Spawn(props[i].id, at + right * ((i % 3) - 1f) * 2.7f + CamFwd * (2.4f + (i / 3) * 2.7f), Quaternion.LookRotation(-CamFwd));
+            { var rg = CameraRig.Instance; float p0 = rg.pitch, d0 = rg.distance; rg.pitch = 56f; rg.distance = 16f; yield return new WaitForSeconds(2.2f); Shot("ev_props"); rg.pitch = p0; rg.distance = d0; yield return new WaitForSeconds(1f); }
             int n = Item.All.Count; SceneStore.Save(8); Item.ClearAll(); yield return w; Shot("ev_scene_cleared"); SceneStore.Load(8); yield return new WaitForSeconds(1f); Shot("ev_scene_loaded");
             report.Add($"scene: saved {n}, loaded {Item.All.Count}");
             Call("ClearScene"); yield return w; Shot("ev_clear_undo"); report.Add("undo tap " + Tap("Button_UNDO")); yield return w; report.Add($"after undo: {Item.All.Count} things (had {n})");

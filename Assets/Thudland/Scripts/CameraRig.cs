@@ -40,6 +40,18 @@ namespace Vibeskill.Thudland
             yaw += d.x * orbitSpeed * scale;
             pitch = Mathf.Clamp(pitch - d.y * orbitSpeed * 0.6f * scale, minPitch, maxPitch);
         }
+        /// <summary>A storm has thrown Thud past the camera's shoulder: swing round until the storm is behind him again. The player's own turn wins for the rest of that storm.</summary>
+        Disaster steered; float swing;
+        void TurnToStorm()
+        {
+            if (Disaster.Current == null || orbiting) steered = Disaster.Current;
+            if (steered == Disaster.Current || followYawOf != null || turn != 0f || target == null) { swing = 0f; return; }
+            Vector3 to = Disaster.Point - target.position; to.y = 0f;
+            float off = to.magnitude < 2f ? 0f : Mathf.DeltaAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+            float want = Mathf.Abs(off) < (Mathf.Abs(swing) > 5f ? 10f : 28f) ? 0f : Mathf.Clamp(off * 2.2f, -115f, 115f);
+            swing = Mathf.MoveTowards(swing, want, 260f * Time.deltaTime); yaw += swing * Time.deltaTime;
+        }
+
         public void EndOrbit() { orbiting = false; }
 
         /// <summary>Bushes, benches and other pieces without a collider; the map hands them over when it loads.</summary>
@@ -103,8 +115,10 @@ namespace Vibeskill.Thudland
             goal.y = Mathf.Max(goal.y, 0.6f);
             // a tornado or black hole shares the picture with Thud: look between them from a little further away
             bool show = !titleMode && clearView && Disaster.Showing;
-            if (show) { Vector3 to = Disaster.Point - goal; to.y *= 0.5f; goal += Vector3.ClampMagnitude(to * 0.45f, 3.2f); }
-            wide = Mathf.MoveTowards(wide, show ? 3f : 0f, 3.5f * Time.deltaTime);
+            if (show) TurnToStorm(); else swing = 0f;
+            bool hole = show && Disaster.Overhead;
+            if (show) { Vector3 to = Disaster.Point - goal; to.y *= 0.5f; goal += Vector3.ClampMagnitude(to * (hole ? 0.6f : 0.45f), hole ? 4f : 3.2f); }
+            wide = Mathf.MoveTowards(wide, hole ? 4.5f : show ? 3f : 0f, 3.5f * Time.deltaTime);
             focus = Vector3.Lerp(focus, goal, 1f - Mathf.Exp(-followSharpness * Time.deltaTime));
             if (clearView && !titleMode) {
                 Vector3 off = Vector3.ClampMagnitude(focus - goal, 1.6f), across = transform.right; float s = Vector3.Dot(off, across);
@@ -119,7 +133,7 @@ namespace Vibeskill.Thudland
                 Vector3 him = focus - (target.position + offset), across = rot * Vector3.right, ahead = Vector3.Cross(across, Vector3.up);
                 float half = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * cam.aspect * (distance + wide) * (show ? 0.42f : 0.3f), s = Vector3.Dot(him, across), f = Vector3.Dot(him, ahead);
                 if (!show) focus.y = Mathf.Min(focus.y, target.position.y + offset.y + 0.45f);      // falling fast: the picture falls with him, or he ends up behind the tray
-                focus -= across * (s - Mathf.Clamp(s, -half, half)) + ahead * (f - Mathf.Clamp(f, -2.4f, show ? 1.2f : 0.45f));
+                focus -= across * (s - Mathf.Clamp(s, -half, half)) + ahead * (f - Mathf.Clamp(f, hole ? -4f : -2.4f, show ? 1.2f : 0.45f));
             }
             Vector3 pos = focus - rot * Vector3.forward * (distance + wide);
             // something solid in the way: the view first rises over it (LookForClearView); only then it comes a little closer, never into Thud's face
