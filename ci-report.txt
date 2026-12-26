@@ -1,0 +1,37 @@
+exit=0
+result=Succeeded errors=0 warnings=16 aab_mb=89.2 time=00:04:09.7533630 version=1.0.0 (20) x86=True
+urp ok; items 37/37; foam_bat x1.90; toy_hammer x1.95; spring_glove x1.89; party_bomb x2.02; confetti_cannon x1.94; balloon_slingshot x2.02; pillow_mace x1.89; chicken_flail x1.88; plunger_launcher x1.95; bubble_wand x1.80; magnet_glove x2.12; leaf_blower x1.98; proj_balloon x1.31; proj_plunger x1.19; proj_bubble x1.41; go_kart x1.41; monster_truck x1.38; rocket_cart x1.32; foam_block x1.20; domino x1.22; ramp x1.33; trampoline x1.78; beach_ball x1.25; crate x1.33; barrel x1.33; hay_bale x1.40; present x1.40; target_board x1.28; tree x1.31; tree_pine_snow x1.31; tsunami x0.92; meteor x0.87; black_hole x0.86; ; hero prefab (11 bodies, 8 thud clips); hats 9; maps 4/4; toy_park: 173 pieces drawn as 17, 21 low; farm: 360 pieces drawn as 17, 87 low; beach_town: 122 pieces drawn as 24, 13 low; snow_town: 316 pieces drawn as 31, 6 low; ; icons set; 
+
+
+[Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: foam_bat
+[Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: toy_hammer
+[Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: spring_glove
+[Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: party_bomb
+[Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: confetti_cannon
+[Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: balloon_slingshot
+[Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: pillow_mace
+[Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: chicken_flail
+[Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: magnet_glove
+[Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: target_board
+[Log] [Thudland] setup done; android_module=True; urp ok; items 37/37; foam_bat x1.90; toy_hammer x1.95; spring_glove x1.89; party_bomb x2.02; confetti_cannon x1.94; balloon_slingshot x2.02; pillow_mace x1.89; chicken_flail x1.88; plunger_launcher x1.95; bubble_wand x1.80; magnet_glove x2.12; leaf_blower x1.98; proj_balloon x1.31; proj_plunger x1.19; proj_bubble x1.41; go_kart x1.41; monster_truck x1.38; rocket_cart x1.32; foam_block x1.20; domino x1.22; ramp x1.33; trampoline x1.78; beach_ball x1.25; crate x1.33; barrel x1.33; hay_bale x1.40; present x1.40; target_board x1.28; tree x1.31; tree_pine_snow x1.31; tsunami x0.92; meteor x0.87; black_hole x0.86; ; hero prefab (11 bodies, 8 thud clips); hats 9; maps 4/4; toy_park: 173 pieces drawn as 17, 21 low; farm: 360 pieces drawn as 17, 87 low; beach_town: 122 pieces drawn as 24, 13 low; snow_town: 316 pieces drawn as 31, 6 low; ; icons set; 
+[Log] [Thudland] AdMob app id set (real)
+[Log] [Thudland] Android dependencies resolved: True
+[Warning] Invalid AssetDatabase path: /github/workspace/Assets/GoogleMobileAds/link.xml. Use path relative to the project folder.
+[Warning] Target Architecture x86-64 (Magic Leap) is deprecated and will be fully removed in a future version of Unity. Support for Magic Leap is now limited.
+[Warning] Assets/Thudland/Scripts/Monetization.cs(157,13): warning CS0618: 'MobileAds.RaiseAdEventsOnUnityMainThread' is obsolete: 'Use MobileAdsEventExecutor.ExecuteInUpdate() instead.'
+[Warning] Assets/Thudland/Scripts/Monetization.cs(160,17): warning CS0618: 'RequestConfiguration.TagForChildDirectedTreatment' is obsolete: 'Use AgeRestrictedTreatment instead.'
+[Warning] Assets/Thudland/Scripts/Monetization.cs(160,56): warning CS0618: 'TagForChildDirectedTreatment' is obsolete: 'Use AgeRestrictedTreatment instead.'
+[Warning] Assets/Thudland/Scripts/Monetization.cs(160,92): warning CS0618: 'TagForChildDirectedTreatment' is obsolete: 'Use AgeRestrictedTreatment instead.'
+[Warning] Assets/Thudland/Scripts/Monetization.cs(161,17): warning CS0618: 'RequestConfiguration.TagForUnderAgeOfConsent' is obsolete: 'Use AgeRestrictedTreatment instead.'
+[Warning] Assets/Thudland/Scripts/Monetization.cs(161,51): warning CS0618: 'TagForUnderAgeOfConsent' is obsolete: 'Use AgeRestrictedTreatment instead.'
+[Warning] Assets/Thudland/Scripts/Monetization.cs(161,82): warning CS0618: 'TagForUnderAgeOfConsent' is obsolete: 'Use AgeRestrictedTreatment instead.'
+[Warning] Assets/Thudland/Scripts/Monetization.cs(160,56): warning CS0618: 'TagForChildDirectedTreatment' is obsolete: 'Use AgeRestrictedTreatment instead.'
+[Warning] Assets/Thudland/Scripts/Monetization.cs(160,92): warning CS0618: 'TagForChildDirectedTreatment' is obsolete: 'Use AgeRestrictedTreatment instead.'
+[Warning] Assets/Thudland/Scripts/Monetization.cs(161,17): warning CS0618: 'RequestConfiguration.TagForUnderAgeOfConsent' is obsolete: 'Use AgeRestrictedTreatment instead.'
+[Warning] Assets/Thudland/Scripts/Monetization.cs(161,51): warning CS0618: 'TagForUnderAgeOfConsent' is obsolete: 'Use AgeRestrictedTreatment instead.'
+[Warning] Assets/Thudland/Scripts/Monetization.cs(161,82): warning CS0618: 'TagForUnderAgeOfConsent' is obsolete: 'Use AgeRestrictedTreatment instead.'
+[Warning] Compressed texture launch is used as splash image. This might compromise visual quality of the final image. Uncompressed format might be considered as better import option.
+[Warning] Plugin 'Packages/com.google.ads.mobile/Plugins/iOS/unity-plugin-library.xcframework' is not supported on Android, please deselect it in Plugin Inspector
+[Log] [Thudland] release result=Succeeded errors=0 warnings=16 aab_mb=89.2 time=00:04:09.7533630 version=1.0.0 (20) x86=True
+urp ok; items 37/37; foam_bat x1.90; toy_hammer x1.95; spring_glove x1.89; party_bomb x2.02; confetti_cannon x1.94; balloon_slingshot x2.02; pillow_mace x1.89; chicken_flail x1.88; plunger_launcher x1.95; bubble_wand x1.80; magnet_glove x2.12; leaf_blower x1.98; proj_balloon x1.31; proj_plunger x1.19; proj_bubble x1.41; go_kart x1.41; monster_truck x1.38; rocket_cart x1.32; foam_block x1.20; domino x1.22; ramp x1.33; trampoline x1.78; beach_ball x1.25; crate x1.33; barrel x1.33; hay_bale x1.40; present x1.40; target_board x1.28; tree x1.31; tree_pine_snow x1.31; tsunami x0.92; meteor x0.87; black_hole x0.86; ; hero prefab (11 bodies, 8 thud clips); hats 9; maps 4/4; toy_park: 173 pieces drawn as 17, 21 low; farm: 360 pieces drawn as 17, 87 low; beach_town: 122 pieces drawn as 24, 13 low; snow_town: 316 pieces drawn as 31, 6 low; ; icons set; 
+
