@@ -28,11 +28,11 @@ Shader "Thudland/Sky"
                 float3 d = normalize(i.dir);
                 float t = saturate(d.y * 1.35 + 0.02);
                 fixed4 c = lerp(_Horizon, _Top, smoothstep(0.0, 1.0, sqrt(t)));
-                if (_Stars > 0.01 && d.y > 0.03)
+                if (_Stars > 0.01 && d.y > 0.0)
                 {
                     float3 q = d * 70.0; float3 cell = floor(q); float3 f = frac(q) - 0.5;
-                    float s = step(0.988, hash(cell)) * smoothstep(0.32, 0.05, length(f));
-                    c.rgb += s * _Stars * 0.8 * saturate(d.y * 4.0);
+                    float s = step(0.955, hash(cell)) * smoothstep(0.32, 0.05, length(f));
+                    c.rgb += s * _Stars * 0.8 * saturate(d.y * 14.0 + 0.3);
                 }
                 if (_Disc.a > 0.01)
                 {

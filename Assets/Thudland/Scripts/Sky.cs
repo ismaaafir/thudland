@@ -32,9 +32,9 @@ namespace Vibeskill.Thudland
             var meshes = new[] { Cloud(rng, 5), Cloud(rng, 4), Cloud(rng, 6) };
             for (int i = 0; i < 11; i++)
             {
-                float a = (i + R(-0.25f, 0.25f)) / 11f * Mathf.PI * 2f, r = R(44f, 58f);
+                float a = (i + R(-0.25f, 0.25f)) / 11f * Mathf.PI * 2f, r = i % 2 == 0 ? R(56f, 62f) : R(44f, 58f);      // every second one low enough to be seen from the play camera
                 var c = Part("Cloud" + i, meshes[i % 3], cloudMat); c.SetParent(ring, false);
-                c.localPosition = new Vector3(Mathf.Cos(a) * r, R(11f, 25f), Mathf.Sin(a) * r);
+                c.localPosition = new Vector3(Mathf.Cos(a) * r, i % 2 == 0 ? R(5.5f, 9f) : R(11f, 25f), Mathf.Sin(a) * r);
                 c.localRotation = Quaternion.LookRotation(-new Vector3(c.localPosition.x, 0, c.localPosition.z));
                 c.localScale = Vector3.one * R(2.6f, 4.4f);
             }
@@ -56,10 +56,10 @@ namespace Vibeskill.Thudland
             Color hor = night ? UiKit.Hex("#38508A") : dusk ? UiKit.Hex("#FFC79B") : Color.Lerp(sky, Color.white, 0.55f);
             if (weather == "rain") { top = Color.Lerp(top, UiKit.Hex("#6E8196"), 0.6f); hor = Color.Lerp(hor, UiKit.Hex("#A9B8C6"), 0.6f); }
             else if (weather == "snow" && !night) { top = Color.Lerp(top, UiKit.Hex("#8FB2D6"), 0.45f); hor = Color.Lerp(hor, UiKit.Hex("#DCE8F2"), 0.5f); }
-            if (skyMat != null) { skyMat.SetColor("_Top", top); skyMat.SetColor("_Horizon", hor); skyMat.SetFloat("_Stars", night && weather == "clear" ? 1f : 0f);
-                Color disc = night ? UiKit.Hex("#FFF4D6") : UiKit.Hex("#FFF0C2"); disc.a = weather == "clear" && (night || dusk) ? 1f : 0f;
+            if (skyMat != null) { skyMat.SetColor("_Top", top); skyMat.SetColor("_Horizon", hor); skyMat.SetFloat("_Stars", night && weather != "rain" ? 1f : 0f);
+                Color disc = night ? UiKit.Hex("#FFF4D6") : UiKit.Hex("#FFF0C2"); disc.a = weather != "rain" && (night || dusk) ? 1f : 0f;
                 skyMat.SetColor("_Disc", disc);
-                skyMat.SetVector("_DiscDir", night ? new Vector4(0.24f, 0.36f, 0.9f, 0.9965f) : new Vector4(-0.22f, 0.13f, 0.95f, 0.9945f));   // moon high right, sun low left of the barn
+                skyMat.SetVector("_DiscDir", night ? new Vector4(0.13f, 0.04f, 0.95f, 0.9988f) : new Vector4(-0.22f, 0.13f, 0.95f, 0.9945f));   // moon high right, sun low left of the barn
             }
             if (cloudMat != null)
             {

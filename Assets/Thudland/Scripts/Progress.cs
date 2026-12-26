@@ -60,18 +60,19 @@ namespace Vibeskill.Thudland
             return Mathf.Clamp01((Xp - lo) / Mathf.Max(1f, hi - lo));
         }
 
+        const float MinGap = 60f; static float lastAt = -999f;      // however busy the play, new things come one at a time
         public static void AddXp(float amount)
         {
             if (NextLocked() == null) return;
             Xp += amount;
             int k = 0; foreach (var id in Order) if (Set.Contains(id)) k++;
-            if (Xp >= Threshold(k)) Unlock(NextLocked());
+            if (Xp >= Threshold(k) && Time.realtimeSinceStartup - lastAt >= MinGap) Unlock(NextLocked());
         }
 
         public static void Unlock(string id)
         {
             if (string.IsNullOrEmpty(id) || !IsLocked(id)) return;
-            Set.Add(id);
+            Set.Add(id); lastAt = Time.realtimeSinceStartup; Debug.Log($"[Thudland] unlock {id}");
             PlayerPrefs.SetString(UnlockedKey, string.Join(",", Set));
             PlayerPrefs.Save();
             OnUnlocked?.Invoke(id);
@@ -172,7 +173,8 @@ namespace Vibeskill.Thudland
     {
         public static void Show(Transform canvas, string id, System.Action tryIt)
         {
-            var root = UiKit.Rect("Unlocked_" + id, canvas, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 1290), new Vector2(760, 252));
+            bool goal = GameObject.Find("GoalBanner") != null;      // during a goal the middle belongs to the target
+            var root = UiKit.Rect("Unlocked_" + id, canvas, new Vector2(0.5f, goal ? 1f : 0f), new Vector2(0.5f, goal ? 1f : 0f), new Vector2(0, goal ? -312 : 1290), new Vector2(760, 252));
             var card = UiKit.Panel(root, UiKit.Yellow, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); card.raycastTarget = false;    // Thud can still be grabbed under it
             UiKit.Label(card.transform, Progress.KindOf(id) + "!", UiKit.Display, 38, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -44), new Vector2(500, 60));
             UiKit.Label(card.transform, Progress.NameOf(id), UiKit.UiBlack, 38, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -92), new Vector2(500, 54));

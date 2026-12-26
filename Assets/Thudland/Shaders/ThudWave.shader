@@ -47,6 +47,10 @@ Shader "Thudland/Wave"
                 float d = saturate(dot(n, l.direction) * 0.5 + 0.5); c *= lerp(0.78, 1.12, d);
                 float s = band(i.q, 0.95, 0.55, 0.30, 0.20) + band(i.q + 3.1, 1.7, 0.8, 0.22, 0.13) * 0.55;
                 c = lerp(c, float3(0.86, 0.98, 1.0), saturate(s) * lerp(0.30, 0.62, h));
+                // the lip: a shadow under it, then foam that hangs down in fingers
+                float t = _Time.y, lip = 0.80 - 0.09 * abs(sin(i.q.x * 1.35 + t * 0.35)) - 0.05 * sin(i.q.x * 3.7 - t * 0.8);
+                c = lerp(c, _Deep.rgb, 0.42 * smoothstep(lip - 0.20, lip - 0.02, h) * (1.0 - smoothstep(lip, lip + 0.03, h)));
+                c = lerp(c, float3(0.97, 1.0, 1.0), smoothstep(lip, lip + 0.035, h));
                 float bright = saturate(dot(l.color, float3(0.3, 0.5, 0.2)) * 0.85); c *= lerp(0.34, 1.0, bright);
                 return half4(c, 1);
             }

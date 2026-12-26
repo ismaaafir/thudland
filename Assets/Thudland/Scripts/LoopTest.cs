@@ -65,6 +65,7 @@ namespace Vibeskill.Thudland
             DontDestroyOnLoad(gameObject);
             Say($"device {SystemInfo.deviceModel}, {SystemInfo.operatingSystem}, {SystemInfo.systemMemorySize} MB, {SystemInfo.processorCount} cores, {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsDeviceType}, {Screen.width}x{Screen.height} at {Screen.currentResolution.refreshRateRatio.value:F0} Hz");
             Say($"game {Application.version}, playable title after {Time.realtimeSinceStartup:F1} s from engine start");
+            Say($"title on screen {SinceStart():F1} s after the tap on the icon started the process");
             yield return new WaitForSeconds(4f);
             var game = FindFirstObjectByType<ThudGame>(); game.SendMessage("StartSandbox");
             yield return new WaitForSeconds(3f);
@@ -87,6 +88,12 @@ namespace Vibeskill.Thudland
             Hand(log.ToString());
             yield return new WaitForSeconds(1f);
             using (var a = Activity()) a.Call("finish");
+        }
+
+        static float SinceStart()
+        {
+            try { using var p = new AndroidJavaClass("android.os.Process"); using var c = new AndroidJavaClass("android.os.SystemClock"); return (c.CallStatic<long>("elapsedRealtime") - p.CallStatic<long>("getStartElapsedRealtime")) / 1000f; }
+            catch (System.Exception) { return -1f; }
         }
 
         static void Hand(string text)

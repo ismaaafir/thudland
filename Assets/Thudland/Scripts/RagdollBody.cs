@@ -86,10 +86,12 @@ namespace Vibeskill.Thudland
             if (Frozen || pelvis == null || Seated || held || Time.time < limpUntil) { strength = 0f; return; }
             float dt = Time.fixedDeltaTime, g = -Physics.gravity.y;
             float ground = GroundDistance(pelvis.position + Vector3.up * 0.2f, standHeight + 0.75f);
-            if (ground < 0f) { strength = 0f; return; }       // in the air
+            if (ground < 0f) { strength = 0f; down = 0f; return; }       // in the air
             if (strength <= 0f)
             {
-                if (pelvis.linearVelocity.sqrMagnitude > 2.4f || pelvis.angularVelocity.sqrMagnitude > 16f) return;   // still tumbling
+                down += dt; float loose = 1f + down * 4f;      // the longer he rolls about on the ground, the less it takes
+                if (down < 1.6f && (pelvis.linearVelocity.sqrMagnitude > 2.4f * loose || pelvis.angularVelocity.sqrMagnitude > 16f * loose)) return;   // still tumbling
+                down = 0f;
                 Vector3 f = pelvis.rotation * Quaternion.Inverse(restRot[pelvis]) * Vector3.forward; f.y = 0f;
                 heading = f.sqrMagnitude > 0.01f ? Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg : heading;
                 SetFace("grin");
@@ -133,7 +135,7 @@ namespace Vibeskill.Thudland
                 rb.AddForce((Vector3.up * g + Vector3.ClampMagnitude(off * 130f, 40f) - (v - pelvis.linearVelocity) * 14f) * k, ForceMode.Acceleration);
             }
         }
-        bool turning;
+        bool turning; float down;
 
         /// <summary>Kinematic, posed (title screen). Release() hands the body to physics.</summary>
         public void Freeze()

@@ -283,7 +283,7 @@ namespace Vibeskill.Thudland.EditorTools
                     Ring(new[] { "sc_palm", "sc_palm_short", "sc_bush" }, Half + 4f, 22, 2f);
                     info.sky = Hex("#8FDCF5"); info.ambientSky = Hex("#BFEAFF"); info.ambientEquator = Hex("#BDE6EE"); info.ambientGround = Hex("#F0DCB4");
                     info.keyColor = Hex("#FFF0D6"); info.keyIntensity = 1.45f;
-                    info.defaults = "beach_ball:-3,4,0;beach_ball:4,7,0;ramp:0,9,180;target_board:-8,11,180";
+                    info.defaults = "beach_ball:-3,4,0;beach_ball:4,7,0;trampoline:0,8.5,0;target_board:-8,11,180";
                     break;
                 default:
                     info = Begin(id, "Snow Town", 404);

@@ -131,12 +131,12 @@ namespace Vibeskill.Thudland
             go.transform.localPosition = new Vector3(0, 6f, 6f);
             var ps = go.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = ps.main; main.loop = true; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = rain ? 700 : 500;
+            var main = ps.main; main.loop = true; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = rain ? 900 : 500;
             main.startLifetime = rain ? 1.1f : 4.5f;
             main.startSpeed = 0f;
-            main.startSize = rain ? new ParticleSystem.MinMaxCurve(0.03f, 0.05f) : new ParticleSystem.MinMaxCurve(0.08f, 0.18f);
-            main.startColor = rain ? new Color(0.85f, 0.95f, 1f, 0.55f) : new Color(1f, 1f, 1f, 0.95f);
-            var em = ps.emission; em.rateOverTime = rain ? 520 : 110;
+            main.startSize = rain ? new ParticleSystem.MinMaxCurve(0.04f, 0.075f) : new ParticleSystem.MinMaxCurve(0.08f, 0.18f);
+            main.startColor = rain ? new Color(0.85f, 0.95f, 1f, 0.72f) : new Color(1f, 1f, 1f, 0.95f);
+            var em = ps.emission; em.rateOverTime = rain ? 700 : 110;
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(26f, 1f, 26f);
             var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
             vel.x = new ParticleSystem.MinMaxCurve(rain ? -1f : -0.6f, rain ? -0.5f : 0.6f);

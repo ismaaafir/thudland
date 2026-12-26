@@ -25,7 +25,7 @@ namespace Vibeskill.Thudland
         MapManager maps;
         Goals goals;
         bool reviewQueued; float playTick;
-        Button timeButton, weatherButton;
+        Button timeButton, weatherButton, goalButton; bool goalOn;
         readonly List<(Transform t, Vector3 p, Quaternion r)> restPose = new List<(Transform, Vector3, Quaternion)>();
         (float, float, float, Vector3) sandboxView;
 
@@ -140,7 +140,7 @@ namespace Vibeskill.Thudland
             // picture buttons in two short columns just above the tray, where the thumbs already are; the middle and the top belong to Thud
             Button Hud(int side, int row, string icon, string label, Color c, System.Action a)
             { var b = UiKit.IconButton(h, icon, label, c, new Vector2(side < 0 ? 0f : 1f, 0), new Vector2(side < 0 ? 88f : -88f, 566f + row * 166f), a, 138f); b.gameObject.AddComponent<HudButton>(); return b; }
-            Hud(-1, 0, "goal", "GOAL", UiKit.Hex("#FFFFFF"), () => { Fx.PlayUi("ui_tap"); if (goals.HasBanner) goals.Stop(true); else goals.StartNext(); });      // the same button ends a goal
+            goalButton = Hud(-1, 0, "goal", "GOAL", UiKit.Hex("#FFFFFF"), () => { Fx.PlayUi("ui_tap"); if (goals.HasBanner) goals.Stop(true); else goals.StartNext(); });      // the same button ends a goal
             Hud(-1, 1, "map", "MAP", UiKit.Hex("#FFFFFF"), ShowMaps);
             Hud(-1, 2, "clear_all", "CLEAR", UiKit.Orange, ClearScene);
             Hud(-1, 3, "menu", "MENU", UiKit.Yellow, ShowMenu);
@@ -280,7 +280,7 @@ namespace Vibeskill.Thudland
         {
             if (toast == null) return;
             toast.text = msg; toastUntil = Time.time + 1.8f;
-            toastPill.anchoredPosition = new Vector2(0, -300);      // under the goal line, over the unlock card
+            toastPill.anchoredPosition = new Vector2(0, goals != null && goals.HasBanner && FindFirstObjectByType<CelebrationLife>() != null ? -512 : -300);      // clear of the goal line and the unlock card
             toastPill.sizeDelta = new Vector2(Mathf.Min(1020f, toast.preferredWidth + 104f), 124f);
             toastPill.gameObject.SetActive(msg.Length > 0); toastPill.SetAsLastSibling();
         }
@@ -335,6 +335,7 @@ namespace Vibeskill.Thudland
             if (state == State.Sandbox && Time.time > nextNet) { nextNet = Time.time + 0.4f; BringBack(); if (Time.time > nextWarm) { nextWarm = Time.time + 12f; Ads.I?.WarmInterstitialIfSoon(); } }
             if (toast != null && toast.text.Length > 0 && Time.time > toastUntil) { toast.text = ""; toastPill.gameObject.SetActive(false); }
             if (state == State.Sandbox) Progress.AddXp(Time.deltaTime);
+            if (goalButton != null && goals != null && goals.HasBanner != goalOn) { goalOn = goals.HasBanner; goalButton.GetComponentInChildren<Text>().text = goalOn ? "STOP" : "GOAL"; }
             if (state == State.Sandbox && (playTick += Time.deltaTime) > 10f) { PlayerPrefs.SetFloat("play_seconds", PlayerPrefs.GetFloat("play_seconds", 0f) + playTick); playTick = 0f; }
             if (Input.GetKeyDown(KeyCode.Escape)) Back();
         }
