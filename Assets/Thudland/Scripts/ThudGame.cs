@@ -180,7 +180,8 @@ namespace Vibeskill.Thudland
             Item.ClearAll(); Fx.PlayUi("pop");
             if (undo != null) Destroy(undo);
             if (kept <= 0) { Toast("Cleared"); return; }
-            var b = UiKit.Button(hudLayer.transform, "UNDO", UiKit.Yellow, new Vector2(0.5f, 0), new Vector2(0, 660), new Vector2(340, 130), () => { SceneStore.Load(UndoSlot); Fx.PlayUi("spawn"); Destroy(undo); }, 48);
+            if (hint != null) hint.text = "";      // UNDO takes its place, below his feet
+            var b = UiKit.Button(hudLayer.transform, "UNDO", UiKit.Yellow, new Vector2(0.5f, 0), new Vector2(0, 528), new Vector2(340, 120), () => { SceneStore.Load(UndoSlot); Fx.PlayUi("spawn"); Destroy(undo); }, 48);
             undo = b.gameObject; Destroy(undo, 6f); Toast("Cleared");
         }
 
@@ -279,7 +280,7 @@ namespace Vibeskill.Thudland
         {
             if (toast == null) return;
             toast.text = msg; toastUntil = Time.time + 1.8f;
-            toastPill.anchoredPosition = new Vector2(0, goals != null && goals.HasBanner && FindFirstObjectByType<CelebrationLife>() != null ? -512 : -360);      // under the goal line and the unlock card
+            toastPill.anchoredPosition = new Vector2(0, -300);      // under the goal line, over the unlock card
             toastPill.sizeDelta = new Vector2(Mathf.Min(1020f, toast.preferredWidth + 104f), 124f);
             toastPill.gameObject.SetActive(msg.Length > 0); toastPill.SetAsLastSibling();
         }
