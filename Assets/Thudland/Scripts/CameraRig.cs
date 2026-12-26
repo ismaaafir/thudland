@@ -118,6 +118,7 @@ namespace Vibeskill.Thudland
                 // whatever the view is busy with, Thud stays between the two button columns and above the tray
                 Vector3 him = focus - (target.position + offset), across = rot * Vector3.right, ahead = Vector3.Cross(across, Vector3.up);
                 float half = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * cam.aspect * (distance + wide) * (show ? 0.42f : 0.3f), s = Vector3.Dot(him, across), f = Vector3.Dot(him, ahead);
+                if (!show) focus.y = Mathf.Min(focus.y, target.position.y + offset.y + 0.45f);      // falling fast: the picture falls with him, or he ends up behind the tray
                 focus -= across * (s - Mathf.Clamp(s, -half, half)) + ahead * (f - Mathf.Clamp(f, -2.4f, show ? 1.2f : 0.45f));
             }
             Vector3 pos = focus - rot * Vector3.forward * (distance + wide);

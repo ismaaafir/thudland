@@ -83,6 +83,7 @@ namespace Vibeskill.Thudland
 
         void FixedUpdate()
         {
+            if (Seated && !Frozen && pelvis != null) HoldHead();
             if (Frozen || pelvis == null || Seated || held || Time.time < limpUntil) { strength = 0f; return; }
             float dt = Time.fixedDeltaTime, g = -Physics.gravity.y;
             float ground = GroundDistance(pelvis.position + Vector3.up * 0.2f, standHeight + 0.75f);
@@ -136,6 +137,20 @@ namespace Vibeskill.Thudland
             }
         }
         bool turning; float down;
+
+        /// <summary>In a car the head stays up and only nods with the ride; it is a third of him and would hang over the side.</summary>
+        void HoldHead()
+        {
+            foreach (var rb in bodies)
+            {
+                float hold = rb.name == "Head" ? 1f : rb.name.Contains("Arm") ? 0.12f : 0f; if (hold <= 0f) continue;
+                Quaternion err = pelvis.rotation * Quaternion.Inverse(restRot[pelvis]) * restRot[rb] * Quaternion.Inverse(rb.rotation);
+                if (err.w < 0f) err = new Quaternion(-err.x, -err.y, -err.z, -err.w);
+                err.ToAngleAxis(out float deg, out Vector3 axis); if (float.IsNaN(axis.x) || float.IsInfinity(axis.x)) continue;
+                rb.AddTorque((axis * (deg * Mathf.Deg2Rad * 260f) - (rb.angularVelocity - pelvis.angularVelocity) * 26f) * hold, ForceMode.Acceleration);
+                if (rb.name == "Head") rb.AddForce(-Physics.gravity * 0.8f, ForceMode.Acceleration);
+            }
+        }
 
         /// <summary>Kinematic, posed (title screen). Release() hands the body to physics.</summary>
         public void Freeze()

@@ -1,6 +1,7 @@
 // Thudland — spawn menu: a cream tray at the bottom with four tabs (TOYS, ANIMALS, CARS, PROPS) and a
 // sideways-scrolling row of item tiles. A tap drops the item into the play space in front of the camera.
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -83,7 +84,7 @@ namespace Vibeskill.Thudland
                     shade.sprite = UiKit.Fill; shade.type = Image.Type.Sliced; shade.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.26f); shade.raycastTarget = false;
                     UiKit.Picture(face, UiKit.Icon("lock"), new Vector2(1, 1), new Vector2(-40, -44), new Vector2(72, 72));
                 }
-                var lbl = UiKit.Label(face, d.name, UiKit.UiBlack, 31, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 40), new Vector2(-18, 80));
+                var lbl = UiKit.Label(face, d.name, UiKit.UiBlack, d.name.Split(' ').Any(w => w.Length > 9) ? 28 : 31, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 40), new Vector2(-18, 80));
                 lbl.lineSpacing = 0.82f; lbl.verticalOverflow = VerticalWrapMode.Truncate;
                 var b = root.gameObject.AddComponent<Button>(); b.targetGraphic = fi; b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() =>
