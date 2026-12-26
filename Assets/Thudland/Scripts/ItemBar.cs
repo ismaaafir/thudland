@@ -59,7 +59,7 @@ namespace Vibeskill.Thudland
             current = c;
             foreach (var kv in tabFaces) kv.Value.color = kv.Key == c ? UiKit.Yellow : UiKit.Hex("#FFFFFF");
             for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
-            float x = 12f; const float tile = 200f, gap = 18f;
+            float x = 12f; const float tile = 186f, gap = 14f;
             foreach (var d in Catalog.All)
             {
                 if (d.cat != c) continue;

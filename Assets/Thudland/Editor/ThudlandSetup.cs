@@ -525,6 +525,24 @@ namespace Vibeskill.Thudland.EditorTools
             return fallback;
         }
 
+        /// <summary>Test builds only: lets Google's device lab start the self-playing speed test (LoopTest).</summary>
+        static void TestLabManifest()
+        {
+            string p = "Assets/Plugins/Android/ThudlandManifest.androidlib/src/main/AndroidManifest.xml", s = File.ReadAllText(p);
+            if (s.Contains("TEST_LOOP")) return;
+            File.WriteAllText(p, s.Replace("</manifest>", @"    <application>
+        <meta-data android:name=""com.google.test.loops"" android:value=""1"" />
+        <activity android:name=""com.unity3d.player.UnityPlayerGameActivity"">
+            <intent-filter>
+                <action android:name=""com.google.intent.action.TEST_LOOP"" />
+                <category android:name=""android.intent.category.DEFAULT"" />
+                <data android:mimeType=""application/javascript"" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>")); AssetDatabase.ImportAsset(p);
+        }
+
         static int BuildReleaseInner(out string summary)
         {
             summary = "setup";
@@ -532,6 +550,7 @@ namespace Vibeskill.Thudland.EditorTools
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             bool x86 = Arg("thudX86", "false") == "true";
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7 | (x86 ? AndroidArchitecture.X86_64 : 0);
+            if (x86) TestLabManifest();
             string version = Arg("buildVersion", PlayerSettings.bundleVersion);
             if (!string.IsNullOrEmpty(version) && char.IsDigit(version[0])) PlayerSettings.bundleVersion = version;
             if (int.TryParse(Arg("androidVersionCode", ""), out int code) && code > 0) PlayerSettings.Android.bundleVersionCode = code;
@@ -552,7 +571,7 @@ namespace Vibeskill.Thudland.EditorTools
             var opts = new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath }, locationPathName = outPath, target = BuildTarget.Android, options = BuildOptions.None,
-                extraScriptingDefines = new[] { "THUD_ADS" },   // THUD_IAP off until Unity IAP ships Billing 8+ (Play blocks Billing 6.2.1)
+                extraScriptingDefines = x86 ? new[] { "THUD_ADS", "THUD_LOOP" } : new[] { "THUD_ADS" },   // THUD_IAP off until Unity IAP ships Billing 8+ (Play blocks Billing 6.2.1)
             };
             summary = "building";
             var report = BuildPipeline.BuildPlayer(opts);

@@ -58,6 +58,9 @@ namespace Vibeskill.Thudland
             sandboxView = (rig.distance, rig.pitch, rig.yaw, rig.offset);
             rig.titleYaw = Mathf.Atan2(-front.x, -front.z) * Mathf.Rad2Deg; rig.distance = 4.6f; rig.pitch = 9f; rig.offset = new Vector3(0f, 0.62f, 0f);
             rig.titleMode = true;
+#if THUD_LOOP
+            if (LoopTest.Running) { new GameObject("LoopTest").AddComponent<LoopTest>(); ShowTitle(); return; }      // speed test: no age question, no ads
+#endif
             int group = PlayerPrefs.GetInt(AgeKey, -1);
             if (group < 0) ShowAge(); else if (group == 0) ShowTooYoung(); else { Services.Start(group); ShowTitle(); }
         }
@@ -137,7 +140,7 @@ namespace Vibeskill.Thudland
             // picture buttons in two short columns just above the tray, where the thumbs already are; the middle and the top belong to Thud
             Button Hud(int side, int row, string icon, string label, Color c, System.Action a)
             { var b = UiKit.IconButton(h, icon, label, c, new Vector2(side < 0 ? 0f : 1f, 0), new Vector2(side < 0 ? 88f : -88f, 566f + row * 166f), a, 138f); b.gameObject.AddComponent<HudButton>(); return b; }
-            Hud(-1, 0, "goal", "GOAL", UiKit.Hex("#FFFFFF"), () => { Fx.PlayUi("ui_tap"); goals.StartNext(); });
+            Hud(-1, 0, "goal", "GOAL", UiKit.Hex("#FFFFFF"), () => { Fx.PlayUi("ui_tap"); if (goals.HasBanner) goals.Stop(true); else goals.StartNext(); });      // the same button ends a goal
             Hud(-1, 1, "map", "MAP", UiKit.Hex("#FFFFFF"), ShowMaps);
             Hud(-1, 2, "clear_all", "CLEAR", UiKit.Orange, ClearScene);
             Hud(-1, 3, "menu", "MENU", UiKit.Yellow, ShowMenu);

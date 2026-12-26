@@ -76,7 +76,8 @@ namespace Vibeskill.Thudland
         {
             Vector3 d = to - from; float len = d.magnitude; var ray = new Ray(from, d / len);
             // from the camera's side, so Thud's own body is met last
-            if (Physics.Raycast(to, -d / len, out var hit, len - 0.25f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.rigidbody == null) return true;
+            if (Physics.Raycast(to, -d / len, out var hit, len - 0.25f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                && (hit.rigidbody == null || (followYawOf == null && hit.rigidbody.GetComponentInParent<Vehicle>() != null))) return true;      // a parked truck hides him as well as a wall does
             foreach (var b in low) if (!b.Contains(from) && b.IntersectRay(ray, out float at) && at < len - 0.3f) return true;
             return false;
         }
@@ -104,7 +105,10 @@ namespace Vibeskill.Thudland
             if (show) { Vector3 to = Disaster.Point - goal; to.y *= 0.5f; goal += Vector3.ClampMagnitude(to * 0.45f, 3.2f); }
             wide = Mathf.MoveTowards(wide, show ? 3f : 0f, 3.5f * Time.deltaTime);
             focus = Vector3.Lerp(focus, goal, 1f - Mathf.Exp(-followSharpness * Time.deltaTime));
-            if (clearView && !titleMode) focus = goal + Vector3.ClampMagnitude(focus - goal, 1.6f);      // however fast he flies, he stays in view
+            if (clearView && !titleMode) {
+                Vector3 off = Vector3.ClampMagnitude(focus - goal, 1.6f), across = transform.right; float s = Vector3.Dot(off, across);
+                focus = goal + off - across * (s - Mathf.Clamp(s, -0.75f, 0.75f));      // sideways less: the buttons live there
+            }      // however fast he flies, he stays in view
             lift = titleMode || !clearView ? 0f : Mathf.SmoothDamp(lift, liftGoal, ref liftVel, 0.45f);
             if (Time.time >= nextLook) { nextLook = Time.time + 0.15f; LookForClearView(); }
             var rot = Quaternion.Euler(Mathf.Min(pitch + lift, Mathf.Max(pitch, maxPitch)), yaw, 0f);

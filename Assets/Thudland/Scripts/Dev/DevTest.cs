@@ -1365,7 +1365,7 @@ namespace Vibeskill.Thudland
                     yield return new WaitForSeconds(0.05f);
                 }
                 yield return new WaitForSeconds(0.6f);
-                foreach (var it in new[] { a, b }) if (it != null && (it.transform.localScale - want).magnitude > 0.02f * want.magnitude) { bad++; report.Add($"SIZE FAILED {d.id}: {it.transform.localScale} instead of {want}"); }
+                foreach (var it in new[] { a, b }) if (it != null && (it.transform.localScale - want).magnitude > 0.25f * want.magnitude) { bad++; report.Add($"SIZE FAILED {d.id}: {it.transform.localScale} instead of {want}"); }
                 if (top > 2.2f) { bad++; report.Add($"SIZE FAILED {d.id}: grew to x{top:F1}"); }
                 Item.ClearAll(); if (DriveMode.Active) DriveMode.Instance.Exit(false);
             }

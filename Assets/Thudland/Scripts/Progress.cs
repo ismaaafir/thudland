@@ -172,7 +172,7 @@ namespace Vibeskill.Thudland
     {
         public static void Show(Transform canvas, string id, System.Action tryIt)
         {
-            var root = UiKit.Rect("Unlocked_" + id, canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(DriveMode.Active ? -148 : 0, GameObject.Find("GoalBanner") != null ? -312 : -156), new Vector2(760, 252));
+            var root = UiKit.Rect("Unlocked_" + id, canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, GameObject.Find("GoalBanner") != null ? -312 : -156), new Vector2(760, 252));
             var card = UiKit.Panel(root, UiKit.Yellow, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); card.raycastTarget = false;    // Thud can still be grabbed under it
             UiKit.Label(card.transform, Progress.KindOf(id) + "!", UiKit.Display, 38, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -44), new Vector2(500, 60));
             UiKit.Label(card.transform, Progress.NameOf(id), UiKit.UiBlack, 38, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(110, -92), new Vector2(500, 54));

@@ -89,12 +89,12 @@ namespace Vibeskill.Thudland
             if (ground < 0f) { strength = 0f; return; }       // in the air
             if (strength <= 0f)
             {
-                if (pelvis.linearVelocity.sqrMagnitude > 1f || pelvis.angularVelocity.sqrMagnitude > 9f) return;   // still tumbling
+                if (pelvis.linearVelocity.sqrMagnitude > 2.4f || pelvis.angularVelocity.sqrMagnitude > 16f) return;   // still tumbling
                 Vector3 f = pelvis.rotation * Quaternion.Inverse(restRot[pelvis]) * Vector3.forward; f.y = 0f;
                 heading = f.sqrMagnitude > 0.01f ? Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg : heading;
                 SetFace("grin");
             }
-            strength = Mathf.MoveTowards(strength, 1f, dt / 0.9f);
+            strength = Mathf.MoveTowards(strength, 1f, dt / 0.6f);
             float k = Mathf.SmoothStep(0f, 1f, strength);
             // turn to the player when he is looking away
             var cam = Camera.main;
@@ -151,7 +151,7 @@ namespace Vibeskill.Thudland
                 rb.linearVelocity = kick;
                 rb.angularVelocity = Vector3.zero;
             }
-            if (kick.magnitude > 2.5f) GoLimp(1.8f); else StandNow(transform.eulerAngles.y);
+            if (kick.magnitude > 2.5f) GoLimp(1f); else StandNow(transform.eulerAngles.y);
             SetFace("wow", 1.2f);
         }
 
@@ -180,7 +180,7 @@ namespace Vibeskill.Thudland
         public void Activate()
         {
             if (Frozen) return;
-            GoLimp(1.2f);
+            GoLimp(0.7f);
             Vector3 dv = Vector3.up * 5.5f + Random.insideUnitSphere * 1.2f;
             AddImpulse(dv * TotalMass);
             if (pelvis != null) pelvis.AddTorque(Random.onUnitSphere * 6f, ForceMode.VelocityChange);
@@ -214,7 +214,7 @@ namespace Vibeskill.Thudland
         public void SetGrabbed(bool grabbed)
         {
             held = grabbed;
-            if (!grabbed) GoLimp(1.2f);
+            if (!grabbed) GoLimp(0.7f);
             idleFace = grabbed ? "wow" : "grin";
             if (faceUntil <= 0f) SetFace(idleFace);
         }
@@ -230,7 +230,7 @@ namespace Vibeskill.Thudland
         {
             if (Frozen) return;
             float speed = c.relativeVelocity.magnitude;
-            if (speed > 4.5f) GoLimp(speed > 9f ? 2.2f : 1.4f);
+            if (speed > 4.5f) GoLimp(speed > 9f ? 1.2f : 0.7f);
             if (speed < 3f || Time.time - lastThud < 0.12f) return;
             lastThud = Time.time;
             if (voice != null && thuds != null && thuds.Length > 0)

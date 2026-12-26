@@ -115,7 +115,7 @@ namespace Vibeskill.Thudland
             layer = new GameObject("DriveLayer", typeof(RectTransform));
             var lt = (RectTransform)layer.transform; lt.SetParent(canvas, false);
             lt.anchorMin = Vector2.zero; lt.anchorMax = Vector2.one; lt.offsetMin = lt.offsetMax = Vector2.zero;
-            UiKit.Button(lt, "EXIT", UiKit.Orange, new Vector2(1, 1), new Vector2(-170, -150), new Vector2(260, 132), () => Exit(false), 40);
+            UiKit.Button(lt, "EXIT", UiKit.Orange, new Vector2(1, 0), new Vector2(-158, 330), new Vector2(260, 132), () => Exit(false), 40);
             stickBase = UiKit.Rect("StickBase", lt, Vector2.zero, Vector2.zero, new Vector2(540, 420), new Vector2(StickRadius * 2.2f, StickRadius * 2.2f));
             var bi = stickBase.gameObject.AddComponent<Image>(); bi.sprite = Circle(); bi.color = new Color(1, 1, 1, 0.35f); bi.raycastTarget = false;
             stickKnob = UiKit.Rect("Knob", stickBase, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150, 150));

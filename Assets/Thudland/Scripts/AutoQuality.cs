@@ -20,7 +20,7 @@ namespace Vibeskill.Thudland
             if (Application.isEditor) { enabled = false; return; }
             urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (urp == null) { enabled = false; return; }
-            baseDistance = urp.shadowDistance;
+            baseDistance = urp.shadowDistance; me = this;
             int forced = Forced();
             int start = PlayerPrefs.GetInt(Key, Guess());
             if (start > 0 && PlayerPrefs.GetInt(GoodKey, 0) == 1) { start--; PlayerPrefs.SetInt(Key, start); PlayerPrefs.SetInt(GoodKey, 0); PlayerPrefs.Save(); }
@@ -50,6 +50,14 @@ namespace Vibeskill.Thudland
         {
             int ram = SystemInfo.systemMemorySize, cores = SystemInfo.processorCount;
             return ram < 3300 || cores < 6 ? 2 : ram < 5000 ? 1 : 0;
+        }
+
+        static AutoQuality me;
+        /// <summary>Speed test: hold one level; -1 lets the game choose again, starting from the given level.</summary>
+        public static void Hold(int level, int start = 0)
+        {
+            if (me == null || me.urp == null) return;
+            me.held = level >= 0; me.good = me.low = 0; me.wait = 3f; me.time = 0f; me.frames = 0; me.Apply(Mathf.Clamp(level >= 0 ? level : start, 0, Last));
         }
 
         bool held;
