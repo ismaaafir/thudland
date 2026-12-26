@@ -1,0 +1,50 @@
+# 30 minutes of random play in airplane mode on three emulator profiles. Uses the newest test build from the out-test branch.
+name: soak
+on:
+  workflow_dispatch:
+    inputs:
+      seconds: { description: "Seconds of play", default: "1800" }
+permissions:
+  contents: read
+jobs:
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: phone-20x9, api: 34, target: google_apis, profile: pixel_7, w: 720, h: 1600, ram: 4096M }
+          - { name: small-16x9-android11, api: 30, target: google_apis, profile: pixel, w: 720, h: 1280, ram: 3072M }
+          - { name: tablet-10in, api: 35, target: google_apis, profile: pixel_tablet, w: 800, h: 1280, ram: 4096M }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: out-test, path: ot }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Test APK (throwaway key)
+        run: |
+          curl -sSLo bt.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          keytool -genkeypair -keystore t.jks -storepass android -keypass android -alias test -keyalg RSA -validity 30 -dname CN=test
+          ls ot; java -jar bt.jar build-apks --bundle=$(ls ot/*.aab) --output=t.apks --mode=universal --ks=t.jks --ks-pass=pass:android --ks-key-alias=test --key-pass=pass:android
+          unzip -o -q t.apks universal.apk; ls -la universal.apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          cores: 4
+          ram-size: ${{ matrix.ram }}
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: bash Tools/Soak/soak.sh universal.apk ${{ inputs.seconds }} ${{ matrix.w }} ${{ matrix.h }} ${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "soak-${{ matrix.name }}", path: "soak-*" }
