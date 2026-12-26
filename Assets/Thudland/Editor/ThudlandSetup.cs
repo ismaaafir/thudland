@@ -532,7 +532,7 @@ namespace Vibeskill.Thudland.EditorTools
             if (s.Contains("TEST_LOOP")) return;
             File.WriteAllText(p, s.Replace("</manifest>", @"    <application>
         <meta-data android:name=""com.google.test.loops"" android:value=""1"" />
-        <activity android:name=""com.unity3d.player.UnityPlayerGameActivity"">
+        <activity android:name=""com.unity3d.player.UnityPlayerGameActivity"" android:exported=""true"">
             <intent-filter>
                 <action android:name=""com.google.intent.action.TEST_LOOP"" />
                 <category android:name=""android.intent.category.DEFAULT"" />
