@@ -115,6 +115,57 @@ namespace Vibeskill.Thudland.EditorTools
             }
         }
 
+        /// <summary>Several swaps at once, so a colour that was just put on is not swapped again.</summary>
+        static void Recolor(GameObject go, Dictionary<string, string> map)
+        {
+            if (go == null) return;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var arr = r.sharedMaterials;
+                for (int i = 0; i < arr.Length; i++) if (arr[i] != null && map.TryGetValue(arr[i].name, out var to)) { var dst = ThudlandItems.KitMaterial(to); if (dst != null) arr[i] = dst; }
+                r.sharedMaterials = arr;
+            }
+        }
+
+        /// <summary>A hanging string of coloured bulbs between two lanterns.</summary>
+        static void FairyLights(Vector3 a, Vector3 b, float top = 2.55f, float sag = 0.55f, int bulbs = 9)
+        {
+            string[] colours = { "K_orange", "K_yellow", "K_teal", "K_blush" };
+            Vector3 At(float t) => Vector3.Lerp(a, b, t) + Vector3.up * (top - sag * 4f * t * (1f - t));
+            void Part(string n, Mesh m, string mat) { var g = new GameObject(n, typeof(MeshFilter), typeof(MeshRenderer)); g.transform.SetParent(root, false); g.GetComponent<MeshFilter>().sharedMesh = m; g.GetComponent<MeshRenderer>().sharedMaterial = ThudlandItems.KitMaterial(mat); g.isStatic = true; }
+            var wire = new List<Vector3>(); for (int i = 0; i <= 12; i++) wire.Add(At(i / 12f));
+            Part("Wire", Tube(wire, 0.018f, 4), "K_navy");
+            for (int i = 0; i < bulbs; i++) Part("Bulb", Bulb(At((i + 0.5f) / bulbs), 0.1f), colours[i % colours.Length]);
+        }
+
+        static Mesh Tube(List<Vector3> path, float radius, int sides)
+        {
+            var v = new List<Vector3>(); var t = new List<int>();
+            for (int i = 0; i < path.Count; i++)
+            {
+                Vector3 d = (path[Mathf.Min(i + 1, path.Count - 1)] - path[Mathf.Max(i - 1, 0)]).normalized, side = Vector3.Cross(Vector3.up, d).normalized, up = Vector3.Cross(d, side);
+                for (int k = 0; k < sides; k++) { float an = k * Mathf.PI * 2f / sides; v.Add(path[i] + (side * Mathf.Cos(an) + up * Mathf.Sin(an)) * radius); }
+                if (i == 0) continue;
+                for (int k = 0; k < sides; k++) { int p = (i - 1) * sides + k, q = (i - 1) * sides + (k + 1) % sides; t.AddRange(new[] { p, p + sides, q, q, p + sides, q + sides }); }
+            }
+            return Finish(v, t);
+        }
+
+        /// <summary>Drop-shaped bulb, eight sides, hanging from the given point.</summary>
+        static Mesh Bulb(Vector3 at, float r)
+        {
+            const int N = 8; var v = new List<Vector3>(); var t = new List<int>();
+            (float y, float w)[] rings = { (0f, 0.35f), (-0.55f, 0.75f), (-1.25f, 1f), (-1.95f, 0.72f), (-2.35f, 0.05f) };
+            foreach (var (y, w) in rings) for (int k = 0; k < N; k++) { float an = k * Mathf.PI * 2f / N; v.Add(at + new Vector3(Mathf.Cos(an) * w, y, Mathf.Sin(an) * w) * r); }
+            for (int i = 1; i < rings.Length; i++) for (int k = 0; k < N; k++) { int p = (i - 1) * N + k, q = (i - 1) * N + (k + 1) % N; t.AddRange(new[] { p, q, p + N, q, q + N, p + N }); }
+            return Finish(v, t);
+        }
+
+        static Mesh Finish(List<Vector3> v, List<int> t)
+        {
+            var m = new Mesh(); m.SetVertices(v); m.SetTriangles(t, 0); m.SetUVs(0, new Vector2[v.Count]); m.RecalculateNormals(); m.RecalculateTangents(); m.RecalculateBounds(); return m;
+        }
+
         static void Plane(string name, Material m, Vector3 centre, Vector2 size, bool collide)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -176,17 +227,17 @@ namespace Vibeskill.Thudland.EditorTools
                 case "toy_park":
                     info = Begin(id, "Toy Park", 101);
                     Plane("Ground", GroundMat("ground_grass", 6f, 0.1f), Vector3.zero, new Vector2(90, 90), true);
-                    Plane("PlayFloor", GroundMat("ground_toypark", 12f, 0.2f, 1f, 0.8f), new Vector3(0, 0.012f, 0), new Vector2(36, 36), false);
+                    Plane("PlayFloor", GroundMat("ground_toypark", 12f, 0.2f, 1f, 0.8f), new Vector3(0, 0.012f, 0), new Vector2(37, 37), false);
                     Place("sc_slide", -8f, 9f, 90f); Place("sc_swings", 8f, 10f, 0f); Place("sc_pedestal", 0f, 8f, 0f, 1.3f);
                     Place("sc_bench", -12f, 2f, 90f); Place("sc_bench", 12f, 2f, -90f);
                     Place("sc_tree_round", -13f, 13f, 20f, 1.1f); Place("sc_tree_round", 13f, 14f, 120f, 1.2f); Place("sc_tree_fat", 0f, 15f, 0f, 1.1f);
                     for (int i = 0; i < 8; i++) Place(i % 2 == 0 ? "sc_bush" : "sc_flowers", R(-15f, 15f), R(11f, 15.5f), R(0, 360), R(0.8f, 1.2f), false);
                     // chunky foam wall all the way round in palette colours (low, so the camera sees over it)
                     string[] foam = { "K_teal", "K_yellow", "K_orange", "K_cream" };
-                    for (int i = 0; i < 17; i++)
+                    for (int i = 0; i < 19; i++)      // a step outside the play walls: Thud never hangs over it
                     {
-                        float fa = -16f + i * 2f;
-                        foreach (var (px, pz, yaw) in new[] { (fa, 17.6f, 0f), (-17.6f, fa, 90f), (17.6f, fa, 90f), (fa, -17.6f, 0f) })
+                        float fa = -18f + i * 2f;
+                        foreach (var (px, pz, yaw) in new[] { (fa, 18.4f, 0f), (-18.4f, fa, 90f), (18.4f, fa, 90f), (fa, -18.4f, 0f) })
                         {
                             var w = Place("Assets/Thudland/Art/Props/foam_block.fbx", px, pz, yaw, 1f);
                             if (w == null) continue;
@@ -241,12 +292,10 @@ namespace Vibeskill.Thudland.EditorTools
                     var s4 = Place("sc_house_b", -19.5f, 5f, 90f); var s5 = Place("sc_house_a", 19.5f, 5f, -90f);
                     string[] walls = { "K_warm", "K_teal", "K_yellowdk", "K_blush", "K_tealdk" };
                     var snowHouses = new[] { s1, s2, s3, s4, s5 };
-                    for (int i = 0; i < snowHouses.Length; i++)
-                    {
-                        var house = snowHouses[i];
-                        Swap(house, "K_teal", "K_snow"); Swap(house, "K_orange", "K_snow"); Swap(house, "K_yellowdk", "K_snow"); Swap(house, "K_tealdk", "K_creamdk"); Swap(house, "K_warm", "K_snow"); Swap(house, "K_yellow", "K_snow");
-                        Swap(house, "K_cream", walls[i]); Swap(house, "K_creamdk", walls[(i + 2) % walls.Length]);   // coloured walls under white roofs
-                    }
+                    for (int i = 0; i < snowHouses.Length; i++)      // coloured walls, snow on the roof, lit windows
+                        Recolor(snowHouses[i], new Dictionary<string, string> { ["K_snow"] = walls[i], ["K_teal"] = "K_snow", ["K_orange"] = "K_snow", ["K_yellowdk"] = "K_snow",
+                            ["K_warm"] = "K_snow", ["K_yellow"] = "K_snow", ["K_tealdk"] = "K_creamdk", ["K_sky"] = "K_window" });
+                    for (int i = 0; i < 5; i++) FairyLights(new Vector3(-12.5f + i * 5f, 0f, 13f), new Vector3(-7.5f + i * 5f, 0f, 13f));
                     Place("sc_tree_decorated", 0f, 11f, 0f, 1.2f);
                     for (int i = 0; i < 3; i++) Place("sc_snowman", -10f + i * 10f, 7f + (i % 2) * 2f, 180f + R(-20, 20), R(0.9f, 1.1f));
                     for (int i = 0; i < 6; i++) Place("sc_lantern", -12.5f + i * 5f, 13f, 0f, 1f, false);

@@ -1421,9 +1421,24 @@ namespace Vibeskill.Thudland
                 Item.ClearAll(); Call("ResetHero"); yield return new WaitForSeconds(0.8f);
                 at = HeroPos; at.y = 0f; foreach (var (pid, x, z) in new[] { ("crate", -1.6f, 1.5f), ("beach_ball", 1.5f, 1f), ("goat", 2f, 2.6f), ("foam_block", -2.2f, 2.8f) }) Item.Spawn(pid, at + right * x + CamFwd * z, Quaternion.identity);
                 yield return new WaitForSeconds(0.8f); Disaster.Begin(id);
-                for (int k = 1; k <= 5; k++) { yield return new WaitForSeconds(1.1f); Shot($"ev_{id}_{k}"); }
-                yield return new WaitForSeconds(5f);
+                for (int k = 1; k <= 10; k++) { yield return new WaitForSeconds(0.7f); Shot($"ev_{id}_{k:00}"); }
+                yield return new WaitForSeconds(4f);
             }
+            // weather and light on every map, seen from where the player stands
+            foreach (var map in MapManager.Ids)
+            {
+                Call("SwitchMap", map); yield return new WaitForSeconds(3.2f); Shot("ev_map_" + map);
+                Tap("Button_DAY"); yield return new WaitForSeconds(0.6f); Shot("ev_dusk_" + map); Tap("Button_DAY"); yield return new WaitForSeconds(0.6f); Shot("ev_night_" + map); Tap("Button_DAY");
+                for (int k = 0; k < 4 && MapManager.Instance.Weather != "rain"; k++) Tap("Button_SUNNY");
+                yield return new WaitForSeconds(1.8f); Shot("ev_rain_" + map);
+            }
+            // a goal played to the end: 8 m fling
+            MapManager.Instance.Load("toy_park"); Call("ResetHero"); yield return new WaitForSeconds(1.5f);
+            typeof(Goals).GetField("next", Priv).SetValue(Goals.Instance, 0); int stars = Goals.Stars; report.Add("goal tap " + Tap("Button_GOAL")); yield return new WaitForSeconds(0.7f); Shot("ev_goal_1_start");
+            Targets.Hero.AddImpulse(Vector3.up * 16f * Targets.Hero.TotalMass);
+            for (float t = 0; t < 3f && Goals.Instance.Running; t += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(0.25f); Shot("ev_goal_2_done"); yield return new WaitForSeconds(0.5f); Shot("ev_goal_3_done"); report.Add($"goal: stars {stars} -> {Goals.Stars}, running {Goals.Instance.Running}");
+            yield return new WaitForSeconds(3f);
             Item.ClearAll(); Call("ResetHero"); yield return new WaitForSeconds(1f);
             Call("ShowTooYoung"); yield return w; Shot("ev_under13"); Destroy(GameObject.Find("TooYoungLayer")); yield return w;
             Call("ShowAge"); yield return w; Shot("ev_age"); Destroy(GameObject.Find("AgeLayer"));

@@ -27,7 +27,8 @@ namespace Vibeskill.Thudland
         bool orbiting;
         float pinchStart, distStart;
 
-        void Awake() { Instance = this; }
+        Camera cam;
+        void Awake() { Instance = this; cam = GetComponent<Camera>(); if (cam == null) cam = Camera.main; }
         void Start() { if (target != null) focus = target.position; }
 
         public void BeginOrbit(Vector2 screen) { orbiting = true; lastScreen = screen; }
@@ -112,6 +113,13 @@ namespace Vibeskill.Thudland
             lift = titleMode || !clearView ? 0f : Mathf.SmoothDamp(lift, liftGoal, ref liftVel, 0.45f);
             if (Time.time >= nextLook) { nextLook = Time.time + 0.15f; LookForClearView(); }
             var rot = Quaternion.Euler(Mathf.Min(pitch + lift, Mathf.Max(pitch, maxPitch)), yaw, 0f);
+            if (clearView && !titleMode && target != null && cam != null)
+            {
+                // whatever the view is busy with, Thud stays between the two button columns and above the tray
+                Vector3 him = focus - (target.position + offset), across = rot * Vector3.right, ahead = Vector3.Cross(across, Vector3.up);
+                float half = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * cam.aspect * (distance + wide) * 0.42f, s = Vector3.Dot(him, across), f = Vector3.Dot(him, ahead);
+                focus -= across * (s - Mathf.Clamp(s, -half, half)) + ahead * (f - Mathf.Clamp(f, -2.4f, 1.3f));
+            }
             Vector3 pos = focus - rot * Vector3.forward * (distance + wide);
             // something solid in the way: the view first rises over it (LookForClearView); only then it comes a little closer, never into Thud's face
             Vector3 back = pos - focus; float want = back.magnitude;

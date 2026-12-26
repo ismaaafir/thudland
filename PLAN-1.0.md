@@ -89,3 +89,9 @@ All three runs passed, no crash or ANR. "Busy" = about 40 things, a disaster and
 | Motorola moto g play (2021), Android 11 | 2.7 GB | 4 (light) | 34.4 on the first map while stepping down, then 59.5–60.0 | 54.2 | 0.8–1.3 s |
 
 Changes for build 18: the game asks the screen for 60 Hz (or follows 90/72), and phones under 3.3 GB start on level 4, under 5 GB on level 2. Repeat with `Tools/Lab/lab.sh` (5 real-phone runs a day are free).
+
+### Build 18, same test, 26 Dec (both passed, no crash or ANR)
+| Phone | Screen | Level | Automatic play, 4 maps | Busy (about 40 things) |
+|---|---|---|---|---|
+| Samsung Galaxy A32, Android 13, 4 GB | 60 Hz after our request, 810x1800 (the lab had it at 1080x2400 in the first run) | 2 | 59.9 / 60.0 / 60.0 / 59.8 fps | 58.1 at level 2 |
+| Motorola moto g play (2021), Android 11, 3 GB | 60 Hz, 720x1600 | 4 | 58.9 / 60.0 / 60.0 / 59.9 fps | 51.5 at level 4 |

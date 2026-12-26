@@ -22,7 +22,7 @@ namespace Vibeskill.Thudland.EditorTools
         static readonly Dictionary<string, string> Colours = new Dictionary<string, string>
         {
             {"orange","#FF7A1A"},{"warm","#FF9A3D"},{"blush","#FF5F2E"},{"teal","#22B8E0"},{"tealdk","#1690B5"},{"sky","#BFEAFF"},
-            {"yellow","#FFD23F"},{"yellowdk","#F2B620"},{"navy","#1B2A4A"},{"navylt","#3A4E73"},{"cream","#FFF4E2"},{"creamdk","#EADFC9"},
+            {"yellow","#FFD23F"},{"window","#FFC94A"},{"yellowdk","#F2B620"},{"navy","#1B2A4A"},{"navylt","#3A4E73"},{"cream","#FFF4E2"},{"creamdk","#EADFC9"},
             {"tongue","#E8452C"},{"grass","#8DBF6A"},{"leaf","#5E9E57"},{"leafdk","#3F7A4A"},{"wood","#B9835A"},{"wooddk","#8A5E40"},
             {"stone","#A7B0BC"},{"stonedk","#6F7A8A"},{"snow","#F4F8FB"},
         };
@@ -184,6 +184,7 @@ namespace Vibeskill.Thudland.EditorTools
             if (glass) { c.a = 0.38f; MakeTransparent(m); m.SetFloat("_Smoothness", 0.92f); }
             else m.SetFloat("_Smoothness", Mathf.Clamp01(1f - rough));
             m.SetColor("_BaseColor", c); m.color = c; m.SetFloat("_Metallic", 0f);
+            if (n == "K_window") { m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.SetColor("_EmissionColor", new Color(0.62f, 0.4f, 0.1f)); }      // a lamp is on inside
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
             matCache[n] = m;

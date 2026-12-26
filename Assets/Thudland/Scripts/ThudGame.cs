@@ -243,7 +243,7 @@ namespace Vibeskill.Thudland
             if (maps.Current != null && maps.Current.id != id && Ads.I != null) { Ads.I.Rules.OnMapChanged(); Ads.I.TryInterstitial("map_change"); }
             goals?.Stop(false);
             maps.Load(id);
-            ResetHero();
+            ResetHero(); rig.yaw = sandboxView.Item3; rig.pitch = sandboxView.Item2;      // every map opens on its best side
             SkyButtons();
             Toast(MapManager.Titles[System.Array.IndexOf(MapManager.Ids, id)].ToUpperInvariant());
             Fx.PlayUi("chime");
