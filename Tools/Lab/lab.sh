@@ -1,12 +1,19 @@
 #!/bin/bash
 # Speed test on Google's real phones (Firebase Test Lab, free plan: 5 real-phone runs a day). Run in Cloud Shell.
-#   bash lab.sh list                     -> the real phones on offer
-#   bash lab.sh run <model> <version>    -> plays the test build there and prints the measured numbers
-P=tp5rssp2; cd ~; 
+#   bash lab.sh list                        -> the real phones on offer
+#   bash lab.sh get                         -> fetches the test build
+#   bash lab.sh run <model> <version>       -> plays it there, prints the measured numbers
+#   bash lab.sh all model:version ...       -> several phones at the same time
+P=tp5rssp2; cd ~
+run() {
+  gcloud firebase test android run --quiet --project $P --type game-loop --app "$(ls ot/*.aab)" --device model=$1,version=$2,orientation=portrait --timeout 300s --no-record-video > run-$1.log 2>&1
+  b=$(grep -oE 'storage/browser/[^] ]+' run-$1.log | head -1 | sed 's#storage/browser/##')
+  gsutil -q cat "gs://$b**/logcat" 2>/dev/null > cat-$1.txt
+  { grep -E '\[ThudLoop\]' cat-$1.txt | sed 's/.*\[ThudLoop\]//' ; grep -E 'FATAL EXCEPTION|ANR in online|Fatal signal' cat-$1.txt | cut -c1-160; } > num-$1.txt
+}
 case "$1" in
-list) gcloud firebase test android models list --project $P --filter="form=PHYSICAL" --format="value(id,manufacturer,name,supportedVersionIds.list(),performanceClass)" ;;
-get) rm -rf ot; git clone -q --depth 1 -b out-test https://github.com/ismaaafir/thudland ot && ls -la ot/*.aab ;;
-run) gcloud firebase test android run --quiet --project $P --type game-loop --app "$(ls ot/*.aab)" --device model=$2,version=$3,orientation=portrait --timeout 300s --no-record-video 2>&1 | tee run-$2.log
-  b=$(grep -oE 'storage/browser/[^]]+' run-$2.log | head -1 | sed 's#storage/browser/##')
-  gsutil -q cat "gs://$b**/logcat" 2>/dev/null | grep -E 'ThudLoop|FATAL|ANR in online' | sed 's/.*\[ThudLoop\]/#/' | tee num-$2.txt ;;
+list) gcloud firebase test android models list --project $P --filter="form=PHYSICAL" --format="value(id,manufacturer,name,supportedVersionIds.list())" ;;
+get) rm -rf ot; git clone -q --depth 1 -b out-test https://github.com/ismaaafir/thudland ot; ls -la ot/*.aab ;;
+run) run $2 $3; tail -8 run-$2.log; cat num-$2.txt ;;
+all) shift; for d in "$@"; do run ${d%%:*} ${d##*:} & done; wait; for d in "$@"; do m=${d%%:*}; echo "== $m"; grep -E 'Passed|Failed|ERROR|Inconclusive' run-$m.log | head -3 | cut -c1-200; cat num-$m.txt; done ;;
 esac
