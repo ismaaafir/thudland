@@ -35,8 +35,8 @@ namespace Vibeskill.Thudland
 
         public static bool IsLocked(string id) => System.Array.IndexOf(Order, id) >= 0 && !Set.Contains(id);
 
-        /// <summary>XP needed for the n-th unlock in the order (0-based): 25, then +80 each for the first eight (a player who only watches gets one every 80 s, a busy one every ~60 s), then slowly more</summary>
-        public static float Threshold(int n) { float t = 25f; for (int i = 1; i <= n; i++) t += 80f + 9f * Mathf.Max(0, i - 8); return t; }
+        /// <summary>XP needed for the n-th unlock in the order (0-based): 19 (about 20 s), then +80 each for the first eight (a player who only watches gets one every 80 s, a busy one every ~60 s), then slowly more</summary>
+        public static float Threshold(int n) { float t = 19f; for (int i = 1; i <= n; i++) t += (i == 1 ? 86f : 80f) + 9f * Mathf.Max(0, i - 8); return t; }
 
         public static Sprite Icon(string id)
         {

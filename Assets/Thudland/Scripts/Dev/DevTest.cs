@@ -32,6 +32,7 @@ namespace Vibeskill.Thudland
         public static string Trailer() => StartSuite("trailer");          // 9:16 frames
         public static string TrailerWide() => StartSuite("trailerwide");  // 16:9 frames
         public static string Ui() => StartSuite("ui");                    // every screen, 9:16 and 20:9
+        public static string Land() => StartSuite("land");         // hard landings, frame by frame
         public static string Evidence() => StartSuite("evidence");         // pictures for the reviewers: every effect while it runs
         public static string Abuse() => StartSuite("abuse");
         public static string Edge() => StartSuite("edge");                // is Thud well in view wherever he stands?
@@ -101,6 +102,7 @@ namespace Vibeskill.Thudland
             if (suite == "all" || suite == "taps") yield return TapsRun();
             if (suite == "all" || suite == "abuse") yield return AbuseRun();
             if (suite == "all" || suite == "edge") yield return EdgeRun();
+            if (suite == "land") yield return LandRun();
             if (suite == "evidence") yield return EvidenceRun();
             if (suite == "all" || suite == "escape") yield return EscapeRun();
             if (suite == "mapthumbs") yield return MapThumbsRun();
@@ -1396,6 +1398,23 @@ namespace Vibeskill.Thudland
                 report.Add($"edge {map}: {n} spots, nearest camera {near:F1} m, too close {close}, covered {hidden}{worst}");
             }
             rig.yaw = yaw0; rig.pitch = pitch0; MapManager.Instance.Load("toy_park"); typeof(ThudGame).GetMethod("ResetHero", Priv).Invoke(game, null); yield return new WaitForSeconds(1f);
+        }
+
+        IEnumerator LandRun()
+        {
+            Skins.Apply(Targets.Hero, 0); HideHint(); Item.ClearAll(); yield return new WaitForSeconds(1f); int k = 0;
+            foreach (var v in new[] { new Vector3(2f, 9f, 5f), new Vector3(-3f, 3f, 14f), new Vector3(1f, 13f, 1f) })
+            {
+                ResetHero(); yield return new WaitForSeconds(0.8f); Targets.Hero.Release(v * 1.2f); yield return new WaitForSeconds(0.35f);
+                float t0 = Time.time, thrown = Time.realtimeSinceStartup; bool hit = false; int n = 0;
+                while (Time.time - t0 < 3f && n < 8)
+                {
+                    if (!hit && GameObject.Find("Fx_star") != null && GameObject.Find("Fx_star").GetComponent<ParticleSystem>().particleCount > 0) { hit = true; report.Add($"throw {k}: stars {Time.time - t0 + 0.35f:F2} s after the throw, time scale {Time.timeScale:F2}"); }
+                    if (hit) { Shot($"land_{k}_{n++}"); yield return new WaitForSecondsRealtime(0.09f); } else yield return null;
+                }
+                while (!Targets.Hero.Standing && Time.time - t0 < 9f) yield return null;
+                report.Add($"throw {k}: hit seen {hit}, standing again {Time.time - t0 + 0.35f:F1} s after the throw, time scale {Time.timeScale:F2}"); k++;
+            }
         }
 
         IEnumerator EvidenceRun()

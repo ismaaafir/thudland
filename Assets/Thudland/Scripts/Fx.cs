@@ -8,7 +8,7 @@ namespace Vibeskill.Thudland
 {
     public static class Fx
     {
-        static Material solid, soft, blob;
+        static Material solid, soft, blob, star;
         static readonly Color[] Party = { UiKit.Orange, UiKit.Teal, UiKit.Yellow, UiKit.Hex("#FF5F2E"), UiKit.Cream };
         static readonly Dictionary<string, Queue<ParticleSystem>> pools = new Dictionary<string, Queue<ParticleSystem>>();
 
@@ -27,6 +27,25 @@ namespace Vibeskill.Thudland
                     var c = Color.Lerp(Color.white, UiKit.Hex("#BFE6F7"), Mathf.SmoothStep(0f, 1f, (l - 0.72f) * 4f)); c.a = Mathf.Clamp01((0.96f - d) * 24f); px[y * N + x] = c;
                 }
                 tex.SetPixels32(px); tex.Apply(true, true); blob.SetTexture("_BaseMap", tex); blob.mainTexture = tex; return blob;
+            }
+        }
+
+        /// <summary>Round-cornered five-point star with a darker rim (hard knocks).</summary>
+        static Material StarMaterial
+        {
+            get
+            {
+                EnsureMats(); if (star != null) return star;
+                star = new Material(solid); const int N = 96; var tex = new Texture2D(N, N, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp }; var px = new Color32[N * N];
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    Vector2 p = new Vector2(x + 0.5f - N / 2f, y + 0.5f - N / 2f) / (N / 2f);
+                    float a = Mathf.Abs(Mathf.Repeat(Mathf.Atan2(p.x, p.y) / (Mathf.PI * 0.4f) + 0.5f, 1f) - 0.5f) * Mathf.PI * 0.4f;      // angle from the nearest point of the star
+                    Vector2 q = new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * p.magnitude, tip = new Vector2(0f, 0.86f), dent = new Vector2(Mathf.Sin(0.6283f), Mathf.Cos(0.6283f)) * 0.42f, e = dent - tip;
+                    float d = (e.x * (q.y - tip.y) - e.y * (q.x - tip.x)) / e.magnitude;      // under 0: outside the edge
+                    var c = Color.Lerp(UiKit.Hex("#D98A1E"), Color.white, Mathf.Clamp01((-d - 0.05f) * 16f)); c.a = Mathf.Clamp01((-d + 0.06f) * 24f); px[y * N + x] = c;
+                }
+                tex.SetPixels32(px); tex.Apply(true, true); star.SetTexture("_BaseMap", tex); star.mainTexture = tex; return star;
             }
         }
 
@@ -60,7 +79,7 @@ namespace Vibeskill.Thudland
             var shape = ps.shape; shape.enabled = true;
             var col = ps.colorOverLifetime; col.enabled = true;
             var r = go.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = kind == "confetti" ? solid : soft;
+            r.sharedMaterial = kind == "confetti" ? solid : kind == "star" ? StarMaterial : soft;
             r.renderMode = ParticleSystemRenderMode.Billboard;
             var sz = ps.sizeOverLifetime; sz.enabled = true;
             var fade = new Gradient(); fade.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
@@ -98,6 +117,14 @@ namespace Vibeskill.Thudland
                     shape.shapeType = ParticleSystemShapeType.Sphere; shape.radius = 0.4f;
                     var lv = ps.limitVelocityOverLifetime; lv.enabled = true; lv.drag = 4f;
                     sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0, 0.6f, 1, 1.6f));
+                    break;
+                case "star":
+                    main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.7f); main.startSpeed = new ParticleSystem.MinMaxCurve(2.6f, 4.6f);
+                    main.startSize = new ParticleSystem.MinMaxCurve(0.26f, 0.46f); main.gravityModifier = 0.5f; main.startRotation = new ParticleSystem.MinMaxCurve(-0.5f, 0.5f);
+                    shape.shapeType = ParticleSystemShapeType.Hemisphere; shape.radius = 0.25f;
+                    var turn = ps.rotationOverLifetime; turn.enabled = true; turn.z = new ParticleSystem.MinMaxCurve(-4f, 4f);
+                    var slow = ps.limitVelocityOverLifetime; slow.enabled = true; slow.drag = 3f;
+                    sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0, 0.3f), new Keyframe(0.18f, 1.15f), new Keyframe(0.7f, 1f), new Keyframe(1, 0f)));
                     break;
                 case "sparkle":
                     main.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.5f); main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 2f);
@@ -147,6 +174,18 @@ namespace Vibeskill.Thudland
         public static void Puff(Vector3 pos, Color c, int count = 10) => Burst("puff", pos, Vector3.up, count, c, Color.Lerp(c, Color.white, 0.5f));
         public static void Splash(Vector3 pos) => Burst("splash", pos, Vector3.up, 34, UiKit.Teal, UiKit.Hex("#BFEAFF"));
         public static void Sparkle(Vector3 pos, Color c) => Burst("sparkle", pos, Vector3.up, 8, c, Color.white);
+        /// <summary>Thud lands or is hit: dust, and with a hard knock stars, a kick of the camera and a blink of slow motion.</summary>
+        static float lastKnock = -9f;
+        public static void Knock(Vector3 pos, float speed)
+        {
+            Burst("puff", pos + Vector3.up * 0.1f, Vector3.up, speed > 9f ? 7 : 3, UiKit.Cream, Color.white);
+            if (speed < 7f || Time.unscaledTime - lastKnock < 0.35f) return;
+            lastKnock = Time.unscaledTime;
+            Burst("star", pos + Vector3.up * 0.25f, Vector3.up, speed > 11f ? 8 : 5, UiKit.Yellow, UiKit.Hex("#FFE98A"));
+            Shake(Mathf.Clamp((speed - 5f) * 0.018f, 0.04f, 0.2f));
+            if (speed > 11f && Disaster.Current == null && CameraRig.Instance != null) CameraRig.Instance.Blink(0.06f);
+        }
+
         public static void Boom(Vector3 pos)
         {
             Burst("boom", pos, Vector3.up, 26, UiKit.Yellow, UiKit.Orange);

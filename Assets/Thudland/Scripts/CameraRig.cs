@@ -17,6 +17,12 @@ namespace Vibeskill.Thudland
         float shake;
         public void Shake(float amount) { shake = Mathf.Max(shake, amount); }
 
+        float blinkEnd = -1f, blinkNext;
+        /// <summary>Time nearly stands still for a blink, so a hard landing is felt.</summary>
+        public void Blink(float seconds) { if (Time.unscaledTime < blinkNext) return; blinkNext = Time.unscaledTime + 1.1f; blinkEnd = Time.unscaledTime + seconds; Time.timeScale = 0.06f; }
+        void Update() { if (blinkEnd > 0f && Time.unscaledTime >= blinkEnd) { blinkEnd = -1f; Time.timeScale = 1f; } }
+        void OnDisable() { if (blinkEnd > 0f) { blinkEnd = -1f; Time.timeScale = 1f; } }
+
         Vector3 focus;
         float pulled = 99f;
         public bool clearView = true;          // rise over low scenery that hides Thud

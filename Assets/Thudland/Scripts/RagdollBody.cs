@@ -255,6 +255,7 @@ namespace Vibeskill.Thudland
                 voice.pitch = Random.Range(0.9f, 1.12f);
                 voice.PlayOneShot(thuds[Random.Range(0, thuds.Length)], Mathf.Clamp01(speed / 14f));
             }
+            if (!Seated) Fx.Knock(Hit.Point(c), speed);
             Haptics.Tap(speed > 10f);
             SetFace(speed > 11f ? "dizzy" : "ouch", speed > 11f ? 1.6f : 0.7f);
         }
