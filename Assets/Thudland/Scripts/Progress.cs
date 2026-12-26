@@ -149,6 +149,7 @@ namespace Vibeskill.Thudland
             var tr = UiKit.Rect("Thumb", root, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(36, 4), new Vector2(84, 84));
             pb.thumb = tr.gameObject.AddComponent<Image>(); pb.thumb.preserveAspect = true; pb.thumb.raycastTarget = false;
             pb.label = UiKit.Label(root, "", UiKit.UiBlack, 30, UiKit.Navy, Vector2.zero, Vector2.one, new Vector2(40, 0), Vector2.zero);
+            pb.Update();      // picture and text are there from the first frame
             return pb;
         }
 
