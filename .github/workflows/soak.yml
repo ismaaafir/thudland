@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       seconds: { description: "Seconds of play", default: "1800" }
-      gpu: { description: "Emulator graphics mode", default: "swangle_indirect" }
+      gpu: { description: "Emulator graphics mode", default: "lavapipe" }
 permissions:
   contents: write      # results go to out-soak-<name> branches
 jobs:
@@ -15,9 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: phone-20x9, api: 34, target: google_apis, profile: pixel_7, w: 720, h: 1600, ram: 4096M }
-          - { name: small-16x9-android11, api: 30, target: google_apis, profile: pixel, w: 720, h: 1280, ram: 3072M }
-          - { name: tablet-10in, api: 35, target: google_apis, profile: pixel_tablet, w: 800, h: 1280, ram: 4096M }
+          - { name: phone-20x9, api: 34, target: google_apis, profile: pixel_7, w: 450, h: 1000, ram: 4096M }
+          - { name: small-16x9-android11, api: 30, target: google_apis, profile: pixel, w: 450, h: 800, ram: 3072M }
+          - { name: tablet-10in, api: 35, target: google_apis, profile: pixel_tablet, w: 500, h: 800, ram: 4096M }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

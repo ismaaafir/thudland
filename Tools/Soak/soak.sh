@@ -6,9 +6,10 @@ say() { echo "$*" | tee -a $O/report.txt; }
 LIM=300 adb wait-for-device; adb shell wm size ${W}x${H}; adb shell settings put system accelerometer_rotation 0
 LIM=300 adb install -r $APK > /dev/null || { say "install failed"; exit 1; }
 adb push Tools/Soak/play.sh /data/local/tmp/play.sh; adb logcat -G 16M; adb logcat -c
+adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1
 adb shell cmd connectivity airplane-mode enable; sleep 3
 say "$5: $(adb shell getprop ro.product.model), Android $(adb shell getprop ro.build.version.release), ${W}x${H}, $(adb shell cat /proc/meminfo | head -1)"
-adb shell am start -n $P/com.unity3d.player.UnityPlayerGameActivity
+adb shell am start -n $P/com.unity3d.player.UnityPlayerGameActivity --ei thud_gfx 4      # these machines draw in software: the light picture
 for k in 1 2 3 4 5 6; do sleep 15; say "$((k * 15)) s: process $(adb shell pidof $P), $(adb logcat -d | grep -E "Displayed $P|Thudland\]|FATAL|Fatal signal" | cut -c1-170 | tail -2 | tr '\n' '|')"; done
 adb logcat -d | grep -E " Unity|EGL|GLES|vulkan" | cut -c20-200 | head -40
 if [ $((W * 16)) -le $((H * 9)) ]; then S=$((W * 1000 / 1080)); else S=$((H * 1000 / 1920)); fi
@@ -19,7 +20,7 @@ adb exec-out screencap -p > $O/01_title.png; adb shell input tap $(X 540) $(B 16
 PID=$(adb shell pidof $P); say "process $PID, start of play $(date -u +%H:%M:%S)"
 LIM=10 adb shell "nohup sh /data/local/tmp/play.sh $T $W $H > /dev/null 2>&1 &"
 for i in $(seq 1 $((T / 120))); do
-  adb shell dumpsys SurfaceFlinger --timestats -clear -enable > /dev/null; sleep 112
+  adb shell dumpsys SurfaceFlinger --timestats -clear -enable > /dev/null; sleep 105
   f=$(adb shell dumpsys SurfaceFlinger --timestats -dump | grep -A40 ragdoll | grep -m1 averageFPS | tr -dc '0-9.'); m=$(adb shell dumpsys meminfo $P | grep 'TOTAL PSS' | awk '{print int($3/1024)}')
   say "minute $((i * 2)): process $(adb shell pidof $P), $m MB, $f fps, crashes $(adb logcat -b crash -d | grep -c "$P"), not responding $(adb logcat -d | grep -c "ANR in $P"), exceptions $(adb logcat -d | grep -E ' [EW] Unity' | grep -c 'Exception')"
   adb exec-out screencap -p > $O/m$(printf %02d $((i * 2))).png
