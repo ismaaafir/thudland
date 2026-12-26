@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       seconds: { description: "Seconds of play", default: "1800" }
+      gpu: { description: "Emulator graphics mode", default: "swangle_indirect" }
 permissions:
   contents: write      # results go to out-soak-<name> branches
 jobs:
@@ -42,7 +43,7 @@ jobs:
           cores: 4
           ram-size: ${{ matrix.ram }}
           disk-size: 6000M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ inputs.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: false
           script: bash Tools/Soak/soak.sh universal.apk ${{ inputs.seconds }} ${{ matrix.w }} ${{ matrix.h }} ${{ matrix.name }}
       - name: Publish the results
