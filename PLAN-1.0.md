@@ -79,3 +79,13 @@ Pre-registration was submitted for review on 20 Dec 2026, 14:12. Once Google app
   - Rebalanced for the real body: all 12 toys hit; bull, goat and ostrich hit 3/3; seated pose held in cars; camera 7.5 m / 26 degrees; Thud spawns facing the camera.
   - Also fixed: map pictures were imported as empty sprites (map picker and NEXT bar); animals no longer knock themselves out by running.
   - All trailer clips and store shots taken before this date show the broken body and must be redone.
+
+## Real phones (Firebase Test Lab, 26 Dec, build 17, self-playing test, ads off)
+All three runs passed, no crash or ANR. "Busy" = about 40 things, a disaster and Thud being thrown.
+| Phone | Memory | Level it settles on | Automatic play, 4 maps | Busy | App on screen after |
+|---|---|---|---|---|---|
+| Google Pixel 8, Android 15 | 7.6 GB | 0 (full) | 59.3–59.6 fps | 59.6 | – |
+| Samsung Galaxy A32, Android 13 | 3.6 GB | 2 | 39.6–45.0 fps (90 Hz screen: 60 is not possible, so it locked at 45) | 44.4 | 0.8–1.3 s |
+| Motorola moto g play (2021), Android 11 | 2.7 GB | 4 (light) | 34.4 on the first map while stepping down, then 59.5–60.0 | 54.2 | 0.8–1.3 s |
+
+Changes for build 18: the game asks the screen for 60 Hz (or follows 90/72), and phones under 3.3 GB start on level 4, under 5 GB on level 2. Repeat with `Tools/Lab/lab.sh` (5 real-phone runs a day are free).

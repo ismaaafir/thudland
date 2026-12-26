@@ -10,7 +10,7 @@ namespace Vibeskill.Thudland
 {
     public sealed class AutoQuality : MonoBehaviour
     {
-        const string Key = "gfx_level", GoodKey = "gfx_good"; const int Last = 4; const float LowFps = 45f, Window = 3f;
+        const string Key = "gfx_level", GoodKey = "gfx_good"; const int Last = 4; const float LowFps = 48f, Window = 3f;
         public static int Level { get; private set; }
         float time, wait = 4f, baseDistance; int frames, good, low;
         UniversalRenderPipelineAsset urp;
@@ -45,11 +45,11 @@ namespace Vibeskill.Thudland
             return -1;
         }
 
-        /// <summary>First start: little memory or few cores begin one or two levels down instead of stuttering first.</summary>
+        /// <summary>First start: phones with little memory begin on a light level instead of stuttering first (measured: a 3 GB moto g play needs 4, a 4 GB Galaxy A32 runs 2).</summary>
         static int Guess()
         {
             int ram = SystemInfo.systemMemorySize, cores = SystemInfo.processorCount;
-            return ram < 3300 || cores < 6 ? 2 : ram < 5000 ? 1 : 0;
+            return ram < 3300 || cores < 6 ? 4 : ram < 5000 ? 2 : 0;
         }
 
         static AutoQuality me;
@@ -146,7 +146,7 @@ namespace Vibeskill.Thudland
         {
             Level = level;
             var cam = Camera.main;
-            if (cam != null && level > 0) cam.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+            if (cam != null) cam.GetUniversalAdditionalCameraData().renderPostProcessing = level == 0 && PostFx.Capable;
             urp.renderScale = level switch { 0 => 1f, 1 => 0.9f, 2 => 0.75f, _ => 0.62f };
             urp.msaaSampleCount = level < 2 ? 4 : 2;
             urp.shadowCascadeCount = level < 2 ? 2 : 1;

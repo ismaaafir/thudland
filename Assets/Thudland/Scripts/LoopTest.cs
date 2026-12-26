@@ -68,7 +68,7 @@ namespace Vibeskill.Thudland
             yield return new WaitForSeconds(4f);
             var game = FindFirstObjectByType<ThudGame>(); game.SendMessage("StartSandbox");
             yield return new WaitForSeconds(3f);
-            Say($"level chosen for this phone: {AutoQuality.Level}"); int own = AutoQuality.Level;
+            Say($"level chosen for this phone: {AutoQuality.Level}; screen now {FramePace.Hz:F0} Hz, aiming for {Application.targetFrameRate}"); int own = AutoQuality.Level;
             for (int l = 0; l <= 4; l++) { AutoQuality.Hold(l); yield return new WaitForSeconds(1.5f); yield return Measure("calm", 7f); }
             Crowd(); yield return new WaitForSeconds(2.5f);
             foreach (int l in new[] { 0, 1, 2, 4 })
