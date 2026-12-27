@@ -7,7 +7,7 @@
 #   bash lab.sh all model:version ...       -> several phones at the same time
 P=tp5rssp2; cd ~
 run() {
-  gcloud firebase test android run --quiet --project $P --type game-loop --app "$(ls ot/*.aab)" --device model=$1,version=$2,orientation=portrait --timeout 300s --no-record-video > run-$1.log 2>&1
+  gcloud firebase test android run --quiet --project $P --type game-loop --scenario-numbers 1 --app "$(ls ot/*.aab)" --device model=$1,version=$2,orientation=portrait --timeout 300s --no-record-video > run-$1.log 2>&1
   b=$(grep -oE 'storage/browser/[^] ]+' run-$1.log | head -1 | sed 's#storage/browser/##')
   gsutil -q cat "gs://$b**/logcat" 2>/dev/null > cat-$1.txt
   { grep -E '\[ThudLoop\]' cat-$1.txt | sed 's/.*\[ThudLoop\]//' ; grep -E 'FATAL EXCEPTION|ANR in online|Fatal signal' cat-$1.txt | cut -c1-160; } > num-$1.txt
