@@ -1,0 +1,6 @@
+17:05:36.304  7552  7585 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps
+17:05:55.043  7552  7585 I Unity   : [Thudland] ad using_real_units
+17:06:04.701  7552  7585 I Unity   : [Thudland] ad sdk_initialized
+17:06:04.718  7552  7585 I Unity   : [Thudland] ad adapter com.google.android.gms.ads.MobileAds Ready
+17:06:04.719  7552  7585 I Unity   : [Thudland] ad adapter com.google.ads.mediation.unity.UnityMediationAdapter Ready
+17:06:05.450  7552  7585 I Unity   : [Thudland] ad inspector_closed Ad inspector cannot be opened because the device is not in test mode. See https://developers.google.com/admob/android/test-ads#enable_test_devices for more information.

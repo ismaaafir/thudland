@@ -1,0 +1,53 @@
+17:00:27.705  6008  6075 I Unity   : [ThudLoop] device Google sdk_gphone64_x86_64, Android OS 14 / API-34 (UE1A.230829.050/12077443), 3921 MB, 4 cores, Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)) Ope
+17:00:27.705  6008  6075 I Unity   : [ThudLoop] game 1.0.0, playable title after 0.6 s from engine start
+17:00:27.706  6008  6075 I Unity   : [ThudLoop] title on screen 4.3 s after the tap on the icon started the process
+17:00:30.761  6008  6075 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps
+17:01:27.112  6008  6075 I Unity   : [Thudland] quality level fixed at 4
+17:01:46.554  6008  6075 D UnityAds: com.unity3d.services.ads.UnityAdsImplementation.initialize() (line:54) :: ENTERED METHOD
+17:01:46.554  6008  6075 D UnityAds: com.unity3d.services.UnityServices.initialize() (line:29) :: ENTERED METHOD
+17:01:47.044  6008  6046 I UnityAds: Initializing SDK 4.20.1 42001 with game id 6258465 in test mode, session b9fb9db5-be86-47a9-9d7e-7c5ee480b7fa
+17:01:47.069  6008  6043 I UnityAds: Unity Ads was not able to get current network type due to missing permission
+17:01:47.787  6008  6430 I UnityAds: Initialized successfully
+17:01:48.290  6008  6075 I Unity   : [ThudLoop] unity ads: start-up in test mode ready
+17:01:48.300  6008  6075 I Unity   : [Thudland] ad using_test_units
+17:01:52.047  6008  6075 I Unity   : [Thudland] ad sdk_initialized
+17:01:52.058  6008  6075 I Unity   : [Thudland] ad adapter com.google.android.gms.ads.MobileAds Ready
+17:01:52.058  6008  6075 I Unity   : [Thudland] ad adapter com.google.ads.mediation.unity.UnityMediationAdapter Ready
+17:01:53.500  6008  6075 I Unity   : [Thudland] ad rewarded_warm loop
+17:01:53.501  6008  6075 I Unity   : [Thudland] ad rewarded_request
+17:02:03.824  6008  6075 I Unity   : [Thudland] ad rewarded_loaded
+17:02:03.832  6008  6075 I Unity   : [Thudland] ad rewarded_show loop
+17:02:04.917  6008  6075 I Unity   : [Thudland] ad rewarded_impression
+17:02:08.193  6008  6075 I Unity   : [Thudland] ad rewarded_paid 0 USD
+17:02:11.997  6008  6075 I Unity   : [Thudland] ad rewarded_reward loop
+17:02:14.626  6008  6075 I Unity   : [Thudland] ad rewarded_closed
+17:02:14.626  6008  6075 I Unity   : [Thudland] ad rewarded_warm after_close
+17:02:14.626  6008  6075 I Unity   : [Thudland] ad rewarded_request
+17:02:14.627  6008  6075 I Unity   : [ThudLoop] round 1: rewarded video watched, reward given, back in the game
+17:02:20.352  6008  6075 I Unity   : [Thudland] ad rewarded_loaded
+17:02:22.675  6008  6075 I Unity   : [ThudLoop] after the video: level 4, 2.8 fps average, 95% of frames under 683.3 ms, 99% under 833.3 ms, worst 833 ms, 9 things
+17:02:22.676  6008  6075 I Unity   : [Thudland] ad interstitial_request
+17:02:24.888  6008  6075 I Unity   : [Thudland] ad interstitial_loaded
+17:02:24.888  6008  6075 I Unity   : [Thudland] ad interstitial_show loop
+17:02:25.618  6008  6075 I Unity   : [Thudland] ad interstitial_impression
+17:02:25.986  6008  6075 I Unity   : [Thudland] ad interstitial_paid 0 USD
+17:02:41.723  6008  6075 I Unity   : [Thudland] ad interstitial_closed
+17:02:41.724  6008  6075 I Unity   : [ThudLoop] round 1: full-screen ad shown and closed
+17:02:49.937  6008  6075 I Unity   : [ThudLoop] after the full-screen ad: level 4, 3.0 fps average, 95% of frames under 566.7 ms, 99% under 666.7 ms, worst 667 ms, 9 things
+17:02:49.940  6008  6430 I UnityAds: Load invoked for placement: Rewarded_Android with instance id: ddc57585-5b7c-4f6a-82f9-66eefc969c66
+17:02:54.973  6008  6430 I UnityAds: Successfully loaded ad for placement Rewarded_Android with instance id ddc57585-5b7c-4f6a-82f9-66eefc969c66
+17:02:55.190  6008  6075 I Unity   : [ThudLoop] unity ads test ad Rewarded_Android: loaded
+17:02:58.802  6008  6403 I UnityAds: Started showing ad for placement Rewarded_Android with instance id ddc57585-5b7c-4f6a-82f9-66eefc969c66
+17:03:52.791  6008  6403 I UnityAds: Rewarding ad for placement Rewarded_Android with instance id ddc57585-5b7c-4f6a-82f9-66eefc969c66
+17:03:52.808  6008  6044 I UnityAds: Finished showing ad for placement Rewarded_Android with instance id ddc57585-5b7c-4f6a-82f9-66eefc969c66
+17:03:53.696  6008  6075 I Unity   : [ThudLoop] unity ads test ad Rewarded_Android: started=True, complete COMPLETED
+17:04:08.275  6008  6075 I Unity   : [ThudLoop] after the Unity ad: level 4, 3.3 fps average, 95% of frames under 533.3 ms, 99% under 550.0 ms, worst 550 ms, 9 things
+17:04:08.279  6008  6403 I UnityAds: Load invoked for placement: Interstitial_Android with instance id: 38d19793-3fbb-4253-8547-1109c5df5a6a
+17:04:08.714  6008  6916 I UnityAds: Successfully loaded ad for placement Interstitial_Android with instance id 38d19793-3fbb-4253-8547-1109c5df5a6a
+17:04:09.095  6008  6075 I Unity   : [ThudLoop] unity ads test ad Interstitial_Android: loaded
+17:04:11.572  6008  6916 I UnityAds: Started showing ad for placement Interstitial_Android with instance id 38d19793-3fbb-4253-8547-1109c5df5a6a
+17:05:06.184  6008  6403 I UnityAds: Finished showing ad for placement Interstitial_Android with instance id 38d19793-3fbb-4253-8547-1109c5df5a6a
+17:05:06.871  6008  6075 I Unity   : [ThudLoop] unity ads test ad Interstitial_Android: started=True, complete COMPLETED
+17:05:23.937  6008  6075 I Unity   : [ThudLoop] after the Unity ad: level 4, 2.5 fps average, 95% of frames under 783.3 ms, 99% under 783.3 ms, worst 783 ms, 9 things
+17:05:23.938  6008  6075 I Unity   : [ThudLoop] memory 163 MB; ads test finished, problems: 0
+17:05:24.790  6008  6075 I Unity   : [Thudland] unlock spring_glove
