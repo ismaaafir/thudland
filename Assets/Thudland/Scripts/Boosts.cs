@@ -16,15 +16,15 @@ namespace Vibeskill.Thudland
         };
         public const float Seconds = 180f;
         static Kind now; static float left; static Boosts runner; static Vector3 gravity; static System.Action<string> say;
-        static readonly System.Collections.Generic.Dictionary<Collider, PhysicsMaterial> plain = new System.Collections.Generic.Dictionary<Collider, PhysicsMaterial>();
 
         public static bool Active => now != null;
         public static float ThrowFactor => now != null && now.id == "super" ? 1.5f : 1f;
+        public static bool Bouncy => now != null && now.id == "bouncy";
         public static string Clock => $"{(int)left / 60}:{(int)left % 60:00}";
         static bool FirstFree => PlayerPrefs.GetInt("boost_used", 0) == 0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Clean() { now = null; left = 0f; runner = null; plain.Clear(); }
+        static void Clean() { now = null; left = 0f; runner = null; }
 
         public static void Begin(Kind k)
         {
@@ -32,11 +32,6 @@ namespace Vibeskill.Thudland
             if (runner == null) runner = new GameObject("Boosts").AddComponent<Boosts>();
             now = k; left = Seconds; PlayerPrefs.SetInt("boost_used", 1);
             if (k.id == "moon") { gravity = Physics.gravity; Physics.gravity = gravity * 0.32f; }
-            if (k.id == "bouncy" && Targets.Hero != null)
-            {
-                var rubber = new PhysicsMaterial("Rubber") { bounciness = 0.82f, dynamicFriction = 0.3f, staticFriction = 0.3f, bounceCombine = PhysicsMaterialCombine.Maximum };
-                foreach (var c in Targets.Hero.GetComponentsInChildren<Collider>()) { plain[c] = c.sharedMaterial; c.sharedMaterial = rubber; }
-            }
             Debug.Log("[Thudland] boost " + k.id); Fx.PlayUi("chime"); say?.Invoke(k.name + "!");
         }
 
@@ -44,8 +39,7 @@ namespace Vibeskill.Thudland
         {
             if (now == null) return;
             if (now.id == "moon") Physics.gravity = gravity;
-            foreach (var kv in plain) if (kv.Key != null) kv.Key.sharedMaterial = kv.Value;
-            plain.Clear(); now = null; left = 0f;
+            now = null; left = 0f;
             if (tell) { say?.Invoke("Boost over"); Debug.Log("[Thudland] boost over"); }
         }
 

@@ -243,10 +243,20 @@ namespace Vibeskill.Thudland
             else if ((quiet += Time.deltaTime) > 7f) { quiet = Random.Range(-6f, 0f); Wave(2.4f); }
         }
 
+        float lastBounce;
+        /// <summary>The floppy body swallows a bounce, so the boost gives it to all parts at once: 78 % of the speed, back along the surface normal.</summary>
+        void Bounce(Vector3 n, float into)
+        {
+            if (into < 3f || Time.time - lastBounce < 0.18f) return;
+            lastBounce = Time.time; GoLimp(0.8f);
+            foreach (var b in Bodies) if (!b.isKinematic) b.linearVelocity += n * Mathf.Max(0f, into * 0.78f - Vector3.Dot(b.linearVelocity, n));
+        }
+
         internal void OnImpact(Collision c)
         {
             if (Frozen) return;
             float speed = c.relativeVelocity.magnitude;
+            if (Boosts.Bouncy && speed > 3.5f && !Seated && c.contactCount > 0) Bounce(c.GetContact(0).normal, Mathf.Abs(Vector3.Dot(c.relativeVelocity, c.GetContact(0).normal)));
             if (speed > 4.5f) GoLimp(speed > 9f ? 0.8f : 0.4f);
             if (speed < 3f || Time.time - lastThud < 0.12f) return;
             lastThud = Time.time;
