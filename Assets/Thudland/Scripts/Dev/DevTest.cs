@@ -33,6 +33,7 @@ namespace Vibeskill.Thudland
         public static string TrailerWide() => StartSuite("trailerwide");  // 16:9 frames
         public static string Ui() => StartSuite("ui");                    // every screen, 9:16 and 20:9
         public static string Cap() => StartSuite("cap");         // more things than the limit, all of them used, in a storm
+        public static string Offers() => StartSuite("offers");         // every ad moment: boosts, goal won, time over, interstitial rules
         public static string Land() => StartSuite("land");         // hard landings, frame by frame
         public static string Evidence() => StartSuite("evidence");         // pictures for the reviewers: every effect while it runs
         public static string Abuse() => StartSuite("abuse");
@@ -104,6 +105,7 @@ namespace Vibeskill.Thudland
             if (suite == "all" || suite == "abuse") yield return AbuseRun();
             if (suite == "all" || suite == "edge") yield return EdgeRun();
             if (suite == "cap") yield return CapRun();
+            if (suite == "offers") yield return OffersRun();
             if (suite == "land") yield return LandRun();
             if (suite == "evidence") yield return EvidenceRun();
             if (suite == "all" || suite == "escape") yield return EscapeRun();
@@ -477,7 +479,7 @@ namespace Vibeskill.Thudland
             Ads.I.ShowRewarded("unlock_" + id, () => Progress.Unlock(id));
             report.Add($"rewarded unlock {id}: locked before {before}, after {Progress.IsLocked(id)}");
             // interstitial rules at a map change
-            Ads.I.Rules.OnMapChanged();
+            Ads.I.Rules.OnBreak();
             report.Add($"interstitial at {Ads.I.Rules.sessionSeconds:F0}s: {Ads.I.Rules.ShouldShowInterstitial()} ({Ads.I.Rules.lastDecision})");
             // goals
             var goals = FindFirstObjectByType<Goals>();
@@ -1412,6 +1414,37 @@ namespace Vibeskill.Thudland
             yield return new WaitForSeconds(0.5f); Shot("cap_all_used"); Disaster.Begin("tornado"); yield return new WaitForSeconds(4f); Shot("cap_storm"); yield return new WaitForSeconds(9f);
             float wall = Item.All.Count == 0 ? 0f : Item.All.Max(i => Mathf.Max(Mathf.Abs(i.transform.position.x), Mathf.Abs(i.transform.position.z)));
             report.Add($"after using them all and a tornado: {Item.All.Count} things, farthest {wall:F1} m from the middle (wall at 17), Thud standing {Targets.Hero.Standing}");
+        }
+
+        IEnumerator OffersRun()
+        {
+            Skins.Apply(Targets.Hero, 0); HideHint(); Item.ClearAll(); PlayerPrefs.SetInt("boost_used", 0); PlayerPrefs.SetInt("stars", 3); for (int i = 0; i < Skins.All.Length; i++) PlayerPrefs.DeleteKey("skin_ad_" + i);
+            var w = new WaitForSeconds(0.7f); yield return w; Shot("offers_hud");
+            float g0 = Physics.gravity.y;
+            report.Add("boost button " + Tap("Button_BOOST")); yield return w; Shot("offers_boost_free"); AuditTaps("boost card");
+            report.Add("free moon " + Tap("Button_FREE_moon")); yield return w; report.Add($"moon: active {Boosts.Active}, gravity {g0:F1} -> {Physics.gravity.y:F1}, clock {Boosts.Clock}");
+            Targets.Hero.Release(new Vector3(1f, 7f, 2f)); yield return new WaitForSeconds(1.2f); Shot("offers_moon"); yield return new WaitForSeconds(5f); report.Add($"moon: standing again {Targets.Hero.Standing}");
+            Tap("Button_2"); foreach (var id in new[] { "super", "bouncy" })
+            {
+                foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.None)) if (b.name == "Button_BOOST") { b.onClick.Invoke(); break; }
+                yield return w; Shot("offers_boost_" + id); report.Add(id + " video " + Tap("Button_GET_" + id)); yield return w;
+                report.Add($"{id}: active {Boosts.Active}, gravity {Physics.gravity.y:F1}, throw x{Boosts.ThrowFactor}, clock {Boosts.Clock}");
+                ResetHero(); yield return w; Targets.Hero.Release(new Vector3(1f, 9f, 2f)); float top = 0f, t0 = Time.time; bool low = false; float again = 0f;
+                while (Time.time - t0 < 9f) { float y = HeroPos.y; top = Mathf.Max(top, y); if (Time.time - t0 > 1f && y < 0.7f) low = true; if (low) again = Mathf.Max(again, y); if (low && Targets.Hero.Standing) break; yield return null; }
+                report.Add($"{id}: peak {top:F1} m, bounce back to {again:F1} m, standing again after {Time.time - t0:F1} s");
+            }
+            typeof(Boosts).GetField("left", Priv0).SetValue(null, 0.5f); yield return new WaitForSeconds(1.2f); report.Add($"boost over: active {Boosts.Active}, throw x{Boosts.ThrowFactor}");
+            // goal won, doubled
+            Ads.I.Rules.sessionSeconds = 400f; Ads.I.Rules.lastFullscreenAdAt = -1e9f; int s0 = Goals.Stars;
+            typeof(Goals).GetField("next", Priv).SetValue(Goals.Instance, 0); Goals.Instance.StartNext(); yield return w; ResetHero(); yield return w; Targets.Hero.Release(Vector3.up * 16f); yield return new WaitForSeconds(4.5f);
+            Shot("offers_goal_won"); AuditTaps("goal card"); report.Add($"won: stars {s0} -> {Goals.Stars}"); report.Add("double " + Tap("Button_DOUBLE IT  +1")); yield return w; report.Add($"doubled: stars {Goals.Stars}, card open {GameObject.Find("GoalCard") != null}, last rule {Ads.I.Rules.lastDecision}");
+            // goal won, card closed: interstitial point
+            Ads.I.Rules.lastFullscreenAdAt = -1e9f; typeof(Goals).GetField("next", Priv).SetValue(Goals.Instance, 0); Goals.Instance.StartNext(); yield return w; ResetHero(); yield return w; Targets.Hero.Release(Vector3.up * 16f); yield return new WaitForSeconds(4.5f);
+            report.Add("keep playing " + Tap("Button_KEEP PLAYING")); yield return w; report.Add($"after the card: {Ads.I.Rules.lastDecision}, ad {Ads.I.Rules.sessionSeconds - Ads.I.Rules.lastFullscreenAdAt:F1} s ago");
+            // time over: 20 s more, then give up
+            Time.timeScale = 12f; Goals.Instance.StartNext(); float wait = Time.realtimeSinceStartup; while (GameObject.Find("GoalCard") == null && Time.realtimeSinceStartup - wait < 12f) yield return null; Time.timeScale = 1f; yield return new WaitForSeconds(0.4f);
+            Shot("offers_time_over"); report.Add("more time " + Tap("Button_+20 SECONDS")); yield return w; report.Add($"extra time: running {Goals.Instance.Running}, card open {GameObject.Find("GoalCard") != null}");
+            Time.timeScale = 12f; yield return new WaitForSeconds(26f); Time.timeScale = 1f; report.Add($"second time over: running {Goals.Instance.Running}, card open {GameObject.Find("GoalCard") != null}, rule {Ads.I.Rules.lastDecision}");
         }
 
         IEnumerator LandRun()

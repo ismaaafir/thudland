@@ -1,10 +1,11 @@
 // Thudland — AdMob + UMP (real IDs from the CI secret, Google test units otherwise) and the (paused) remove-ads product.
 // The SDK paths compile only with THUD_ADS / THUD_IAP (CI release builds); the editor uses the stub in Ads.
-// Ad rules (owner brief §2): no banner over play; interstitials only on map changes, ≥ 90 s apart, never in the
-// first 3 minutes; items and skins unlock with rewarded ads.
+// Ad rules (owner brief §2): no banner over play; interstitials only at a break (map change, a goal that has
+// ended), ≥ 90 s apart, never in the first 3 minutes; items, skins, boosts, double stars and extra time are rewarded ads.
 #if THUD_ADS
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Ump.Api;
+using UnityAdsPrivacy = GoogleMobileAds.Mediation.UnityAds.Api.UnityAds;
 #endif
 #if THUD_IAP
 using UnityEngine.Purchasing;
@@ -42,28 +43,28 @@ namespace Vibeskill.Thudland
         public bool Usable(string id) => !string.IsNullOrEmpty(id) && (IsTest || !id.StartsWith(TestPrefix));
     }
 
-    /// <summary>When a full-screen ad may show (owner brief §2): interstitials only on a map change, never in the
+    /// <summary>When a full-screen ad may show (owner brief §2): interstitials only at a break (map change, goal over), never in the
     /// first 3 minutes, at least 90 s after any full-screen ad; rewarded only when the player taps an offer.
     /// Pure logic (unity-admob-ads skill, AdRules).</summary>
     public sealed class AdRules
     {
         public float minSessionSeconds = 180f, minGapSeconds = 90f, warmLeadSeconds = 45f, reviewMinSecondsAfterAd = 30f;
         public float sessionSeconds, lastFullscreenAdAt = -1e9f;
-        public int mapChangesSinceAd;
+        public int breaksSinceAd;
         public string lastDecision = "";
         public void Tick(float dt) { sessionSeconds += dt; }
-        public void OnMapChanged() { mapChangesSinceAd++; }
-        public void OnInterstitialShown() { lastFullscreenAdAt = sessionSeconds; mapChangesSinceAd = 0; }
+        public void OnBreak() { breaksSinceAd++; }
+        public void OnInterstitialShown() { lastFullscreenAdAt = sessionSeconds; breaksSinceAd = 0; }
         public void OnRewardedShown() { lastFullscreenAdAt = sessionSeconds; }
         public void OnFullscreenClosed() { lastFullscreenAdAt = sessionSeconds; }      // the quiet time counts from the moment the player is back in the game
         public bool ShouldShowInterstitial()
         {
-            if (mapChangesSinceAd < 1) return Deny("no_map_change");
+            if (breaksSinceAd < 1) return Deny("no_break");
             if (sessionSeconds < minSessionSeconds) return Deny($"session_{sessionSeconds:0}s");
             if (sessionSeconds - lastFullscreenAdAt < minGapSeconds) return Deny($"gap_{sessionSeconds - lastFullscreenAdAt:0}s");
             lastDecision = "allowed"; return true;
         }
-        /// <summary>Just in time: an interstitial could be allowed within warmLeadSeconds (the map picker is open or soon).</summary>
+        /// <summary>Just in time: an interstitial could be allowed within warmLeadSeconds (the caller knows that a break is near).</summary>
         public bool InterstitialSoon() =>
             sessionSeconds + warmLeadSeconds >= minSessionSeconds && sessionSeconds + warmLeadSeconds - lastFullscreenAdAt >= minGapSeconds;
         public bool ReviewAllowed() => sessionSeconds - lastFullscreenAdAt >= reviewMinSecondsAfterAd;
@@ -116,6 +117,46 @@ namespace Vibeskill.Thudland
 
         static void Emit(string e) { Debug.Log("[Thudland] ad " + e); }
 
+        // ---------- countries without ads ----------
+        // A phone that never got an ad and is told "no fill" twice in a row asks again only a day later.
+        static int NowUnix => (int)System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        public static bool NoAdsHere => PlayerPrefs.GetInt("ad_ever", 0) == 0 && PlayerPrefs.GetInt("ad_pause_until", 0) > NowUnix && PlayerPrefs.GetInt("ad_pause_until", 0) - NowUnix <= 86400;
+        static void NoteFill() { PlayerPrefs.SetInt("ad_nofill", 0); if (PlayerPrefs.GetInt("ad_ever", 0) == 0) { PlayerPrefs.SetInt("ad_ever", 1); PlayerPrefs.Save(); } }
+        static void NoteNoFill()
+        {
+            if (PlayerPrefs.GetInt("ad_ever", 0) == 1) return;
+            int n = PlayerPrefs.GetInt("ad_nofill", 0) + 1; PlayerPrefs.SetInt("ad_nofill", n);
+            if (n >= 2) { PlayerPrefs.SetInt("ad_nofill", 0); PlayerPrefs.SetInt("ad_pause_until", NowUnix + 86400); Emit("no_ads_here pause_24h"); }
+            PlayerPrefs.Save();
+        }
+
+        // ---------- rewarded: one path for every offer ----------
+        System.Action shownDone, shownCancel; bool earned, closed;
+        /// <summary>Timers, cards and spawns wait here until the ad is off the screen AND the reward was given (their order differs per network).</summary>
+        void Settle() { if (!earned || !closed) return; var d = shownDone; shownDone = shownCancel = null; earned = closed = false; d?.Invoke(); }
+        /// <summary>Closed before the end, or never shown: the card that asked becomes usable again.</summary>
+        void Unpaid() { if (earned) return; var c = shownCancel; shownDone = shownCancel = null; c?.Invoke(); }
+
+        /// <summary>Shows a rewarded video, waiting up to 10 s for one that is still loading. onReward saves the reward at once; onDone runs when
+        /// the player is back in the game; alive = the card that asked is still open.</summary>
+        public static void Watch(string placement, System.Action onReward, System.Action onDone, System.Action onFail, System.Action onCancel, System.Func<bool> alive)
+        {
+            if (I == null || NoAdsHere || Application.internetReachability == NetworkReachability.NotReachable) { Emit("rewarded_unavailable " + placement); onFail?.Invoke(); return; }
+            I.StartCoroutine(I.WatchWhenReady(placement, onReward, onDone, onFail, onCancel, alive));
+        }
+
+        System.Collections.IEnumerator WatchWhenReady(string placement, System.Action onReward, System.Action onDone, System.Action onFail, System.Action onCancel, System.Func<bool> alive)
+        {
+            float until = Now + 10f; WarmRewarded("tap_" + placement);
+            while (true)
+            {
+                if (alive != null && !alive()) { Emit("rewarded_wait_cancelled " + placement); yield break; }
+                if (RewardedReady && ShowRewarded(placement, onReward, onDone)) { if (!closed && !earned && shownDone == onDone) shownCancel = onCancel; yield break; }
+                if (Now > until || NoAdsHere) { Emit("rewarded_wait_over " + placement); onFail?.Invoke(); yield break; }
+                yield return null;
+            }
+        }
+
 #if THUD_ADS
         RewardedAd rewarded; InterstitialAd interstitial;
 
@@ -154,6 +195,11 @@ namespace Vibeskill.Thudland
             if (sdkStarted) return;
             sdkStarted = true;
             bool child = ageGroup == 0;
+            if (ageGroup != 2)      // 13–17: Unity Ads stays contextual, like the npa flag does for Google
+            {
+                try { UnityAdsPrivacy.SetConsentMetaData("gdpr.consent", false); UnityAdsPrivacy.SetConsentMetaData("privacy.consent", false); UnityAdsPrivacy.SetConsentMetaData("user.nonbehavioral", true); Emit("unity_nonbehavioral"); }
+                catch (System.Exception e) { Emit("unity_privacy_failed " + e.Message); }
+            }
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
             MobileAds.SetRequestConfiguration(new RequestConfiguration
             {
@@ -174,7 +220,7 @@ namespace Vibeskill.Thudland
         {
             if (!sdkStarted) { pendingRewardedWarm = true; StartConsentAndSdk(); return; }
             pendingRewardedWarm = false;
-            if (!ids.Usable(ids.rewarded)) return;
+            if (!ids.Usable(ids.rewarded) || NoAdsHere) return;
             if (rewarded != null && Now - rewardedLoadedAt > MaxAdAgeSeconds) { rewarded.Destroy(); rewarded = null; RewardedReady = false; Emit("rewarded_expired"); }
             if (rewarded == null && !rewardedLoading && !retryRewarded.pending) { Emit("rewarded_warm " + reason); LoadRewarded(); }
         }
@@ -187,29 +233,32 @@ namespace Vibeskill.Thudland
             RewardedAd.Load(ids.rewarded, Request(), (ad, err) => OnMain(() =>
             {
                 rewardedLoading = false;
-                if (err != null || ad == null) { Emit("rewarded_load_failed " + err?.GetMessage()); Retry(retryRewarded, "rewarded", LoadRewarded); return; }
-                retryRewarded.Reset(); rewarded = ad; rewardedLoadedAt = Now; RewardedReady = true; Emit("rewarded_loaded");
+                if (err != null || ad == null) { Emit("rewarded_load_failed " + err?.GetMessage()); if (NoFill(err)) NoteNoFill(); Retry(retryRewarded, "rewarded", LoadRewarded); return; }
+                NoteFill(); retryRewarded.Reset(); rewarded = ad; rewardedLoadedAt = Now; RewardedReady = true; Emit("rewarded_loaded");
                 ad.OnAdImpressionRecorded += () => Emit("rewarded_impression");
                 ad.OnAdPaid += v => Emit($"rewarded_paid {v.Value} {v.CurrencyCode}");
-                ad.OnAdFullScreenContentClosed += () => OnMain(() => { Emit("rewarded_closed"); Rules.OnFullscreenClosed(); WarmRewarded("after_close"); });
-                ad.OnAdFullScreenContentFailed += e => OnMain(() => { Emit("rewarded_show_failed " + e?.GetMessage()); WarmRewarded("after_fail"); });
+                ad.OnAdFullScreenContentClosed += () => OnMain(() => { Emit("rewarded_closed"); Rules.OnFullscreenClosed(); closed = true; Settle(); if (shownCancel != null) StartCoroutine(After(1.5f, Unpaid)); WarmRewarded("after_close"); });
+                ad.OnAdFullScreenContentFailed += e => OnMain(() => { Emit("rewarded_show_failed " + e?.GetMessage()); Unpaid(); WarmRewarded("after_fail"); });
             }));
         }
 
-        public bool ShowRewarded(string placement, System.Action onReward)
+        /// <summary>Error 3 and 9 are "no ad for this request" from AdMob and from mediation; everything else is a network or set-up problem.</summary>
+        static bool NoFill(LoadAdError e) { int c = e != null ? e.GetCode() : 0; return c == 3 || c == 9; }
+
+        public bool ShowRewarded(string placement, System.Action onReward, System.Action onDone = null)
         {
             if (rewarded == null || !rewarded.CanShowAd() || Now - rewardedLoadedAt > MaxAdAgeSeconds)
             { Emit("rewarded_not_ready " + placement); WarmRewarded("tap_" + placement); return false; }
             Emit("rewarded_show " + placement);
             Rules.OnRewardedShown();
-            var ad = rewarded; rewarded = null; RewardedReady = false;
-            ad.Show(_ => OnMain(() => { Emit("rewarded_reward " + placement); onReward?.Invoke(); }));
+            var ad = rewarded; rewarded = null; RewardedReady = false; shownDone = onDone; earned = closed = false;
+            ad.Show(_ => OnMain(() => { Emit("rewarded_reward " + placement); onReward?.Invoke(); earned = true; Settle(); }));
             return true;
         }
 
         public void WarmInterstitialIfSoon()
         {
-            if (!sdkStarted || !ids.Usable(ids.interstitial) || !Rules.InterstitialSoon()) return;
+            if (!sdkStarted || !ids.Usable(ids.interstitial) || NoAdsHere || !Rules.InterstitialSoon()) return;
             if (interstitial != null && Now - interstitialLoadedAt > MaxAdAgeSeconds) { interstitial.Destroy(); interstitial = null; Emit("interstitial_expired"); }
             if (interstitial == null && !interstitialLoading && !retryInterstitial.pending) LoadInterstitial();
         }
@@ -222,8 +271,8 @@ namespace Vibeskill.Thudland
             InterstitialAd.Load(ids.interstitial, Request(), (ad, err) => OnMain(() =>
             {
                 interstitialLoading = false;
-                if (err != null || ad == null) { Emit("interstitial_load_failed " + err?.GetMessage()); Retry(retryInterstitial, "interstitial", LoadInterstitial); return; }
-                retryInterstitial.Reset(); interstitial = ad; interstitialLoadedAt = Now; Emit("interstitial_loaded");
+                if (err != null || ad == null) { Emit("interstitial_load_failed " + err?.GetMessage()); if (NoFill(err)) NoteNoFill(); Retry(retryInterstitial, "interstitial", LoadInterstitial); return; }
+                NoteFill(); retryInterstitial.Reset(); interstitial = ad; interstitialLoadedAt = Now; Emit("interstitial_loaded");
                 ad.OnAdImpressionRecorded += () => Emit("interstitial_impression");
                 ad.OnAdPaid += v => Emit($"interstitial_paid {v.Value} {v.CurrencyCode}");
                 ad.OnAdFullScreenContentClosed += () => OnMain(() => { Emit("interstitial_closed"); Rules.OnFullscreenClosed(); });
@@ -248,7 +297,7 @@ namespace Vibeskill.Thudland
             if (b.pending) return;
             float delay = b.Next(); b.pending = true;
             Emit($"{format}_retry_in {delay:0}s");
-            StartCoroutine(After(delay, () => { b.pending = false; load(); }));
+            StartCoroutine(After(delay, () => { b.pending = false; if (!NoAdsHere) load(); }));
         }
         System.Collections.IEnumerator After(float s, System.Action a) { yield return new WaitForSecondsRealtime(s); a(); }
 #else
@@ -256,7 +305,7 @@ namespace Vibeskill.Thudland
         public void ShowPrivacyOptions() => Emit("privacy_stub");
         public void WarmRewarded(string reason) => Emit("rewarded_warm " + reason + " (stub)");
         public void WarmInterstitialIfSoon() { if (Rules.InterstitialSoon()) Emit("interstitial_warm (stub)"); }
-        public bool ShowRewarded(string placement, System.Action onReward) { Emit("rewarded_show " + placement + " (stub)"); Rules.OnRewardedShown(); onReward?.Invoke(); return true; }
+        public bool ShowRewarded(string placement, System.Action onReward, System.Action onDone = null) { Emit("rewarded_show " + placement + " (stub)"); Rules.OnRewardedShown(); shownDone = onDone; closed = false; onReward?.Invoke(); earned = true; closed = true; Settle(); return true; }
         public bool TryInterstitial(string placement)
         {
             if (!Rules.ShouldShowInterstitial()) { Emit("interstitial_skip " + Rules.lastDecision); return false; }

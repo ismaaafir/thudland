@@ -151,7 +151,8 @@ namespace Vibeskill.Thudland
             if (!TryGetComponent(out goals)) goals = gameObject.AddComponent<Goals>();
             goals.canvas = uiRoot; goals.toast = Toast;
             Progress.OnUnlocked = OnUnlocked;
-            Ads.I?.WarmRewarded("sandbox");      // locked tiles with a video offer are visible from the first second
+            boostButton = Hud(1, 3, "boost", "BOOST", UiKit.Yellow, () => Boosts.Show(uiRoot, Toast));
+            firstVideoAt = Time.time + 40f;      // the first video is asked for after 40 s, or when an offer opens
             timeButton = Hud(1, 1, "day", "DAY", UiKit.Hex("#FFFFFF"), () => { if (maps == null) return; maps.CycleTime(); SkyButtons(); Fx.PlayUi("ui_tap"); });
             weatherButton = Hud(1, 2, "clear", "SUNNY", UiKit.Hex("#FFFFFF"), () => { if (maps == null) return; maps.CycleWeather(); SkyButtons(); Fx.PlayUi("ui_tap"); });
             SkyButtons();
@@ -237,11 +238,11 @@ namespace Vibeskill.Thudland
             Ads.I?.WarmInterstitialIfSoon();
         }
 
-        /// <summary>Map change = the only interstitial point (≥ 3 min into the session, ≥ 90 s after any full-screen ad).</summary>
+        /// <summary>Map change = an interstitial point, like the end of a goal (≥ 3 min into the session, ≥ 90 s after any full-screen ad).</summary>
         void SwitchMap(string id)
         {
             if (maps == null) return;
-            if (maps.Current != null && maps.Current.id != id && Ads.I != null) { Ads.I.Rules.OnMapChanged(); Ads.I.TryInterstitial("map_change"); }
+            if (maps.Current != null && maps.Current.id != id && Ads.I != null) { Ads.I.Rules.OnBreak(); Ads.I.TryInterstitial("map_change"); PlayerPrefs.SetInt("map_changes", PlayerPrefs.GetInt("map_changes", 0) + 1); }
             goals?.Stop(false);
             maps.Load(id);
             ResetHero(); rig.yaw = sandboxView.Item3; rig.pitch = sandboxView.Item2;      // every map opens on its best side
@@ -298,7 +299,7 @@ namespace Vibeskill.Thudland
         }
 
         /// <summary>Safety net: whatever still gets out of the map (or under it) is put back inside within half a second.</summary>
-        float nextNet, nextWarm;
+        float nextNet, nextWarm, firstVideoAt = float.MaxValue; Button boostButton; string boostText = "BOOST";
         static bool Outside(Vector3 p)
         {
             var a = Targets.Area; const float m = 1.3f;
@@ -332,7 +333,8 @@ namespace Vibeskill.Thudland
 
         void Update()
         {
-            if (state == State.Sandbox && Time.time > nextNet) { nextNet = Time.time + 0.4f; BringBack(); if (Time.time > nextWarm) { nextWarm = Time.time + 12f; Ads.I?.WarmInterstitialIfSoon(); } }
+            if (state == State.Sandbox && Time.time > nextNet) { nextNet = Time.time + 0.4f; BringBack(); if (Time.time > nextWarm) { nextWarm = Time.time + 12f; if (goals.Running || PlayerPrefs.GetInt("map_changes", 0) > 0 || !Progress.IsLocked("farm")) Ads.I?.WarmInterstitialIfSoon(); if (Time.time > firstVideoAt) { firstVideoAt = float.MaxValue; Ads.I?.WarmRewarded("sandbox"); } } }
+            if (boostButton != null) { string b = Boosts.Active ? Boosts.Clock : "BOOST"; if (b != boostText) { boostText = b; boostButton.GetComponentInChildren<Text>().text = b; } }
             if (toast != null && toast.text.Length > 0 && Time.time > toastUntil) { toast.text = ""; toastPill.gameObject.SetActive(false); }
             if (state == State.Sandbox) Progress.AddXp(Time.deltaTime);
             if (goalButton != null && goals != null && goals.HasBanner != goalOn) { goalOn = goals.HasBanner; goalButton.GetComponentInChildren<Text>().text = goalOn ? "STOP" : "GOAL"; }

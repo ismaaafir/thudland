@@ -57,10 +57,11 @@ jobs:
         run: |
           set -euo pipefail
           # Google Mobile Ads (+ UMP, External Dependency Manager) from OpenUPM: release builds only,
-          # so local editor builds stay SDK-free. Unity IAP is left out: 4.12.2 ships Play Billing 6.2.1, which
+          # so local editor builds stay SDK-free. Unity Ads bids through AdMob mediation: 3.21.1 is the newest adapter for GMA 11.4.0. Unity IAP is left out: 4.12.2 ships Play Billing 6.2.1, which
           # Play now rejects (needs 8.0.0+). Re-add an IAP version with Billing 8+ for production.
           jq '.scopedRegistries = ((.scopedRegistries // []) + [{"name":"OpenUPM","url":"https://package.openupm.com","scopes":["com.google.ads.mobile","com.google.external-dependency-manager"]}])
-              | .dependencies["com.google.ads.mobile"] = "11.4.0"' Packages/manifest.json > /tmp/manifest.json
+              | .dependencies["com.google.ads.mobile"] = "11.4.0"
+              | .dependencies["com.google.ads.mobile.mediation.unity"] = "3.21.1"' Packages/manifest.json > /tmp/manifest.json
           mv /tmp/manifest.json Packages/manifest.json
           if [ -n "${ADMOB_IDS_JSON}" ]; then
             printf '%s' "${ADMOB_IDS_JSON}" > Assets/Thudland/Resources/AdIds.json
@@ -123,6 +124,12 @@ jobs:
             echo "::error::competitor string found in the AAB"; exit 1
           fi
           echo "fingerprint check clean"
+          # Ads gate: Google Mobile Ads, UMP, the Unity Ads SDK and its AdMob adapter must all be inside.
+          V=$(cat /tmp/aab/base/root/META-INF/com.google.android.gms_play-services-ads.version 2>/dev/null || true); echo "play-services-ads: ${V:-unknown}"
+          for c in "Lcom/google/android/gms/ads/MobileAds;" "Lcom/google/android/ump/" "Lcom/unity3d/ads/UnityAds;" "Lcom/google/ads/mediation/unity/"; do
+            grep -qaF "$c" /tmp/aab/base/dex/*.dex || { echo "::error::ads gate: $c is missing"; exit 1; }
+          done
+          echo "ads gate clean"
 
       - name: Publish signed AAB (out-release or out-test branch)
         env:

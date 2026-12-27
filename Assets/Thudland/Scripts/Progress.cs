@@ -69,13 +69,15 @@ namespace Vibeskill.Thudland
             if (Xp >= Threshold(k) && Time.realtimeSinceStartup - lastAt >= MinGap) Unlock(NextLocked());
         }
 
-        public static void Unlock(string id)
+        /// <summary>quiet: saved now, announced later with Announce (a video is still on the screen).</summary>
+        public static void Announce(string id) => OnUnlocked?.Invoke(id);
+        public static void Unlock(string id, bool quiet = false)
         {
             if (string.IsNullOrEmpty(id) || !IsLocked(id)) return;
             Set.Add(id); lastAt = Time.realtimeSinceStartup; Debug.Log($"[Thudland] unlock {id}");
             PlayerPrefs.SetString(UnlockedKey, string.Join(",", Set));
             PlayerPrefs.Save();
-            OnUnlocked?.Invoke(id);
+            if (!quiet) OnUnlocked?.Invoke(id);
         }
 
         public static string NameOf(string id)
@@ -98,11 +100,11 @@ namespace Vibeskill.Thudland
         {
             Fraction(out float rem); bool isNext = NextLocked() == id;
             Offer(canvas, NameOf(id), Icon(id), isNext ? $"Unlocks by itself in about {Mathf.CeilToInt(rem / 1.4f)} s of play" : "Unlocks later as you play",
-                  "unlock_" + id, () => { Unlock(id); unlockedNow?.Invoke(); }, toast);
+                  "unlock_" + id, () => Unlock(id, true), () => { Announce(id); unlockedNow?.Invoke(); }, toast);
         }
 
         /// <summary>The card itself: picture, how it unlocks by playing, and the video choice.</summary>
-        public static void Offer(Transform canvas, string title, Sprite spr, string how, string placement, System.Action reward, System.Action<string> toast)
+        public static void Offer(Transform canvas, string title, Sprite spr, string how, string placement, System.Action reward, System.Action done, System.Action<string> toast)
         {
             var layer = new GameObject("UnlockOffer", typeof(RectTransform));
             var lt = (RectTransform)layer.transform; lt.SetParent(canvas, false);
@@ -120,15 +122,26 @@ namespace Vibeskill.Thudland
             }
             UiKit.Label(ct, how,
                         UiKit.Ui, 34, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -540), new Vector2(760, 60));
-            var wb = UiKit.Button(ct, "WATCH VIDEO", UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0, -660), new Vector2(620, 150), () =>
-            {
-                if (Ads.I == null || !Ads.I.ShowRewarded(placement, reward))
-                    toast?.Invoke("No video right now. Try again soon!");
-                Object.Destroy(layer);
-            }, 44);
-            UiKit.AddIcon(wb, "video", 88f);
+            VideoButton(ct, layer, "WATCH VIDEO", new Vector2(0, -660), new Vector2(620, 150), 44, placement, reward, done, toast);
             UiKit.Button(ct, "KEEP PLAYING", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 1), new Vector2(0, -810), new Vector2(520, 120), () => Object.Destroy(layer), 34);
             Ads.I?.WarmRewarded("offer_" + placement);
+        }
+
+        /// <summary>The yellow video button of every offer: shows the video, or says LOADING for up to 10 s; the card closes when it starts or fails.</summary>
+        public static Button VideoButton(Transform parent, GameObject layer, string label, Vector2 pos, Vector2 size, int font, string placement, System.Action reward, System.Action done, System.Action<string> toast, System.Action failed = null)
+        {
+            Button b = null; bool busy = false;
+            b = UiKit.Button(parent, label, UiKit.Yellow, new Vector2(0.5f, 1), pos, size, () =>
+            {
+                if (busy) return; busy = true;
+                var word = b.GetComponentInChildren<Text>(); word.text = size.x < 400f ? "..." : "LOADING...";
+                Ads.Watch(placement, () => { reward?.Invoke(); if (layer != null) Object.Destroy(layer); }, done, () =>
+                {
+                    toast?.Invoke("No video right now. Try again soon!"); if (layer != null) Object.Destroy(layer); failed?.Invoke();
+                }, () => { if (layer == null) return; busy = false; word.text = label; }, () => layer != null);
+            }, font);
+            UiKit.AddIcon(b, "video", size.y * 0.58f);
+            return b;
         }
     }
 

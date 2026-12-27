@@ -132,7 +132,7 @@ namespace Vibeskill.Thudland
                     if (Unlocked(idx)) { Apply(hero, idx); Fx.PlayUi("chime"); Object.Destroy(layer); toast?.Invoke(All[idx].name.ToUpperInvariant() + "!"); return; }
                     Object.Destroy(layer);
                     Progress.Offer(canvas, All[idx].name, Resources.Load<Sprite>($"Skins/skin_{idx:00}"), $"Yours at {StarsNeeded(idx)} goal stars (you have {Goals.Stars})",
-                                   "skin_" + idx, () => { PlayerPrefs.SetInt("skin_ad_" + idx, 1); Apply(hero, idx); toast?.Invoke(All[idx].name.ToUpperInvariant() + "!"); }, toast);
+                                   "skin_" + idx, () => { PlayerPrefs.SetInt("skin_ad_" + idx, 1); PlayerPrefs.Save(); }, () => { Apply(hero, idx); toast?.Invoke(All[idx].name.ToUpperInvariant() + "!"); }, toast);
                 });
             }
             content.sizeDelta = new Vector2(0, 20 + ((All.Length + 2) / 3) * (th + 16));

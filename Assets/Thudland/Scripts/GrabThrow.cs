@@ -126,7 +126,7 @@ namespace Vibeskill.Thudland
                     heldRagdoll = null; listener = null; fingerId = -1;
                     return;
                 }
-                Vector3 v = Vector3.ClampMagnitude(fingerVel * throwBoost, maxThrowSpeed);
+                Vector3 v = Vector3.ClampMagnitude(fingerVel * throwBoost * Boosts.ThrowFactor, maxThrowSpeed * Boosts.ThrowFactor);
                 if (heldRagdoll != null)
                 {
                     foreach (var b in heldRagdoll.Bodies) b.linearVelocity = Vector3.Lerp(b.linearVelocity, v, 0.7f);

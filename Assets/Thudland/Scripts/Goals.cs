@@ -1,5 +1,6 @@
 // Thudland — goal mode: short challenges with a timer. GOAL picks the next one; finishing gives +25 XP, a star
-// and confetti. Challenges: fling Thud high, hit the target with Thud, topple a domino line, knock down a foam
+// and confetti, then a card with DOUBLE IT (video); running out of time offers 20 s more (video). Closing either card is a break
+// where an interstitial may show (AdRules decides). Challenges: fling Thud high, hit the target with Thud, topple a domino line, knock down a foam
 // tower, launch Thud far. A banner at the top shows the task and the time left; X cancels.
 using System.Collections;
 using System.Collections.Generic;
@@ -26,8 +27,34 @@ namespace Vibeskill.Thudland
         static Vector3 HeroPos => Targets.Hero != null && Targets.Hero.pelvis != null ? Targets.Hero.pelvis.position : Vector3.zero;
         static Vector3 CamFwd { get { var f = Camera.main != null ? Camera.main.transform.forward : Vector3.forward; f.y = 0; return f.normalized; } }
 
+        /// <summary>Stars still open something (the last look costs 24).</summary>
+        static bool StarsMatter { get { for (int i = 0; i < Skins.All.Length; i++) if (!Skins.Unlocked(i)) return true; return false; } }
+        GameObject cardLayer; int extra;      // 0 no answer yet, 1 more time, 2 give up
+
+        /// <summary>Small card in the middle: what happened, a video offer, and the way back to play.</summary>
+        void Card(string title, string line, string video, string placement, System.Action reward, System.Action done, System.Action closed)
+        {
+            if (cardLayer != null) Destroy(cardLayer);
+            var layer = cardLayer = new GameObject("GoalCard", typeof(RectTransform)); bool answered = false;
+            var lt = (RectTransform)layer.transform; lt.SetParent(canvas, false); lt.anchorMin = Vector2.zero; lt.anchorMax = Vector2.one; lt.offsetMin = lt.offsetMax = Vector2.zero;
+            void Close() { if (answered) return; answered = true; if (layer != null) Destroy(layer); closed?.Invoke(); }
+            var dim = UiKit.Rect("Dim", lt, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(900, 900)).gameObject.AddComponent<Image>();
+            dim.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.45f);
+            layer.AddComponent<OnGone>().then = Close;      // the Android back button closes the top card by destroying it
+            var ct = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(820, 660)).transform;
+            UiKit.Label(ct, title, UiKit.Display, 68, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -100), new Vector2(760, 100));
+            UiKit.Label(ct, line, UiKit.UiBlack, 44, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -210), new Vector2(740, 110));
+            Progress.VideoButton(ct, layer, video, new Vector2(0, -360), new Vector2(660, 150), 44, placement, () => { answered = true; reward?.Invoke(); }, done, toast);
+            UiKit.Button(ct, "KEEP PLAYING", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 1), new Vector2(0, -530), new Vector2(520, 132), Close, 36);
+            Ads.I?.WarmRewarded("offer_" + placement);
+        }
+
+        /// <summary>A goal is over and its card is closed: back to free play, the one break inside a map.</summary>
+        static void Over() { if (Ads.I == null) return; Ads.I.Rules.OnBreak(); Ads.I.TryInterstitial("goal_over"); }
+
         public void StartNext()
         {
+            Ads.I?.WarmInterstitialIfSoon();
             Stop(false);
             int kind = next % 5; next++; PlayerPrefs.SetInt("goal_next", next);
             running = StartCoroutine(kind switch { 0 => FlingHigh(), 1 => HitTarget(), 2 => Dominoes(), 3 => Tower(), _ => LaunchFar() });
@@ -39,6 +66,7 @@ namespace Vibeskill.Thudland
             if (running != null) StopCoroutine(running);
             running = null;
             if (banner != null) Destroy(banner);
+            if (cardLayer != null) { cardLayer.GetComponent<OnGone>().then = null; Destroy(cardLayer); }
             foreach (var it in spawned) if (it != null) it.Despawn();
             spawned.Clear();
             if (cancelled) toast?.Invoke("Goal cancelled");
@@ -59,16 +87,26 @@ namespace Vibeskill.Thudland
 
         IEnumerator Timed(string task, float seconds, System.Func<bool> done)
         {
-            float t = seconds;
-            while (t > 0f)
+            float t = seconds; bool asked = false;
+            while (true)
             {
+                if (t <= 0f)
+                {
+                    if (asked || Ads.NoAdsHere) break;
+                    asked = true; extra = 0;
+                    Card("TIME'S UP", "So close! Want 20 seconds more?", "+20 SECONDS", "goal_time", null, () => extra = 1, () => extra = 2);
+                    while (extra == 0) yield return null;
+                    if (extra == 2) break;
+                    t = 20f; Fx.PlayUi("chime");
+                }
                 if (bannerText != null) bannerText.text = $"{task}   {Mathf.CeilToInt(t)}s";
                 if (done()) { Win(task); yield break; }
                 t -= Time.deltaTime;
                 yield return null;
             }
-            toast?.Invoke("Time's up! Tap GOAL to try another");
+            toast?.Invoke("Tap GOAL to try another");
             Stop(false);
+            if (asked) Over();
         }
 
         void Win(string task)
@@ -81,6 +119,15 @@ namespace Vibeskill.Thudland
             toast?.Invoke($"GOAL! ★ {Stars}");
             running = null;
             StartCoroutine(CleanupLater());
+            StartCoroutine(Result());
+        }
+
+        IEnumerator Result()
+        {
+            yield return new WaitForSeconds(1.9f);      // the confetti first
+            if (Running) yield break;
+            if (!StarsMatter || Ads.NoAdsHere) { Over(); yield break; }
+            Card("GOAL!", $"You have {Stars} stars. Stars unlock new looks.", "DOUBLE IT  +1", "double_star", () => Stars = Stars + 1, () => { Fx.PlayUi("chime"); toast?.Invoke($"★ {Stars}"); }, Over);
         }
 
         IEnumerator CleanupLater()
