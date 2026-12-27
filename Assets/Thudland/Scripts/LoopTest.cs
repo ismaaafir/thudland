@@ -96,15 +96,56 @@ namespace Vibeskill.Thudland
         public static int Extra(string name) { try { using var i = Intent(); return i.Call<int>("getIntExtra", name, 0); } catch (System.Exception) { return 0; } }
 
         // ---------- scenario 3: ads ----------
-        /// <summary>The phone's own Back key, sent to whatever this app shows (closes an ad that may be closed; never taps an ad).</summary>
-        static void Back()
+        /// <summary>The IDs under which Google serves this phone test ads: the emulator's, and the hash of the phone's own ID.</summary>
+        public static List<string> TestDevices()
         {
-            new System.Threading.Thread(() =>
+            var ids = new List<string> { "B3EEABB8EE11C2BE770B684D95219ECB" };
+            try
             {
-                AndroidJNI.AttachCurrentThread();
-                try { using var ins = new AndroidJavaObject("android.app.Instrumentation"); ins.Call("sendKeyDownUpSync", 4); } catch (System.Exception e) { Debug.Log("[ThudLoop] back: " + e.Message); }
+                using var a = Activity(); using var cr = a.Call<AndroidJavaObject>("getContentResolver"); using var sec = new AndroidJavaClass("android.provider.Settings$Secure");
+                string id = sec.CallStatic<string>("getString", cr, "android_id");
+                using var md5 = System.Security.Cryptography.MD5.Create(); ids.Add(System.BitConverter.ToString(md5.ComputeHash(Encoding.UTF8.GetBytes(id ?? ""))).Replace("-", ""));
+            }
+            catch (System.Exception e) { Debug.Log("[ThudLoop] test device: " + e.Message); }
+            return ids;
+        }
+
+        /// <summary>Remembers the screen (activity) on top, so the test can leave an ad the way the Back key does. It never taps an ad.</summary>
+        sealed class TopScreen : AndroidJavaProxy
+        {
+            AndroidJavaObject top; readonly object gate = new object();
+            public TopScreen() : base("android.app.Application$ActivityLifecycleCallbacks") { }
+            public override AndroidJavaObject Invoke(string methodName, AndroidJavaObject[] javaArgs)
+            {
+                if (methodName == "onActivityResumed") lock (gate) { top = javaArgs[0]; }
+                return null;
+            }
+            public void Leave(bool hard)
+            {
+                AndroidJavaObject t; lock (gate) t = top; if (t == null) return;
+                t.Call("runOnUiThread", new AndroidJavaRunnable(() =>
+                {
+                    try
+                    {
+                        using var c = t.Call<AndroidJavaObject>("getClass"); string name = c.Call<string>("getName");
+                        if (name.Contains("UnityPlayer")) return;      // the game itself
+                        t.Call(hard ? "finish" : "onBackPressed");
+                    }
+                    catch (System.Exception e) { Debug.Log("[ThudLoop] leave: " + e.Message); }
+                }));
+            }
+        }
+        TopScreen screens; int leaves; volatile bool mayLeave;
+        void Back() { screens.Leave(++leaves >= 3); }
+        /// <summary>The game stands still while some ads are on top, so this clock runs on its own thread.</summary>
+        void Clock(float first, float gap)
+        {
+            leaves = 0; mayLeave = true; var me = new System.Threading.Thread(() =>
+            {
+                AndroidJNI.AttachCurrentThread(); System.Threading.Thread.Sleep((int)(first * 1000));
+                while (mayLeave) { try { Back(); } catch (System.Exception e) { Debug.Log("[ThudLoop] clock: " + e.Message); } System.Threading.Thread.Sleep((int)(gap * 1000)); }
                 AndroidJNI.DetachCurrentThread();
-            }).Start();
+            }); me.Start();
         }
 
         sealed class UnityInit : AndroidJavaProxy
@@ -136,19 +177,21 @@ namespace Vibeskill.Thudland
 
         IEnumerator AdsRun()
         {
-            int bad = 0; const string GameId = "6258465";
+            int bad = 0; const string GameId = "6258465"; bool byHand = Extra("thud_byhand") == 1;      // byHand: someone closes the ads
+            screens = new TopScreen(); using (var a = Activity()) { using var app = a.Call<AndroidJavaObject>("getApplication"); app.Call("registerActivityLifecycleCallbacks", screens); }
             // Unity Ads itself first, in Unity's test mode (no real ad, nothing earned)
             var init = new UnityInit(); AndroidJavaClass unity = null;
             try { unity = new AndroidJavaClass("com.unity3d.ads.UnityAds"); using var a = Activity(); unity.CallStatic("initialize", a, GameId, true, init); } catch (System.Exception e) { init.state = "failed " + e.Message; }
             yield return Until(() => init.state != "", 40f); Say("unity ads: start-up in test mode " + (init.state == "" ? "no answer" : init.state)); if (init.state != "ready") bad++;
             Services.Start(2);
             yield return Until(() => Ads.I != null && Ads.I.RewardedReady, 5f);
-            for (int round = 1; round <= 4; round++)
+            int rounds = Extra("thud_rounds"); if (rounds == 0) rounds = 4;
+            for (int round = 1; round <= rounds; round++)
             {
-                bool rewardGiven = false, back = false, failed = false; Ads.I.WarmRewarded("loop");
+                leaves = 0; bool rewardGiven = false, back = false, failed = false; Ads.I.WarmRewarded("loop");
                 yield return Until(() => Ads.I.RewardedReady, 60f);
                 Ads.Watch("loop", () => rewardGiven = true, () => back = true, () => failed = true, () => back = true, null);
-                yield return Until(() => back || failed, 90f, () => { if (rewardGiven) Back(); }, 4f);
+                yield return Until(() => back || failed, 90f, () => { if (rewardGiven && !byHand) Back(); }, 4f);
                 bool good = rewardGiven && back && !failed; if (!good) bad++;
                 Say($"round {round}: rewarded video {(good ? "watched, reward given, back in the game" : $"PROBLEM reward={rewardGiven} back={back} failed={failed}")}");
                 yield return Measure("after the video", 8f, Throw);
@@ -157,20 +200,25 @@ namespace Vibeskill.Thudland
                 yield return Until(() => Ads.I.InterstitialReady, 60f);
 #endif
                 float before = Ads.I.Rules.lastFullscreenAdAt; bool shown = Ads.I.TryInterstitial("loop"); float at = Ads.I.Rules.lastFullscreenAdAt;
-                if (shown) { yield return new WaitForSecondsRealtime(3f); yield return Until(() => Ads.I.Rules.lastFullscreenAdAt > at, 60f, Back, 4f); }
+                leaves = 0; if (shown) { yield return new WaitForSecondsRealtime(3f); yield return Until(() => Ads.I.Rules.lastFullscreenAdAt > at, 60f, () => { if (!byHand) Back(); }, 4f); }
                 good = shown && Ads.I.Rules.lastFullscreenAdAt > at; if (!good) bad++;
                 Say($"round {round}: full-screen ad {(good ? "shown and closed" : $"PROBLEM shown={shown}")}");
                 yield return Measure("after the full-screen ad", 8f, Throw);
             }
             foreach (var placement in new[] { "Rewarded_Android", "Interstitial_Android" })
             {
-                var load = new UnityLoad();
-                try { using var o = new AndroidJavaObject("com.unity3d.ads.UnityAdsLoadOptions"); unity.CallStatic("load", placement, o, load); } catch (System.Exception e) { load.state = "failed " + e.Message; }
-                yield return Until(() => load.state != "", 40f); Say($"unity ads test ad {placement}: {(load.state == "" ? "no answer" : load.state)}");
-                if (load.state != "loaded") continue;
-                var show = new UnityShow();
+                UnityLoad load = null;
+                for (int attempt = 0; attempt < 3; attempt++)
+                {
+                    load = new UnityLoad();
+                    try { using var o = new AndroidJavaObject("com.unity3d.ads.UnityAdsLoadOptions"); unity.CallStatic("load", placement, o, load); } catch (System.Exception e) { load.state = "failed " + e.Message; }
+                    var l = load; yield return Until(() => l.state != "", 40f); if (load.state == "loaded") break; Say($"unity ads test ad {placement}: {load.state}, trying again"); yield return new WaitForSeconds(4f);
+                }
+                Say($"unity ads test ad {placement}: {(load.state == "" ? "no answer" : load.state)}");
+                if (load.state != "loaded") { bad++; continue; }
+                var show = new UnityShow(); if (!byHand) Clock(45f, 6f);
                 try { using var a = Activity(); using var o = new AndroidJavaObject("com.unity3d.ads.UnityAdsShowOptions"); unity.CallStatic("show", a, placement, o, show); } catch (System.Exception e) { show.state = "failed " + e.Message; }
-                yield return Until(() => show.state != "", 75f, Back, 8f); if (!show.state.StartsWith("complete")) bad++;
+                yield return Until(() => show.state != "", 90f); mayLeave = false; if (!show.state.StartsWith("complete")) bad++;
                 Say($"unity ads test ad {placement}: started={show.started}, {(show.state == "" ? "PROBLEM not closed" : show.state)}");
                 yield return new WaitForSeconds(1f); yield return Measure("after the Unity ad", 8f, Throw);
             }

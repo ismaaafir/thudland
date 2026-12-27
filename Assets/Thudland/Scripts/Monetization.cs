@@ -214,6 +214,9 @@ namespace Vibeskill.Thudland
                 TagForChildDirectedTreatment = child ? TagForChildDirectedTreatment.True : TagForChildDirectedTreatment.Unspecified,
                 TagForUnderAgeOfConsent = child ? TagForUnderAgeOfConsent.True : TagForUnderAgeOfConsent.Unspecified,
                 MaxAdContentRating = child ? MaxAdContentRating.G : MaxAdContentRating.PG,
+#if THUD_LOOP
+                TestDeviceIds = LoopTest.TestDevices(),      // a test build gets test ads on every phone
+#endif
             });
             MobileAds.Initialize(status => OnMain(() =>
             {
