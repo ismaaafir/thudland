@@ -1,0 +1,11 @@
+phone-20x9: sdk_gphone64_x86_64, Android 14, 450x1000, MemTotal:        4016104 kB
+15 s: process , 12-27 12:49:05.381   543   562 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +2s225ms|12-27 12:49:09.446  3873  4395 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 840121404, uid 32731) in tid 4395 (Loading.Preload), pid 3873 (ragdoll.sand|
+30 s: process , 12-27 12:49:05.381   543   562 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +2s225ms|12-27 12:49:09.446  3873  4395 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 840121404, uid 32731) in tid 4395 (Loading.Preload), pid 3873 (ragdoll.sand|
+45 s: process , 12-27 12:49:05.381   543   562 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +2s225ms|12-27 12:49:09.446  3873  4395 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 840121404, uid 32731) in tid 4395 (Loading.Preload), pid 3873 (ragdoll.sand|
+60 s: process , 12-27 12:49:05.381   543   562 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +2s225ms|12-27 12:49:09.446  3873  4395 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 840121404, uid 32731) in tid 4395 (Loading.Preload), pid 3873 (ragdoll.sand|
+75 s: process , 12-27 12:49:05.381   543   562 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +2s225ms|12-27 12:49:09.446  3873  4395 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 840121404, uid 32731) in tid 4395 (Loading.Preload), pid 3873 (ragdoll.sand|
+90 s: process , 12-27 12:49:05.381   543   562 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +2s225ms|12-27 12:49:09.446  3873  4395 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 840121404, uid 32731) in tid 4395 (Loading.Preload), pid 3873 (ragdoll.sand|
+process , start of play 12:50:54
+minute 2: process ,  MB,  fps, crashes 2, not responding 0, exceptions 0
+end: process  (same as at the start: yes), 
+x86_64,arm64-v8a

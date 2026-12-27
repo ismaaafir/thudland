@@ -1,0 +1,60 @@
+12-27 12:49:10.494  1574  4060 W PeoplePU: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-27 12:49:10.494  1574  4060 W PeoplePU: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3061)
+12-27 12:49:10.494  1574  4060 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-27 12:49:10.494  1574  4060 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-27 12:49:10.494  1574  4060 W PeoplePU: Caused by: android.os.RemoteException: Remote stack trace:
+12-27 12:49:10.492  1574  4060 W PeoplePU: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.gms/com.google.android.gms.people.sync.focus.ContactsSyncAdapterService}
+12-27 12:49:10.494  1574  4060 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService
+12-27 12:49:10.498  1574  4060 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-27 12:48:59.568  1574  3304 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 12:49:18.502  3352  4808 W ProvidersCache: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-27 12:49:16.284  4425  4518 W RcsClientLib: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-27 12:49:16.284  4425  4518 W RcsClientLib: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3065)
+12-27 12:49:16.284  4425  4518 W RcsClientLib: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-27 12:49:16.284  4425  4518 W RcsClientLib: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-27 12:49:16.284  4425  4518 W RcsClientLib: 	at com.google.android.aidl.BaseProxy.transactAndReadExceptionReturnVoid(PG:3)
+12-27 12:49:16.284  4425  4518 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-27 12:49:16.448  1504  2307 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-27 12:49:16.448  1504  2307 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/default_model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-27 12:49:16.450  1504  2307 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-27 12:49:16.079  1504  2307 W SemanticLocation: java.util.concurrent.TimeoutException: Waited 5000 milliseconds (plus 377258 nanoseconds delay) for dlnx@27a32ad[status=PENDING, info=[function=[bzrs@84679e2]]]
+12-27 12:49:03.986  1574  2938 W SingleHostAsyncVerifier: Caused by: android.system.ErrnoException: connect failed: ENETUNREACH (Network is unreachable)
+12-27 12:49:03.986  1574  2938 W SingleHostAsyncVerifier: Caused by: java.net.ConnectException: failed to connect to digitalassetlinks.googleapis.com/2001:4860:4840:400:: (port 443) from /:: (port 0): connect failed: ENE
+12-27 12:49:20.092  1149  1170 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 12:49:20.126  1149  1170 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-27 12:49:20.085  1149  1170 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController.<init> [class android.content.Context, class j
+12-27 12:49:20.113  1149  1170 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.NetworkProviderSimsCategoryController.<init> [class android.content.Context, class java.lang.S
+12-27 12:49:20.111  1149  1170 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.telephony.CallsDefaultSubscriptionController.<init> [class android.content.Context, class java
+12-27 12:49:20.102  1149  1170 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:1149_1,5,main] that has not called Looper.prepare()
+12-27 12:49:20.102  1149  1170 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+12-27 12:49:20.102  1149  1170 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.accessibility.VibrationMainSwitchPreferenceController
+12-27 12:49:20.092  1149  1170 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 12:49:20.127  1149  1170 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.credentials.CredentialManagerPreferenceController
+12-27 12:49:20.126  1149  1170 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-27 12:49:20.085  1149  1170 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController
+12-27 12:49:20.113  1149  1170 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.NetworkProviderSimsCategoryController
+12-27 12:49:20.111  1149  1170 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.telephony.CallsDefaultSubscriptionController
+12-27 12:49:06.438  1939  1939 W SnapshotHandler: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-27 12:49:06.438  1939  1939 W SnapshotHandler: java.io.FileNotFoundException: /data/user/0/com.google.android.googlequicksearchbox/files/phenotype/shared/com.google.android.libraries.notifications#com.google.android.g
+12-27 12:49:06.633  1939  2321 W SnapshotHandler: java.io.FileNotFoundException: /data/user/0/com.google.android.googlequicksearchbox/files/phenotype/shared/com.google.android.libraries.notifications.platform#com.google.
+12-27 12:51:32.157   543  2326 V SplashScreenExceptionList: SplashScreen checking exception for package com.google.android.apps.nexuslauncher (target sdk:33) -> false
+12-27 12:50:46.445   543  2562 V SplashScreenExceptionList: SplashScreen checking exception for package com.google.android.googlequicksearchbox (target sdk:31) -> false
+12-27 12:49:04.181  1973  2299 D StrictMode: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:139)
+12-27 12:49:04.181  1973  2299 D StrictMode: 	at android.os.Parcel.readExceptionCode(Parcel.java:3002)
+12-27 12:51:36.166  1939  5652 W System.err: java.io.EOFException
+12-27 12:49:01.576  1083  1106 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-27 12:49:01.480  1136  1136 W Telephony: registerImsRegistrationCallback: registration failed, no ImsService available. Exception: code: 1
+12-27 12:49:01.480  1136  1136 W Telephony: registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: code: 1
+12-27 12:49:16.398  1504  2868 W VerdictProvider: Caused by: android.system.GaiException: android_getaddrinfo failed: EAI_NODATA (No address associated with hostname)
+12-27 12:49:16.398  1504  2868 W VerdictProvider: Caused by: java.net.UnknownHostException: Unable to resolve host "gmscompliance-pa.googleapis.com": No address associated with hostname
+12-27 12:49:16.398  1504  2868 W VerdictProvider: failed to get decision from server [enmr{code=UNAVAILABLE, description=Unable to resolve host gmscompliance-pa.googleapis.com, cause=java.lang.RuntimeException: java.net.
+12-27 12:49:11.503   543  1908 W WindowManager: Exception thrown during dispatchAppVisibility Window{f3bb79f u0 online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity EXITING}
+12-27 12:49:09.968   543   566 W WindowManager: android.os.DeadObjectException
+12-27 12:52:39.979  1935  2803 E YouTubeMusic: java.io.IOException: AUTHENTICATION_FAILED
+12-27 12:49:02.309  1504  1590 E bwfc    : Caused by: iq: Exception in CronetUrlRequest: net::ERR_ADDRESS_UNREACHABLE, ErrorCode=9, InternalErrorCode=-109, Retryable=false
+12-27 12:49:03.278  1504  2877 E bwfc    : Caused by: iq: Exception in CronetUrlRequest: net::ERR_INTERNET_DISCONNECTED, ErrorCode=2, InternalErrorCode=-106, Retryable=false
+12-27 12:49:02.309  1504  1590 E bwfc    : Caused by: java.io.IOException: request causes GmsNetworkException without UrlResponseInfo at execution
+12-27 12:49:07.638  1574  3407 E constellation: java.io.IOException: AUTHENTICATION_FAILED
+12-27 12:49:07.794  1504  2648 E dlpn    : RuntimeException while executing runnable dlqc{qze@35bb800} with executor MoreExecutors.directExecutor()
+12-27 12:49:07.794  1504  2648 E dlpn    : java.lang.NullPointerException: Attempt to get length of null array
+12-27 12:49:36.270  1504  2868 E enyj    : java.lang.RuntimeException: ManagedChannel allocation site
