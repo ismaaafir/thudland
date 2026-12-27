@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       seconds: { description: "Seconds of play", default: "1800" }
+      branch: { description: "Build to play: out-test or out-release", default: "out-test" }
       gpu: { description: "Emulator graphics mode", default: "lavapipe" }
 permissions:
   contents: write      # results go to out-soak-<name> branches
@@ -21,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: out-test, path: ot }
+        with: { ref: "${{ inputs.branch }}", path: ot }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - name: Test APK (throwaway key)
@@ -51,4 +52,4 @@ jobs:
         run: |
           mkdir -p /tmp/res && cp -r soak-*/ /tmp/res/ && cd /tmp/res && git init -q -b r && git add -A
           git -c user.name=ismaaafir -c user.email=ismail.aafir@edu.uca.ma commit -qm "soak ${{ matrix.name }}, run ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:out-soak-${{ matrix.name }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:${{ inputs.branch == 'out-release' && 'out-store' || 'out-soak' }}-${{ matrix.name }}
