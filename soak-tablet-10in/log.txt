@@ -1,0 +1,60 @@
+12-27 12:49:09.801  1297  1903 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same rest
+12-27 12:49:08.533  1247  2150 E OneSearchSuggestProvider: io.grpc.StatusRuntimeException: UNKNOWN
+12-27 12:48:57.401  1247  1288 W PackageManager: android.content.res.Resources$NotFoundException: String resource ID #0x7f130786
+12-27 12:49:05.345   576   609 E PackageManager: java.util.concurrent.TimeoutException: [Optimistic Bind] Didn't bind to resolver in time!
+12-27 12:49:08.714  1510  1854 W PeoplePU: 	at android.os.Parcel.createException(Parcel.java:3226)
+12-27 12:49:08.714  1510  1854 W PeoplePU: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3246)
+12-27 12:49:08.714  1510  1854 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3151)
+12-27 12:49:08.714  1510  1854 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3209)
+12-27 12:49:08.714  1510  1854 W PeoplePU: Caused by: android.os.RemoteException: Remote stack trace:
+12-27 12:49:08.711  1510  1854 W PeoplePU: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.gms/com.google.android.gms.people.sync.focus.ContactsSyncAdapterService}
+12-27 12:49:08.714  1510  1854 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService
+12-27 12:49:08.732  1510  1854 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-27 12:49:05.441  1510  2448 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 12:48:59.736  1159  1159 E PhoneInterfaceManager: Exception retrieving CellInfo=com.android.internal.telephony.CommandException: RADIO_NOT_AVAILABLE
+12-27 12:49:12.794  3268  3351 W RcsClientLib: 	at android.os.Parcel.createException(Parcel.java:3226)
+12-27 12:49:12.794  3268  3351 W RcsClientLib: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3250)
+12-27 12:49:12.794  3268  3351 W RcsClientLib: 	at android.os.Parcel.readException(Parcel.java:3151)
+12-27 12:49:12.794  3268  3351 W RcsClientLib: 	at android.os.Parcel.readException(Parcel.java:3209)
+12-27 12:49:12.794  3268  3351 W RcsClientLib: 	at com.google.android.aidl.BaseProxy.transactAndReadExceptionReturnVoid(PG:11)
+12-27 12:49:12.794  3268  3351 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-27 12:49:03.123  2769  2815 E RkpdRegistrationBinder: com.android.rkpdapp.RkpdException: No network detected.
+12-27 12:49:10.219  3274  3300 W Safetyhub.EmergencySearchIndexablesProvider: Caused by: java.lang.IllegalStateException: No account, cannot provide search indexables
+12-27 12:49:10.219  3274  3300 W Safetyhub.EmergencySearchIndexablesProvider: java.util.concurrent.ExecutionException: java.lang.IllegalStateException: No account, cannot provide search indexables
+12-27 12:49:08.985  1166  1722 E Settings: android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.accessibility.magnifier
+12-27 12:49:08.985  1166  1722 E Settings: android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tips
+12-27 12:50:29.709  1166  3566 D SettingsSliceProvider: java.lang.IllegalStateException: Invalid Slices key from path: wifi_calling
+12-27 12:49:13.350  1166  1722 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 12:49:13.367  1166  1722 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-27 12:49:13.441  1166  1722 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController.<init> [class android.content.Context, class j
+12-27 12:49:13.337  1166  1722 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:1166_6,5,main] that has not called Looper.prepare()
+12-27 12:49:13.337  1166  1722 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+12-27 12:49:13.337  1166  1722 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.accessibility.VibrationMainSwitchPreferenceController
+12-27 12:49:13.350  1166  1722 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 12:49:13.359  1166  1722 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.credentials.CredentialManagerPreferenceController
+12-27 12:49:13.367  1166  1722 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-27 12:49:13.441  1166  1722 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController
+12-27 12:49:13.463  1166  1722 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.google.android.settings.accessibility.AdaptiveVibrationTogglePreferenceController
+12-27 12:48:58.342  1093  1134 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-27 12:48:57.263  1159  1159 W Telephony: registerImsRegistrationCallback: registration failed, no ImsService available. Exception: code: 1
+12-27 12:48:57.263  1159  1159 W Telephony: registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: code: 1
+12-27 12:50:42.329  2750  2877 I Unity   : [Thudland] ad consent_form_error No available form can be built.
+12-27 12:50:42.336  2750  2877 I Unity   : [Thudland] ad consent_no_ads
+12-27 12:50:41.834  2750  2877 I Unity   : [Thudland] ad consent_update_error Error making request.
+12-27 12:50:40.821  2750  2877 I Unity   : [Thudland] ad using_real_units
+12-27 12:50:50.427  2750  2877 I Unity   : [Thudland] quality level fixed at 4
+12-27 12:49:15.899  2750  2877 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps
+12-27 12:51:29.037  2750  2877 I Unity   : [Thudland] unlock spring_glove
+12-27 12:49:05.686  1297  1663 W VerdictProvider: Caused by: android.system.GaiException: android_getaddrinfo failed: EAI_NODATA (No address associated with hostname)
+12-27 12:49:05.686  1297  1663 W VerdictProvider: Caused by: java.net.UnknownHostException: Unable to resolve host "gmscompliance-pa.googleapis.com": No address associated with hostname
+12-27 12:49:05.686  1297  1663 W VerdictProvider: failed to get decision from server [gbzy{code=UNAVAILABLE, description=Unable to resolve host gmscompliance-pa.googleapis.com, cause=java.lang.RuntimeException: java.net.
+12-27 12:48:59.470  2467  2617 I VoiceDataManager: Caused by: java.util.concurrent.CancellationException: Task was cancelled.
+12-27 12:48:59.955  1427  1449 W WellbeingSettingsProvid: java.util.concurrent.TimeoutException: Waited 5000 milliseconds (plus 12 milliseconds, 527795 nanoseconds delay) for lep@2946c10[status=PENDING, info=[inputFuture
+12-27 12:48:58.125   576  1334 W WifiService: Permission violation - getConfiguredNetworks not allowed for uid=10140, packageName=com.google.android.settings.intelligence, reason=java.lang.SecurityException: UID 10140 ha
+12-27 12:49:01.159  1510  1855 E constellation: java.io.IOException: AUTHENTICATION_FAILED
+12-27 12:49:06.342  1297  1827 E czvx    : Caused by: java.io.IOException: request causes GmsNetworkException without UrlResponseInfo at execution
+12-27 12:49:06.342  1297  1827 E czvx    : Caused by: m.mg: Exception in CronetUrlRequest: net::ERR_INTERNET_DISCONNECTED, ErrorCode=2, InternalErrorCode=-106, Retryable=false
+12-27 12:49:00.222  1297  2365 E etxo    : RuntimeException while executing runnable etyd{aasn@7393180} with executor MoreExecutors.directExecutor()
+12-27 12:49:00.222  1297  2365 E etxo    : java.lang.NullPointerException: Attempt to get length of null array
+12-27 12:49:12.770  1297  1663 E gclu    : java.lang.RuntimeException: ManagedChannel allocation site
+12-27 12:50:32.594  1672  1869 W io.grpc.a.d: java.lang.NoSuchMethodException: com.google.i.a.l.getScopes []

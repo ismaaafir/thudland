@@ -1,0 +1,11 @@
+tablet-10in: sdk_gphone64_x86_64, Android 15, 500x800, MemTotal:        4013928 kB
+15 s: process 2750, 12-27 12:49:04.542   576   598 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +3s857ms|12-27 12:49:15.899  2750  2877 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+30 s: process 2750, 12-27 12:49:04.542   576   598 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +3s857ms|12-27 12:49:15.899  2750  2877 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+45 s: process 2750, 12-27 12:49:04.542   576   598 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +3s857ms|12-27 12:49:15.899  2750  2877 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+60 s: process 2750, 12-27 12:49:04.542   576   598 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +3s857ms|12-27 12:49:15.899  2750  2877 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+75 s: process 2750, 12-27 12:49:04.542   576   598 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +3s857ms|12-27 12:49:15.899  2750  2877 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+90 s: process 2750, 12-27 12:49:04.542   576   598 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +3s857ms|12-27 12:49:15.899  2750  2877 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+process 2750, start of play 12:50:58
+minute 2: process 2750, 471 MB, 2.931 fps, crashes 0, not responding 0, exceptions 0
+end: process 2750 (same as at the start: yes), 
+x86_64,arm64-v8a
