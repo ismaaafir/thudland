@@ -1,0 +1,11 @@
+small-16x9-android11: sdk_gphone_x86_64, Android 11, 450x800, MemTotal:        3057292 kB
+15 s: process , 12-27 12:49:08.584   521   565 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +1s626ms|12-27 12:49:14.131  4552  5085 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 654834260, uid 30516) in tid 5085 (Loading.AsyncRe), pid 4552 (ragdoll.sand|
+30 s: process , 12-27 12:49:08.584   521   565 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +1s626ms|12-27 12:49:14.131  4552  5085 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 654834260, uid 30516) in tid 5085 (Loading.AsyncRe), pid 4552 (ragdoll.sand|
+45 s: process , 12-27 12:49:08.584   521   565 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +1s626ms|12-27 12:49:14.131  4552  5085 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 654834260, uid 30516) in tid 5085 (Loading.AsyncRe), pid 4552 (ragdoll.sand|
+60 s: process , 12-27 12:49:08.584   521   565 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +1s626ms|12-27 12:49:14.131  4552  5085 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 654834260, uid 30516) in tid 5085 (Loading.AsyncRe), pid 4552 (ragdoll.sand|
+75 s: process , 12-27 12:49:08.584   521   565 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +1s626ms|12-27 12:49:14.131  4552  5085 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 654834260, uid 30516) in tid 5085 (Loading.AsyncRe), pid 4552 (ragdoll.sand|
+90 s: process , 12-27 12:49:08.584   521   565 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +1s626ms|12-27 12:49:14.131  4552  5085 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid 654834260, uid 30516) in tid 5085 (Loading.AsyncRe), pid 4552 (ragdoll.sand|
+process , start of play 12:50:59
+minute 2: process ,  MB,  fps, crashes 1, not responding 0, exceptions 0
+end: process  (same as at the start: yes), 
+x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
