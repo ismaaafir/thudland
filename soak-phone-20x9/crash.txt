@@ -1,0 +1,20 @@
+--------- beginning of crash
+12-27 12:49:28.720  4524  4720 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid -1187837932, uid 3026) in tid 4720 (Loading.AsyncRe), pid 4524 (ragdoll.sandbox)
+12-27 12:49:28.980  4838  4838 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 12:49:28.980  4838  4838 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 12:49:28.980  4838  4838 F DEBUG   : Revision: '0'
+12-27 12:49:28.980  4838  4838 F DEBUG   : ABI: 'x86_64'
+12-27 12:49:28.980  4838  4838 F DEBUG   : Timestamp: 2026-12-27 12:49:28.829438449+0000
+12-27 12:49:28.980  4838  4838 F DEBUG   : Process uptime: 7s
+12-27 12:49:28.980  4838  4838 F DEBUG   : Cmdline: online.vibeskill.ragdoll.sandbox
+12-27 12:49:28.980  4838  4838 F DEBUG   : pid: 4524, tid: 4720, name: Loading.AsyncRe  >>> online.vibeskill.ragdoll.sandbox <<<
+12-27 12:49:28.980  4838  4838 F DEBUG   : uid: 10192
+12-27 12:49:28.980  4838  4838 F DEBUG   : signal 4 (SIGILL), code -6 (SI_TKILL from pid -1187837932, uid 30265), fault addr --------
+12-27 12:49:28.980  4838  4838 F DEBUG   :     rax 0000000000000000  rbx 0000000000000000  rcx 0000000000000000  rdx 0000000000000000
+12-27 12:49:28.980  4838  4838 F DEBUG   :     r8  0000000000000000  r9  0000000000000000  r10 0000000000000000  r11 0000000000000000
+12-27 12:49:28.980  4838  4838 F DEBUG   :     r12 0000000000000000  r13 0000000000000000  r14 0000000000000000  r15 0000000000000000
+12-27 12:49:28.980  4838  4838 F DEBUG   :     rdi 0000000000000000  rsi 0000000000000000
+12-27 12:49:28.980  4838  4838 F DEBUG   :     rbp 0000000000000000  rsp 0000000000000000  rip 0000000000000000
+12-27 12:49:28.980  4838  4838 F DEBUG   : 1 total frames
+12-27 12:49:28.980  4838  4838 F DEBUG   : backtrace:
+12-27 12:49:28.980  4838  4838 F DEBUG   :       #00 pc 0000000000000000  <unknown>

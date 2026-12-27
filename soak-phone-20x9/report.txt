@@ -1,0 +1,11 @@
+phone-20x9: sdk_gphone64_x86_64, Android 14, 450x1000, MemTotal:        4016104 kB
+15 s: process , 12-27 12:49:24.748   541   560 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s928ms|12-27 12:49:28.720  4524  4720 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid -1187837932, uid 3026) in tid 4720 (Loading.AsyncRe), pid 4524 (ragdoll.san|
+30 s: process , 12-27 12:49:24.748   541   560 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s928ms|12-27 12:49:28.720  4524  4720 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid -1187837932, uid 3026) in tid 4720 (Loading.AsyncRe), pid 4524 (ragdoll.san|
+45 s: process , 12-27 12:49:24.748   541   560 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s928ms|12-27 12:49:28.720  4524  4720 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid -1187837932, uid 3026) in tid 4720 (Loading.AsyncRe), pid 4524 (ragdoll.san|
+60 s: process , 12-27 12:49:24.748   541   560 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s928ms|12-27 12:49:28.720  4524  4720 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid -1187837932, uid 3026) in tid 4720 (Loading.AsyncRe), pid 4524 (ragdoll.san|
+75 s: process , 12-27 12:49:24.748   541   560 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s928ms|12-27 12:49:28.720  4524  4720 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid -1187837932, uid 3026) in tid 4720 (Loading.AsyncRe), pid 4524 (ragdoll.san|
+90 s: process , 12-27 12:49:24.748   541   560 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s928ms|12-27 12:49:28.720  4524  4720 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL from pid -1187837932, uid 3026) in tid 4720 (Loading.AsyncRe), pid 4524 (ragdoll.san|
+process , start of play 12:51:15
+minute 2: process ,  MB,  fps, crashes 2, not responding 0, exceptions 0
+end: process  (same as at the start: yes), 
+x86_64,arm64-v8a
