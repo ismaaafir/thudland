@@ -51,6 +51,12 @@ jobs:
           key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: Library-Android-
 
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/_github_home/.gradle/caches/modules-2
+          key: gradle-gma11.4.0-unity3.21.1-${{ github.run_id }}
+          restore-keys: gradle-gma11.4.0-unity3.21.1-
+
       - name: Release-only packages and ad IDs
         env:
           ADMOB_IDS_JSON: ${{ secrets.ADMOB_IDS_JSON }}
@@ -72,6 +78,7 @@ jobs:
 
       - uses: game-ci/unity-builder@v4
         id: unity
+        continue-on-error: true      # Maven sometimes answers 429 (too many requests); the second try goes on from the files it already has
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -94,6 +101,39 @@ jobs:
           androidTargetSdkVersion: AndroidApiLevel36
           customParameters: -thudX86 ${{ github.event.inputs.x86test }}
 
+      - name: Wait before the second try
+        if: steps.unity.outcome == 'failure'
+        run: sleep 240
+
+      - uses: game-ci/unity-builder@v4
+        id: unity2
+        if: steps.unity.outcome == 'failure'
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.3.20f1
+          targetPlatform: Android
+          buildMethod: Vibeskill.Thudland.EditorTools.ThudlandSetup.BuildReleaseCI
+          buildsPath: build
+          buildName: Thudland
+          versioning: Custom
+          version: ${{ github.event.inputs.version }}
+          androidVersionCode: ${{ github.event.inputs.code }}
+          androidExportType: androidAppBundle
+          androidKeystoreName: release.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+          androidTargetSdkVersion: AndroidApiLevel36
+          customParameters: -thudX86 ${{ github.event.inputs.x86test }}
+
+      - name: Let the cache step read the downloaded libraries
+        if: always()
+        run: sudo chown -R "$(id -u)" "${{ runner.temp }}/_github_home/.gradle" || true
+
       - name: Publish build report (ci-report branch)
         if: always()
         env:
@@ -103,7 +143,7 @@ jobs:
           mkdir -p /tmp/report
           if [ -f build/ci-report.txt ]; then sudo cp build/ci-report.txt /tmp/report/ci-report.txt; else echo "no ci-report.txt (Unity did not reach the build method)" > /tmp/report/ci-report.txt; fi
           sudo chown -R "$(id -u)" /tmp/report
-          echo "run ${{ github.run_number }} (${{ github.sha }}) unity=${{ steps.unity.outcome }} x86=${{ github.event.inputs.x86test }}" > /tmp/report/run.txt
+          echo "run ${{ github.run_number }} (${{ github.sha }}) unity=${{ steps.unity.outcome }}/${{ steps.unity2.outcome }} x86=${{ github.event.inputs.x86test }}" > /tmp/report/run.txt
           cd /tmp/report
           git init -q -b ci-report
           git add -A
