@@ -5,6 +5,7 @@ on:
     inputs:
       seconds: { description: "Seconds of play", default: "1800" }
       branch: { description: "Build to play: out-test or out-release", default: "out-test" }
+      abi: { description: "Force this CPU type (arm64-v8a tests the phone code through the emulator translator)", default: "" }
       gpu: { description: "Emulator graphics mode", default: "lavapipe" }
 permissions:
   contents: write      # results go to out-soak-<name> branches
@@ -46,10 +47,10 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu ${{ inputs.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: false
-          script: bash Tools/Soak/soak.sh universal.apk ${{ inputs.seconds }} ${{ matrix.w }} ${{ matrix.h }} ${{ matrix.name }}
+          script: ABI=${{ inputs.abi }} bash Tools/Soak/soak.sh universal.apk ${{ inputs.seconds }} ${{ matrix.w }} ${{ matrix.h }} ${{ matrix.name }}
       - name: Publish the results
         if: always()
         run: |
           mkdir -p /tmp/res && cp -r soak-*/ /tmp/res/ && cd /tmp/res && git init -q -b r && git add -A
           git -c user.name=ismaaafir -c user.email=ismail.aafir@edu.uca.ma commit -qm "soak ${{ matrix.name }}, run ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:${{ inputs.branch == 'out-release' && 'out-store' || 'out-soak' }}-${{ matrix.name }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:${{ (inputs.abi != '' && 'out-abi') || (inputs.branch == 'out-release' && 'out-store') || 'out-soak' }}-${{ matrix.name }}

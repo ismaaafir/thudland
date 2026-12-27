@@ -4,7 +4,7 @@ APK=$1; T=$2; W=$3; H=$4; O=soak-$5; P=online.vibeskill.ragdoll.sandbox; mkdir -
 adb() { timeout ${LIM:-40} "$(which adb)" "$@"; }      # no single command may hold up the run
 say() { echo "$*" | tee -a $O/report.txt; }
 LIM=300 adb wait-for-device; adb shell wm size ${W}x${H}; adb shell settings put system accelerometer_rotation 0
-LIM=300 adb install -r $APK > /dev/null || { say "install failed"; exit 1; }
+LIM=300 adb install -r ${ABI:+--abi $ABI} $APK > /dev/null || { say "install failed"; exit 1; }
 adb push Tools/Soak/play.sh /data/local/tmp/play.sh; adb logcat -G 16M; adb logcat -c
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1
 adb shell cmd connectivity airplane-mode enable; sleep 3
@@ -26,5 +26,6 @@ for i in $(seq 1 $((T / 120))); do
   adb exec-out screencap -p > $O/m$(printf %02d $((i * 2))).png
 done
 sleep 10; say "end: process $(adb shell pidof $P) (same as at the start: $([ "$(adb shell pidof $P)" = "$PID" ] && echo yes || echo NO)), $(adb shell cat /data/local/tmp/played.txt)"
+adb logcat -b crash -d > $O/crash.txt; adb shell getprop ro.product.cpu.abilist >> $O/report.txt
 adb logcat -d | grep -E "Thudland\]|Exception|FATAL|ANR in" | cut -c1-220 | sort -k6 -u | tail -60 > $O/log.txt
 exit 0
