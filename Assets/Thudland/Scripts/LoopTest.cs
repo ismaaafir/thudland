@@ -1,5 +1,6 @@
 // Thudland — self-playing speed test for Google's device lab ("Game Loop" test). Compiled only into test builds
-// (THUD_LOOP); store builds have neither this code nor the intent filter that starts it. No ads are requested while it runs.
+// (THUD_LOOP); store builds have neither this code nor the intent filter that starts it. Scenarios 1 and 2 request no ads;
+// scenario 3 plays Google's sample ads and Unity Ads in test mode and checks that the game goes on after each one.
 // It holds each picture level, measures real frame times calm and busy, then plays with automatic quality, and writes
 // the numbers to the log and to the file the lab hands over.
 #if THUD_LOOP
@@ -69,6 +70,7 @@ namespace Vibeskill.Thudland
             yield return new WaitForSeconds(4f);
             var game = FindFirstObjectByType<ThudGame>(); game.SendMessage("StartSandbox");
             yield return new WaitForSeconds(3f);
+            if (Scenario() == 3) { yield return AdsRun(); yield break; }
             if (Scenario() == 2) { yield return Long(game, 25f); yield break; }
             Say($"level chosen for this phone: {AutoQuality.Level}; screen now {FramePace.Hz:F0} Hz, aiming for {Application.targetFrameRate}"); int own = AutoQuality.Level;
             for (int l = 0; l <= 4; l++) { AutoQuality.Hold(l); yield return new WaitForSeconds(1.5f); yield return Measure("calm", 7f); }
@@ -89,6 +91,91 @@ namespace Vibeskill.Thudland
             Hand(log.ToString());
             yield return new WaitForSeconds(1f);
             using (var a = Activity()) a.Call("finish");
+        }
+
+        public static int Extra(string name) { try { using var i = Intent(); return i.Call<int>("getIntExtra", name, 0); } catch (System.Exception) { return 0; } }
+
+        // ---------- scenario 3: ads ----------
+        /// <summary>The phone's own Back key, sent to whatever this app shows (closes an ad that may be closed; never taps an ad).</summary>
+        static void Back()
+        {
+            new System.Threading.Thread(() =>
+            {
+                AndroidJNI.AttachCurrentThread();
+                try { using var ins = new AndroidJavaObject("android.app.Instrumentation"); ins.Call("sendKeyDownUpSync", 4); } catch (System.Exception e) { Debug.Log("[ThudLoop] back: " + e.Message); }
+                AndroidJNI.DetachCurrentThread();
+            }).Start();
+        }
+
+        sealed class UnityInit : AndroidJavaProxy
+        {
+            public volatile string state = ""; public UnityInit() : base("com.unity3d.ads.IUnityAdsInitializationListener") { }
+            public void onInitializationComplete() { state = "ready"; }
+            public void onInitializationFailed(AndroidJavaObject error, string message) { state = "failed " + message; }
+        }
+        sealed class UnityLoad : AndroidJavaProxy
+        {
+            public volatile string state = ""; public UnityLoad() : base("com.unity3d.ads.IUnityAdsLoadListener") { }
+            public void onUnityAdsAdLoaded(string placement) { state = "loaded"; }
+            public void onUnityAdsFailedToLoad(string placement, AndroidJavaObject error, string message) { state = "failed " + error?.Call<string>("toString") + " " + message; }
+        }
+        sealed class UnityShow : AndroidJavaProxy
+        {
+            public volatile string state = ""; public volatile bool started; public UnityShow() : base("com.unity3d.ads.IUnityAdsShowListener") { }
+            public void onUnityAdsShowFailure(string placement, AndroidJavaObject error, string message) { state = "failed " + message; }
+            public void onUnityAdsShowStart(string placement) { started = true; }
+            public void onUnityAdsShowClick(string placement) { }
+            public void onUnityAdsShowComplete(string placement, AndroidJavaObject result) { state = "complete " + result?.Call<string>("toString"); }
+        }
+
+        IEnumerator Until(System.Func<bool> ok, float seconds, System.Action every = null, float gap = 5f)
+        {
+            float end = Time.realtimeSinceStartup + seconds, next = Time.realtimeSinceStartup + gap;
+            while (!ok() && Time.realtimeSinceStartup < end) { if (every != null && Time.realtimeSinceStartup > next) { next = Time.realtimeSinceStartup + gap; every(); } yield return null; }
+        }
+
+        IEnumerator AdsRun()
+        {
+            int bad = 0; const string GameId = "6258465";
+            // Unity Ads itself first, in Unity's test mode (no real ad, nothing earned)
+            var init = new UnityInit(); AndroidJavaClass unity = null;
+            try { unity = new AndroidJavaClass("com.unity3d.ads.UnityAds"); using var a = Activity(); unity.CallStatic("initialize", a, GameId, true, init); } catch (System.Exception e) { init.state = "failed " + e.Message; }
+            yield return Until(() => init.state != "", 40f); Say("unity ads: start-up in test mode " + (init.state == "" ? "no answer" : init.state)); if (init.state != "ready") bad++;
+            Services.Start(2);
+            yield return Until(() => Ads.I != null && Ads.I.RewardedReady, 5f);
+            for (int round = 1; round <= 4; round++)
+            {
+                bool rewardGiven = false, back = false, failed = false; Ads.I.WarmRewarded("loop");
+                yield return Until(() => Ads.I.RewardedReady, 60f);
+                Ads.Watch("loop", () => rewardGiven = true, () => back = true, () => failed = true, () => back = true, null);
+                yield return Until(() => back || failed, 90f, () => { if (rewardGiven) Back(); }, 4f);
+                bool good = rewardGiven && back && !failed; if (!good) bad++;
+                Say($"round {round}: rewarded video {(good ? "watched, reward given, back in the game" : $"PROBLEM reward={rewardGiven} back={back} failed={failed}")}");
+                yield return Measure("after the video", 8f, Throw);
+                Ads.I.Rules.sessionSeconds += 200f; Ads.I.Rules.OnBreak(); Ads.I.WarmInterstitialIfSoon();
+#if THUD_ADS
+                yield return Until(() => Ads.I.InterstitialReady, 60f);
+#endif
+                float before = Ads.I.Rules.lastFullscreenAdAt; bool shown = Ads.I.TryInterstitial("loop"); float at = Ads.I.Rules.lastFullscreenAdAt;
+                if (shown) { yield return new WaitForSecondsRealtime(3f); yield return Until(() => Ads.I.Rules.lastFullscreenAdAt > at, 60f, Back, 4f); }
+                good = shown && Ads.I.Rules.lastFullscreenAdAt > at; if (!good) bad++;
+                Say($"round {round}: full-screen ad {(good ? "shown and closed" : $"PROBLEM shown={shown}")}");
+                yield return Measure("after the full-screen ad", 8f, Throw);
+            }
+            foreach (var placement in new[] { "Rewarded_Android", "Interstitial_Android" })
+            {
+                var load = new UnityLoad();
+                try { using var o = new AndroidJavaObject("com.unity3d.ads.UnityAdsLoadOptions"); unity.CallStatic("load", placement, o, load); } catch (System.Exception e) { load.state = "failed " + e.Message; }
+                yield return Until(() => load.state != "", 40f); Say($"unity ads test ad {placement}: {(load.state == "" ? "no answer" : load.state)}");
+                if (load.state != "loaded") continue;
+                var show = new UnityShow();
+                try { using var a = Activity(); using var o = new AndroidJavaObject("com.unity3d.ads.UnityAdsShowOptions"); unity.CallStatic("show", a, placement, o, show); } catch (System.Exception e) { show.state = "failed " + e.Message; }
+                yield return Until(() => show.state != "", 75f, Back, 8f); if (!show.state.StartsWith("complete")) bad++;
+                Say($"unity ads test ad {placement}: started={show.started}, {(show.state == "" ? "PROBLEM not closed" : show.state)}");
+                yield return new WaitForSeconds(1f); yield return Measure("after the Unity ad", 8f, Throw);
+            }
+            Say($"memory {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB; ads test finished, problems: {bad}");
+            Hand(log.ToString()); yield return new WaitForSeconds(1f); using (var a = Activity()) a.Call("finish");
         }
 
         static int Scenario() { try { using var i = Intent(); return i.Call<int>("getIntExtra", "scenario", 1); } catch (System.Exception) { return 1; } }

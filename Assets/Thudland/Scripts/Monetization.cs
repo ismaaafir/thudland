@@ -105,8 +105,16 @@ namespace Vibeskill.Thudland
         {
             var ta = Resources.Load<TextAsset>("AdIds");
             ids = ta != null && !Debug.isDebugBuild ? JsonUtility.FromJson<AdIds>(ta.text) : new AdIds();
+#if THUD_LOOP
+            if (LoopTest.Running) ids = new AdIds();      // self-playing test on Google's phones: Google's sample units only
+#endif
             Emit(ids.IsTest ? "using_test_units" : "using_real_units");
         }
+#if THUD_LOOP && THUD_ADS
+        /// <summary>Test builds only: Google's Ad Inspector (shows every ad source, can force one of them on a test device).</summary>
+        public static void Inspector() => MobileAds.OpenAdInspector(e => I.OnMain(() => Emit("inspector_closed " + e?.GetMessage())));
+        public bool InterstitialReady => interstitial != null;
+#endif
 
         void Update()
         {
@@ -188,7 +196,7 @@ namespace Vibeskill.Thudland
             }));
         }
 
-        public void ShowPrivacyOptions() => ConsentForm.ShowPrivacyOptionsForm(e => OnMain(() => { if (e != null) Emit("privacy_form_error " + e.Message); }));
+        public void ShowPrivacyOptions(System.Action none) => ConsentForm.ShowPrivacyOptionsForm(e => OnMain(() => { if (e != null) { Emit("privacy_form_error " + e.Message); none?.Invoke(); } }));
 
         void StartSdk()
         {
@@ -213,6 +221,9 @@ namespace Vibeskill.Thudland
                 try { var map = status?.getAdapterStatusMap(); if (map != null) foreach (var kv in map) Emit($"adapter {kv.Key} {kv.Value.InitializationState}"); }
                 catch (System.Exception e) { Emit("adapter_status_unavailable " + e.Message); }
                 if (pendingRewardedWarm) WarmRewarded("pending");
+#if THUD_LOOP
+                if (LoopTest.Extra("thud_inspector") == 1) Inspector();
+#endif
             }));
         }
 
@@ -302,7 +313,7 @@ namespace Vibeskill.Thudland
         System.Collections.IEnumerator After(float s, System.Action a) { yield return new WaitForSecondsRealtime(s); a(); }
 #else
         void StartConsentAndSdk() { sdkStarted = true; RewardedReady = true; Emit("sdk_stub_initialized"); }
-        public void ShowPrivacyOptions() => Emit("privacy_stub");
+        public void ShowPrivacyOptions(System.Action none) { Emit("privacy_stub"); none?.Invoke(); }
         public void WarmRewarded(string reason) => Emit("rewarded_warm " + reason + " (stub)");
         public void WarmInterstitialIfSoon() { if (Rules.InterstitialSoon()) Emit("interstitial_warm (stub)"); }
         public bool ShowRewarded(string placement, System.Action onReward, System.Action onDone = null) { Emit("rewarded_show " + placement + " (stub)"); Rules.OnRewardedShown(); shownDone = onDone; closed = false; onReward?.Invoke(); earned = true; closed = true; Settle(); return true; }

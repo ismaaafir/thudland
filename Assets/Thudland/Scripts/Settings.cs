@@ -53,7 +53,7 @@ namespace Vibeskill.Thudland
             Row(Vibration ? "VIBRATION: ON" : "VIBRATION: OFF", UiKit.Teal, () => { Vibration = !Vibration; vibeLabel.text = Vibration ? "VIBRATION: ON" : "VIBRATION: OFF"; Haptics.Tap(false); });
             vibeLabel = ct.GetChild(ct.childCount - 1).GetComponentInChildren<Text>();
             if (!Services.Child)
-                Row("PRIVACY OPTIONS", UiKit.Hex("#FFFFFF"), () => { if (Ads.I != null) Ads.I.ShowPrivacyOptions(); }, 34);
+                Row("PRIVACY OPTIONS", UiKit.Hex("#FFFFFF"), () => { System.Action none = () => { if (layer != null) Object.Destroy(layer); toast?.Invoke("No ad choices to set here"); }; if (Ads.I != null) Ads.I.ShowPrivacyOptions(none); else none(); }, 34);
             Row("PRIVACY POLICY", UiKit.Hex("#FFFFFF"), () => Application.OpenURL(PrivacyUrl), 34);
             Row("CLOSE", UiKit.Orange, () => Object.Destroy(layer));
             UiKit.Label(ct, "Thudland v" + Application.version + "  ·  ★ " + Goals.Stars, UiKit.Ui, 28, UiKit.Navy, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(760, 50));
