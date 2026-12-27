@@ -1,0 +1,60 @@
+12-27 12:49:00.827  1449  3242 I ChmraDebugLogger: [79] SYNC_ERROR, java.util.concurrent.ExecutionException: rey: 29504: Network error
+12-27 12:51:56.963  2160  2352 W ClientSyncSubCtrl: Failed to get ZeroStatResponse from AssistantClientSyncWorker with error java.util.concurrent.TimeoutException
+12-27 12:48:57.642  4012  4065 W ConnectionTracker: Exception thrown while unbinding
+12-27 12:49:05.547  5305  5348 W ConnectionTracker: java.lang.IllegalArgumentException: Service not registered: lbw@85d9f0a
+12-27 12:48:57.642  4012  4065 W ConnectionTracker: java.lang.IllegalArgumentException: Service not registered: lbw@c500d3d
+12-27 12:49:04.580  5131  5189 W ConnectionTracker: java.lang.IllegalArgumentException: Service not registered: lm@7eda041
+12-27 12:49:00.952  4770  4860 W ConnectionTracker: java.lang.IllegalArgumentException: Service not registered: tel@1f5c8ed
+12-27 12:48:54.124  1037  1348 E ConnectivityPacketTracker.wlan0: android.system.ErrnoException: read failed: ENETDOWN (Network is down)
+12-27 12:48:50.334  1212  1485 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 12:48:59.499  2160  2448 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-27 12:48:54.147  1037  1348 E DhcpClient: android.system.ErrnoException: read failed: ENETDOWN (Network is down)
+12-27 12:48:55.109  4571  4571 W GH.CarClientManager: java.lang.RuntimeException: Current stack
+12-27 12:48:54.221  4012  4277 W GoogleTagManager: Exception sending hit: ConnectException
+12-27 12:48:52.409  3392  3392 W GrowthKit: java.lang.NullPointerException: Unable to get GrowthKit Component from host app: com.google.android.calendar
+12-27 12:48:51.207  1668  1668 W InputMethodEntryManager: java.util.concurrent.CancellationException: Task was cancelled.
+12-27 12:48:50.445  1449  3635 W MDM     : 	at android.os.Parcel.createException(Parcel.java:2357)
+12-27 12:48:50.445  1449  3635 W MDM     : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:2373)
+12-27 12:48:50.445  1449  3635 W MDM     : 	at android.os.Parcel.readException(Parcel.java:2282)
+12-27 12:48:50.445  1449  3635 W MDM     : 	at android.os.Parcel.readException(Parcel.java:2340)
+12-27 12:48:50.445  1449  3635 W MDM     : Caused by: android.os.RemoteException: Remote stack trace:
+12-27 12:48:50.445  1449  3635 W MDM     : Caused by: java.lang.SecurityException: Neither user 10122 nor current process has android.permission.MANAGE_DEVICE_ADMINS.
+12-27 12:48:50.445  1449  3635 W MDM     : java.lang.reflect.InvocationTargetException
+12-27 12:48:56.048  1765  3387 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+12-27 12:48:56.050  1765  3387 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+12-27 12:48:52.988   968  1010 D ModelWriter: java.lang.Exception
+12-27 12:48:58.786  1765  1815 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/hotword.data: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/hotw
+12-27 12:48:56.054  1765  3114 W ModernMediaScanner: Failed to visit /oem/media: java.nio.file.NoSuchFileException: /oem/media
+12-27 12:48:56.053  1765  3114 W ModernMediaScanner: Failed to visit /system/media: java.nio.file.NoSuchFileException: /system/media
+12-27 12:48:50.562  1765  3114 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-27 12:48:56.176  1212  2408 E NearbyDiscovery: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 12:48:52.409  3392  3392 W Notifications: java.lang.IllegalStateException: Unable to get ChimeComponent from host app. Did you mean for your application to extend GeneratedComponentManager or HasComponent or to use
+12-27 12:50:59.995  2160  2370 W OpaSSRequestSender: Failed to get ZeroStateResponse from AssistantClientSyncWorker with error java.util.concurrent.TimeoutException
+12-27 12:48:50.435  3582  3812 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@2e5d14e
+12-27 12:48:50.434  3582  3812 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@5ade552
+12-27 12:48:50.434  3582  3812 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@86982d9
+12-27 12:48:50.435  3582  3812 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@8ba6a50
+12-27 12:48:50.434  3582  3812 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@8fff3e4
+12-27 12:48:50.434  3582  3812 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@9b3209b
+12-27 12:48:50.434  3582  3812 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@a4b0976
+12-27 12:48:50.435  3582  3812 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@bd64702
+12-27 12:48:50.434  3582  3812 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@c667395
+12-27 12:48:50.434  3582  3812 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@f2b4b7f
+12-27 12:48:59.956  2160  2406 D StrictMode: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:139)
+12-27 12:48:59.956  2160  2406 D StrictMode: 	at android.os.Parcel.readExceptionCode(Parcel.java:2318)
+12-27 12:51:27.994  6486  6517 E TTS.VoiceDataDownloader: java.util.concurrent.CancellationException: Task was cancelled.
+12-27 12:51:05.166  1668  1668 E Utils   : 	at android.os.Parcel.createException(Parcel.java:2357)
+12-27 12:51:05.166  1668  1668 E Utils   : 	at android.os.Parcel.createExceptionOrNull(Parcel.java:2373)
+12-27 12:51:05.166  1668  1668 E Utils   : 	at android.os.Parcel.readException(Parcel.java:2282)
+12-27 12:51:05.166  1668  1668 E Utils   : 	at android.os.Parcel.readException(Parcel.java:2340)
+12-27 12:51:05.166  1668  1668 E Utils   : Caused by: android.os.RemoteException: Remote stack trace:
+12-27 12:51:05.166  1668  1668 E Utils   : java.lang.SecurityException: Failed to find provider com.bitstrips.imoji.provider for user 0; expected to find a valid ContentProvider for this authority
+12-27 12:48:55.157  1212  4303 W anjv    : java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-27 12:48:51.084  1212  2838 E bqkh    : RuntimeException while executing runnable bqkt{jax@9c5ee3} with executor MoreExecutors.directExecutor()
+12-27 12:48:51.084  1212  2838 E bqkh    : java.lang.NullPointerException: Attempt to get length of null array
+12-27 12:49:52.842  2160  5634 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@4557827} with executor MoreExecutors.directExecutor()
+12-27 12:49:52.843  2160  5634 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@6b9bf72} with executor MoreExecutors.directExecutor()
+12-27 12:49:52.840  2160  5634 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@a28203c} with executor MoreExecutors.directExecutor()
+12-27 12:49:52.841  2160  5634 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@c072541} with executor MoreExecutors.directExecutor()
+12-27 12:49:52.840  2160  5634 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
+12-27 12:51:00.180  2160  3170 W sb.r.GsaCSCon: java.util.concurrent.ExecutionException: com.google.android.apps.gsa.shared.o.d: Error code: 262211
