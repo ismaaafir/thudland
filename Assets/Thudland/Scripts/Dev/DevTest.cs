@@ -643,11 +643,11 @@ namespace Vibeskill.Thudland
             }
 
             // 0. the core of the game: a finger grabs his hand, swings him and lets go into a tower
-            yield return FaceScene("toy_park", wide ? 2.5f : 4.1f, 5f, 10f);
+            yield return FaceScene("toy_park", wide ? 3.5f : 4.1f, 5f, 10f);
             hp = HeroPos; hp.y = 0;
             for (int y = 0; y < 5; y++) for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) Put((x + y + z) % 3 == 0 ? "crate" : "foam_block", hp + CamRight * (2.5f + x * 0.7f) + CamFwd * (z - 0.4f) * 0.7f + Vector3.up * (0.35f + y * 0.68f), CamFwd);
             Targets.Hero.Release(Vector3.zero);
-            Focus(hp + CamRight * (wide ? 0.6f : 0.35f) + Vector3.up * (wide ? 1.35f : 1.6f)); var fc0 = focusT.position;
+            Focus(hp + CamRight * (wide ? 0.6f : 0.35f) + Vector3.up * (wide ? 1.2f : 1.6f)); var fc0 = focusT.position;
             yield return new WaitForSeconds(0.9f);
             {
                 Vector3 h0 = Part("LowerArm", "L"); if (Vector3.Dot(h0 - HeroPos, CamRight) < Vector3.Dot(Part("LowerArm", "R") - HeroPos, CamRight)) h0 = Part("LowerArm", "R");
