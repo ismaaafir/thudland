@@ -632,6 +632,7 @@ namespace Vibeskill.Thudland
             Time.captureFramerate = 30; Random.InitState(5);
 
             if (File.Exists(Path.Combine(BridgeDir, "getup_only.txt")) && File.ReadAllText(Path.Combine(BridgeDir, "getup_only.txt")).Trim() == "1") goto getup;
+            if (File.Exists(Path.Combine(BridgeDir, "getup_only.txt")) && File.ReadAllText(Path.Combine(BridgeDir, "getup_only.txt")).Trim() == "ui") goto phone;
             // close-up: the ring takes his hand
             yield return FaceScene("toy_park", wide ? 1.35f : 2.4f, 3f, 10f);
             hp = HeroPos; hp.y = 0; Targets.Hero.Release(Vector3.zero); Focus(hp + Vector3.up * (wide ? 1.12f : 1.2f));
@@ -803,6 +804,8 @@ namespace Vibeskill.Thudland
             yield return Clip("11_goal", 2.0f, f => { if (f == 8) { FlyTo(tpT + Vector3.up * 1.2f, 0.55f, -1.4f); GrabFx.Trail(Targets.Hero.pelvis, 0.9f); } });
             capUi = false; SetUi(false); Goals.Instance.Stop(false); PlayerPrefs.SetInt("stars", 0);
 
+            phone:
+            yield return null; var goalCard = GameObject.Find("GoalCard"); if (goalCard != null) Destroy(goalCard);   // the goal shot leaves its card open
             foreach (var sc in FindObjectsByType<UnityEngine.UI.CanvasScaler>(FindObjectsSortMode.None)) sc.matchWidthOrHeight = wide ? 1f : 0f;
             // 9. the real screen: pick a toy from the tray, tap it
             yield return FaceScene("toy_park", wide ? 4.4f : d0 * k, wide ? 8f : p0, 0f);
