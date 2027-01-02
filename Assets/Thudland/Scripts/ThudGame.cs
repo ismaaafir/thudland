@@ -171,7 +171,7 @@ namespace Vibeskill.Thudland
             if (!TryGetComponent(out goals)) goals = gameObject.AddComponent<Goals>();
             goals.canvas = uiRoot; goals.toast = Toast;
             if (!TryGetComponent(out night)) night = gameObject.AddComponent<NightForest>();
-            night.canvas = uiRoot; night.toast = Toast; night.rig = rig; night.resetHero = ResetHero; night.ended = free => { SkyButtons(); if (free && waiting.Count > 0) { var ids = waiting.ToArray(); waiting.Clear(); OnUnlocked(ids[ids.Length - 1]); } };
+            night.canvas = uiRoot; night.toast = Toast; night.rig = rig; night.resetHero = ResetHero; night.skyChanged = SkyButtons; night.ended = free => { SkyButtons(); if (free && waiting.Count > 0) { var ids = waiting.ToArray(); waiting.Clear(); OnUnlocked(ids[ids.Length - 1]); } };
             Progress.OnUnlocked = OnUnlocked;
             boostButton = Hud(1, 3, "boost", "BOOST", UiKit.Yellow, () => Boosts.Show(uiRoot, Toast));
             firstVideoAt = Time.time + 40f;      // the first video is asked for after 40 s, or when an offer opens

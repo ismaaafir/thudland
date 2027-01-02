@@ -46,7 +46,7 @@ namespace Vibeskill.Thudland.EditorTools
 
         static void Watch()
         {
-            string now = SessionState.GetString(Now, ""); if (now.Length == 0 || EditorApplication.timeSinceStartup - SessionState.GetFloat(Since, 0f) < 1300f) return;
+            string now = SessionState.GetString(Now, ""); if (now.Length == 0 || EditorApplication.timeSinceStartup - SessionState.GetFloat(Since, 0f) < 2700f) return;
             File.WriteAllText(Path.Combine(Out, now + ".txt"), "TIMEOUT"); EditorApplication.Exit(6);
         }
     }

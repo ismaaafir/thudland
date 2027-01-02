@@ -57,7 +57,10 @@ namespace Vibeskill.Thudland
         /// <summary>Puts a word on a button in the right font and lets it shrink to fit.</summary>
         public static Button Fit(Button b, int min = 22)
         {
-            var t = b.GetComponentInChildren<Text>(); if (t.font == UiKit.Display) t.font = Display; else t.font = Ui; Shrink(t, min); return b;
+            var t = b.GetComponentInChildren<Text>(); if (t.font == UiKit.Display) t.font = Display; else t.font = Ui; if (Lang == 5) t.fontSize = Mathf.RoundToInt(t.fontSize * 1.25f);      // the Thai letters are drawn smaller
+            var icon = b.transform.Find("Face/Icon") as RectTransform;
+            if (icon != null && icon.anchorMin.x == 0.5f) { float w = Mathf.Min(t.preferredWidth, ((RectTransform)b.transform).sizeDelta.x - icon.sizeDelta.x - 60f); icon.anchoredPosition = new Vector2(-w * 0.5f - 6f, icon.anchoredPosition.y); }      // the picture was placed for the other font
+            Shrink(t, min); return b;
         }
         public static Text Shrink(Text t, int min = 22) { t.resizeTextForBestFit = true; t.resizeTextMinSize = min; t.resizeTextMaxSize = t.fontSize; t.verticalOverflow = VerticalWrapMode.Truncate; return t; }
     }

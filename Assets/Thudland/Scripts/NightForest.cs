@@ -18,7 +18,7 @@ namespace Vibeskill.Thudland
         public const string Map = "night_forest"; public const int MaxHits = 5;
 
         // wired by ThudGame
-        public Transform canvas; public System.Action<string> toast; public System.Action resetHero; public CameraRig rig; public System.Action<bool> ended;
+        public Transform canvas; public System.Action<string> toast; public System.Action resetHero; public CameraRig rig; public System.Action<bool> ended; public System.Action skyChanged;
 
         public static int Best { get => PlayerPrefs.GetInt("night_best", 0); private set { PlayerPrefs.SetInt("night_best", value); PlayerPrefs.Save(); } }
         public int Night { get; private set; } = 1;
@@ -33,9 +33,9 @@ namespace Vibeskill.Thudland
         public static Plan For(int n) => new Plan
         {
             length = n == 1 ? 120f : n == 2 ? 135f : 150f,
-            every = Mathf.Max(4.5f, 10.5f - 0.8f * n), most = Mathf.Min(2 + n / 2, 5), hits = n <= 2 ? 2 : n <= 5 ? 3 : 4,
-            pace = Mathf.Min(0.84f + 0.06f * n, 1.5f), drain = Mathf.Min(0.0078f + 0.0007f * n, 0.016f), huff = Mathf.Min(0.034f + 0.004f * n, 0.07f),
-            logs = Mathf.Max(3, 7 - n / 2), logEvery = Mathf.Min(9f + n, 20f),
+            every = Mathf.Max(5f, 11f - 0.6f * n), most = Mathf.Min(2 + n / 3, 5), hits = n <= 3 ? 2 : n <= 7 ? 3 : 4,
+            pace = Mathf.Min(0.84f + 0.05f * n, 1.4f), drain = Mathf.Min(0.0066f + 0.0007f * n, 0.0145f), huff = Mathf.Min(0.022f + 0.004f * n, 0.058f),
+            logs = Mathf.Max(3, 7 - n / 3), logEvery = Mathf.Min(8.5f + 0.8f * n, 17f),
         };
 
         Coroutine run; bool paused, over, continued; GameObject hud, card; RectTransform sunBar; Text clockText, hintText; readonly List<Image> hearts = new List<Image>(); RectTransform heartRow; Image edge; RectTransform arrow;
@@ -64,7 +64,7 @@ namespace Vibeskill.Thudland
             if (Disaster.Current != null) Disaster.Current.Stop(false);
             foreach (var s in Grumpstump.All.ToArray()) if (s != null) s.GetComponent<Item>()?.Despawn();
             foreach (var it in Item.All.ToArray()) if (it != null && it.id == "log") it.Despawn();
-            if (MapManager.Instance.TimeOfDay != "night") MapManager.Instance.SetTime("night");
+            if (MapManager.Instance.TimeOfDay != "night") MapManager.Instance.SetTime("night"); skyChanged?.Invoke();
             resetHero?.Invoke(); var fire = Campfire.Current; fire.Set(bigFire ? 1f : night == 1 ? 0.5f : 0.66f); fire.drain = p.drain; fire.OnOut = () => toast?.Invoke(Words.T("fire_out"));
             fire.OnLog = () => burnt = true;
             Grumpstump.OnBonk = Bonked; Grumpstump.OnHurt = s => { hurtOne = true; Progress.AddXp(3f); };
