@@ -1,0 +1,25 @@
+tablet-10in: sdk_gphone64_x86_64, Android 15, 500x800, MemTotal:        4013928 kB
+15 s: process 3564, 01-02 16:46:07.343   578   604 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s212ms|01-02 16:46:11.228  3564  3599 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+30 s: process 3564, 01-02 16:46:07.343   578   604 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s212ms|01-02 16:46:11.228  3564  3599 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+45 s: process 3564, 01-02 16:46:07.343   578   604 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s212ms|01-02 16:46:11.228  3564  3599 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+60 s: process 3564, 01-02 16:46:07.343   578   604 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s212ms|01-02 16:46:11.228  3564  3599 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+75 s: process 3564, 01-02 16:46:07.343   578   604 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s212ms|01-02 16:46:11.228  3564  3599 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+90 s: process 3564, 01-02 16:46:07.343   578   604 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity for user 0: +1s212ms|01-02 16:46:11.228  3564  3599 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+process 3564, start of play 16:48:08
+minute 2: process 3564, 260 MB, 4.809 fps, crashes 0, not responding 0, exceptions 0
+minute 4: process 3564, 270 MB, 4.701 fps, crashes 0, not responding 0, exceptions 0
+minute 6: process 3564, 271 MB, 4.930 fps, crashes 0, not responding 0, exceptions 0
+minute 8: process 3564, 272 MB, 4.181 fps, crashes 0, not responding 0, exceptions 0
+minute 10: process 3564, 279 MB, 4.761 fps, crashes 0, not responding 0, exceptions 0
+minute 12: process 3564, 279 MB, 4.434 fps, crashes 0, not responding 0, exceptions 0
+minute 14: process 3564, 280 MB, 3.837 fps, crashes 0, not responding 0, exceptions 0
+minute 16: process 3564, 281 MB, 3.234 fps, crashes 0, not responding 0, exceptions 0
+minute 18: process 3564, 282 MB, 4.023 fps, crashes 0, not responding 0, exceptions 0
+minute 20: process 3564, 289 MB, 4.672 fps, crashes 0, not responding 0, exceptions 0
+minute 22: process 3564, 288 MB, 4.677 fps, crashes 0, not responding 0, exceptions 0
+minute 24: process 3564, 289 MB, 4.657 fps, crashes 0, not responding 0, exceptions 0
+minute 26: process 3564, 289 MB, 4.768 fps, crashes 0, not responding 0, exceptions 0
+minute 28: process 3564, 291 MB, 4.454 fps, crashes 0, not responding 0, exceptions 0
+minute 30: process 3564, 290 MB, 5.222 fps, crashes 0, not responding 0, exceptions 0
+end: process 3564 (same as at the start: yes), 
+x86_64,arm64-v8a

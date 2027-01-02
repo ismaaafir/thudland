@@ -1,0 +1,60 @@
+01-02 16:46:06.135  1273  1804 W HeterodyneSyncer: Caused by: m.mg: Exception in CronetUrlRequest: net::ERR_INTERNET_DISCONNECTED, ErrorCode=2, InternalErrorCode=-106, Retryable=false
+01-02 16:46:04.374  1874  2716 W HttpGrpcBindableService: java.net.SocketException: Software caused connection abort
+01-02 16:46:10.055  1518  1582 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+01-02 16:46:10.056  1518  1582 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+01-02 16:46:09.032  1518  1956 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+01-02 16:46:03.416  1273  1873 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same rest
+01-02 16:46:02.688  1240  1301 W PackageManager: android.content.res.Resources$NotFoundException: String resource ID #0x7f130786
+01-02 16:46:08.003  1519  2161 W PeoplePU: 	at android.os.Parcel.createException(Parcel.java:3226)
+01-02 16:46:08.003  1519  2161 W PeoplePU: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3246)
+01-02 16:46:08.003  1519  2161 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3151)
+01-02 16:46:08.003  1519  2161 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3209)
+01-02 16:46:08.003  1519  2161 W PeoplePU: Caused by: android.os.RemoteException: Remote stack trace:
+01-02 16:46:08.003  1519  2161 W PeoplePU: android.content.pm.PackageManager$NameNotFoundException: ComponentInfo{com.google.android.gms/com.google.android.gms.people.sync.focus.ContactsSyncAdapterService}
+01-02 16:46:08.003  1519  2161 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterService
+01-02 16:46:08.009  1519  2161 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+01-02 16:46:07.969  1519  3545 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+01-02 16:46:06.984   578  1635 E RecoverySnapshotStorage: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-02 16:46:06.984   578  1635 E RecoverySnapshotStorage: java.io.FileNotFoundException: /data/system/recoverablekeystore/snapshots/10143.xml: open failed: ENOENT (No such file or directory)
+01-02 16:46:04.407  1497  2687 E SP.AiAi : java.io.IOException: zkd: UNKNOWN
+01-02 16:47:09.003  3848  3857 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+01-02 16:47:08.987  3848  3857 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+01-02 16:47:09.020  3848  3857 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController.<init> [class android.content.Context, class j
+01-02 16:47:08.637  3848  3857 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:3848_2,5,main] that has not called Looper.prepare()
+01-02 16:47:08.637  3848  3857 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+01-02 16:47:08.637  3848  3857 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.accessibility.VibrationMainSwitchPreferenceController
+01-02 16:47:09.003  3848  3857 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+01-02 16:47:09.048  3848  3857 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.credentials.CredentialManagerPreferenceController
+01-02 16:47:08.987  3848  3857 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+01-02 16:47:09.020  3848  3857 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController
+01-02 16:47:09.107  3848  3857 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.google.android.settings.accessibility.AdaptiveVibrationTogglePreferenceController
+01-02 16:47:09.139  3437  3465 E SliceIndexUpdateTask: java.lang.UnsupportedOperationException
+01-02 16:47:08.381  3437  3465 E SliceManager: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+01-02 16:46:05.364  1136  1136 W Telephony: registerImsRegistrationCallback: registration failed, no ImsService available. Exception: code: 1
+01-02 16:46:05.121  1136  1136 W Telephony: registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: code: 1
+01-02 16:47:44.047  3564  3599 I Unity   : [Thudland] ad consent_form_error No available form can be built.
+01-02 16:47:44.048  3564  3599 I Unity   : [Thudland] ad consent_no_ads
+01-02 16:47:43.628  3564  3599 I Unity   : [Thudland] ad consent_update_error Error making request.
+01-02 16:51:45.367  3564  3599 I Unity   : [Thudland] ad interstitial_not_ready map_change
+01-02 16:51:35.296  3564  3599 I Unity   : [Thudland] ad interstitial_not_ready night_over
+01-02 16:48:58.677  3564  3599 I Unity   : [Thudland] ad interstitial_skip session_75s
+01-02 16:49:07.644  3564  3599 I Unity   : [Thudland] ad interstitial_skip session_84s
+01-02 16:51:35.295  3564  3599 I Unity   : [Thudland] ad rewarded_unavailable night_continue
+01-02 16:47:43.235  3564  3599 I Unity   : [Thudland] ad using_real_units
+01-02 16:51:28.795  3564  3599 I Unity   : [Thudland] night 1 lost at 38 s
+01-02 16:47:53.200  3564  3599 I Unity   : [Thudland] night 1 starts
+01-02 16:47:52.524  3564  3599 I Unity   : [Thudland] quality level fixed at 4
+01-02 16:46:11.228  3564  3599 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps
+01-02 17:06:35.889  3564  3599 I Unity   : [Thudland] unlock balloon_slingshot
+01-02 17:10:16.270  3564  3599 I Unity   : [Thudland] unlock beach_town
+01-02 16:51:54.271  3564  3599 I Unity   : [Thudland] unlock bull
+01-02 16:59:58.880  3564  3599 I Unity   : [Thudland] unlock confetti_cannon
+01-02 16:55:57.231  3564  3599 I Unity   : [Thudland] unlock farm
+01-02 17:02:34.482  3564  3599 I Unity   : [Thudland] unlock meteor_rain
+01-02 17:03:54.761  3564  3599 I Unity   : [Thudland] unlock monster_truck
+01-02 17:13:11.822  3564  3599 I Unity   : [Thudland] unlock ostrich
+01-02 16:48:52.938  3564  3599 I Unity   : [Thudland] unlock spring_glove
+01-02 16:46:06.425  1273  1804 E czvx    : Caused by: java.io.IOException: request causes GmsNetworkException without UrlResponseInfo at execution
+01-02 16:46:06.425  1273  1804 E czvx    : Caused by: m.mg: Exception in CronetUrlRequest: net::ERR_INTERNET_DISCONNECTED, ErrorCode=2, InternalErrorCode=-106, Retryable=false
+01-02 16:46:05.576  1519  1988 E gclu    : java.lang.RuntimeException: ManagedChannel allocation site
+01-02 16:47:54.402  1627  1809 W io.grpc.a.d: java.lang.NoSuchMethodException: com.google.i.a.l.getScopes []
