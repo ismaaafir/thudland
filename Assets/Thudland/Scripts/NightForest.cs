@@ -147,7 +147,7 @@ namespace Vibeskill.Thudland
         {
             for (int i = 0; i < 14; i++)
             {
-                float a = Clock < 8f && Night == 1 && i < 4 ? rig.yaw + Random.Range(-22f, 22f) : lastAngle + Random.Range(70f, 290f); Vector3 at = At(a, Random.Range(11.5f, 13.5f));
+                float a = Clock < 8f && Night == 1 && i < 4 ? rig.yaw + Random.Range(-22f, 22f) : lastAngle + Random.Range(70f, 290f); Vector3 at = Targets.Clamp(At(a, Random.Range(10.8f, 12.2f)));
                 if (Physics.CheckSphere(at + Vector3.up * 0.85f, 0.55f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
                 var it = Item.Spawn("grumpstump", at + Vector3.up * 0.1f, Quaternion.LookRotation(Campfire.Current.transform.position - at)); if (it == null) return null;
                 it.saved = false; it.stays = true; lastAngle = a; var s = it.GetComponent<Grumpstump>(); s.night = true; s.hits = p.hits; s.pace = p.pace * Random.Range(0.92f, 1.08f); s.huff = p.huff; s.holdTime = Mathf.Max(1.5f, 2.7f - 0.1f * Night);

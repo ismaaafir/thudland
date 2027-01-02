@@ -13,7 +13,8 @@ namespace Vibeskill.Thudland.EditorTools
     {
         const string Root = "Assets/Thudland", Scenery = Root + "/Art/Scenery", Ground = Root + "/Art/Ground",
                      MapsDir = Root + "/Resources/Maps", ThumbDir = Root + "/Resources/MapThumbs", MatDir = Root + "/Materials/Ground";
-        const float Half = 17f;
+        const float Half = 17f, Clearing = 13f;      // the forest is a smaller place
+        static float wall = Half;
         static readonly System.Text.StringBuilder Log = new System.Text.StringBuilder();
 
         public static string Build()
@@ -211,11 +212,11 @@ namespace Vibeskill.Thudland.EditorTools
             var b = new GameObject("PlayBounds").transform; b.SetParent(root, false);
             void W(string n, Vector3 c, Vector3 s) { var w = new GameObject(n, typeof(BoxCollider)) { layer = 2 }; w.transform.SetParent(b, false); w.transform.localPosition = c; w.GetComponent<BoxCollider>().size = s; }
             const float T = 8f;      // thick: nothing thrown hard can step through in one physics tick
-            float L = Half * 2 + 2f * T, H = height + 2f * T, y = height / 2;
-            W("BoundL", new Vector3(-Half - T / 2, y, 0), new Vector3(T, H, L));
-            W("BoundR", new Vector3(Half + T / 2, y, 0), new Vector3(T, H, L));
-            W("BoundF", new Vector3(0, y, -Half - T / 2), new Vector3(L, H, T));
-            W("BoundB", new Vector3(0, y, Half + T / 2), new Vector3(L, H, T));
+            float L = wall * 2 + 2f * T, H = height + 2f * T, y = height / 2;
+            W("BoundL", new Vector3(-wall - T / 2, y, 0), new Vector3(T, H, L));
+            W("BoundR", new Vector3(wall + T / 2, y, 0), new Vector3(T, H, L));
+            W("BoundF", new Vector3(0, y, -wall - T / 2), new Vector3(L, H, T));
+            W("BoundB", new Vector3(0, y, wall + T / 2), new Vector3(L, H, T));
             W("Ceiling", new Vector3(0, height + T / 2, 0), new Vector3(L, T, L));
         }
 
@@ -234,13 +235,13 @@ namespace Vibeskill.Thudland.EditorTools
 
         static MapInfo Begin(string id, string title, int s)
         {
-            seed = s;
+            seed = s; wall = id == "night_forest" ? Clearing : Half;
             var go = new GameObject("Map_" + id);
             root = go.transform;
             var info = go.AddComponent<MapInfo>(); info.id = id; info.title = title;
             var sp = new GameObject("Spawn").transform; sp.SetParent(root, false); sp.localPosition = new Vector3(0, 0.02f, 0);
             info.spawn = sp;
-            info.areaSize = new Vector3(Half * 2 - 1f, 28f, Half * 2 - 1f);
+            info.areaSize = new Vector3(wall * 2 - 1f, 28f, wall * 2 - 1f);
             return info;
         }
 
@@ -331,16 +332,17 @@ namespace Vibeskill.Thudland.EditorTools
                     Lamp(-9.4f, 9.4f); Lamp(10.2f, 10.2f);
                     for (int i = 0; i < 9; i++) Place(i % 3 == 0 ? "sc_flowers" : "sc_grass", R(4f, 10f) * (i % 2 == 0 ? 1f : -1f), R(2f, 10f), R(0, 360), R(0.8f, 1.2f), false);
                     // the wall of trees: dark pines with gaps through which the Grumpstumps come
-                    for (int i = 0; i < 26; i++)
+                    // they stand just outside the play walls, which are closer here: nobody is ever lost behind a tree; the camera side stays open
+                    for (int i = 0; i < 34; i++)
                     {
-                        float a = i / 26f * 360f + R(-4f, 4f), r = 14.6f + R(-0.6f, 1.6f); if (a > 145f && a < 215f) r += 1.2f;
-                        float px = Mathf.Sin(a * Mathf.Deg2Rad) * r, pz = Mathf.Cos(a * Mathf.Deg2Rad) * r; bool big = i % 5 == 2 && !(a > 130f && a < 230f);
+                        float t = i / 34f * 4f; int side = (int)t; float u = (t - side) * 2f - 1f, o = Clearing + 1.9f + R(0f, 1.3f), along = u * (Clearing + 1.5f) + R(-0.5f, 0.5f);
+                        float px = side == 0 ? along : side == 1 ? o : side == 2 ? -along : -o, pz = side == 0 ? o : side == 1 ? -along : side == 2 ? -o - 8f : along; bool big = i % 6 == 2 && side != 2;
                         var tree = Place(big ? "sc_tree_oak" : i % 2 == 0 ? "sc_pine_snow_a" : "sc_pine_snow_b", px, pz, R(0, 360), R(0.95f, 1.35f)); Recolor(tree, big ? dusky : pine);
-                        Place(i % 4 == 0 ? "sc_rock_small" : "sc_grass", px * 0.9f + R(-1.4f, 1.4f), pz * 0.9f + R(-1.4f, 1.4f), R(0, 360), i % 4 == 0 ? R(0.7f, 1.1f) : R(1.3f, 1.9f), false);
+                        if (i % 2 == 1 && side != 2) Place(i % 4 == 1 ? "sc_rock_small" : "sc_grass", px * 0.86f + R(-0.9f, 0.9f), pz * 0.86f + R(-0.9f, 0.9f), R(0, 360), i % 4 == 1 ? R(0.7f, 1.1f) : R(1.3f, 1.9f), false);
                     }
                     for (int k = 0; k < 2; k++) for (int i = 0; i < 30; i++)
                     {
-                        float a = (i + k * 0.5f) / 30f * 360f + R(-4f, 4f), r = 20.5f + k * 5f + R(-1.4f, 1.4f); float px = Mathf.Sin(a * Mathf.Deg2Rad) * r, pz = Mathf.Cos(a * Mathf.Deg2Rad) * r; if (pz < -10f) pz -= 8f;
+                        float a = (i + k * 0.5f) / 30f * 360f + R(-4f, 4f), r = 21.5f + k * 5f + R(-1.4f, 1.4f); float px = Mathf.Sin(a * Mathf.Deg2Rad) * r, pz = Mathf.Cos(a * Mathf.Deg2Rad) * r; if (pz < -10f) pz -= 8f;
                         Recolor(Place(i % 2 == 0 ? "sc_pine_snow_a" : "sc_pine_snow_b", px, pz, R(0, 360), R(1.2f, 1.75f), false), pine);
                     }
                     Hills("K_hilln", "K_hillnf", 7);

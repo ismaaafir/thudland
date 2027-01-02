@@ -121,7 +121,7 @@ namespace Vibeskill.Thudland
             UiKit.Picture(t, UiKit.Icon("wordmark"), new Vector2(0.5f, 1), new Vector2(0, -240), new Vector2(980, 143));
             UiKit.Label(t, "RAGDOLL SANDBOX 3D", UiKit.UiBlack, 60, UiKit.Cream, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -376), new Vector2(1000, 90), outline: 4f);
             UiKit.Button(t, "PLAY", UiKit.Yellow, new Vector2(0.5f, 0), new Vector2(0, 320), new Vector2(560, 190), StartSandbox, 84);
-            NightButton(UiKit.Button(t, Words.T("title"), UiKit.Hex("#3A4E73"), new Vector2(0.5f, 0), new Vector2(0, 520), new Vector2(620, 148), StartNight, 52), 112f);
+            NightButton(UiKit.Button(t, Words.T("title"), UiKit.Hex("#3A4E73"), new Vector2(0.5f, 0), new Vector2(0, 520), new Vector2(660, 148), StartNight, 46), 112f);
             UiKit.IconButton(t, "skins", "SKINS", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 0), new Vector2(-400, 318), () => { Fx.PlayUi("ui_tap"); Skins.ShowPicker(uiRoot, hero, Toast); }, 162f);
             UiKit.IconButton(t, "menu", "MENU", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 0), new Vector2(400, 318), ShowMenu, 162f);
             hero.Release(Vector3.zero); hero.Wave(3.5f);      // he stands by himself and says hello
@@ -326,7 +326,7 @@ namespace Vibeskill.Thudland
         void PlaceHeroAtSpawn()
         {
             if (spawn == null) return;
-            hero.transform.SetPositionAndRotation(SpawnPoint, spawn.rotation);
+            hero.ResetTo(restPose, SpawnPoint, spawn.rotation); hero.Freeze();      // physics and picture move together, or he would fall over when he is let go
         }
 
         /// <summary>Safety net: whatever still gets out of the map (or under it) is put back inside within half a second.</summary>

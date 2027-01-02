@@ -194,7 +194,7 @@ namespace Vibeskill.Thudland
                     nextHop = now + 0.35f; break;
                 case Mode.Pretend:
                     Arms(0f, 0f, 1.2f); moveDir = Vector3.zero;
-                    if (now > until || HeroDistance < Reach * 0.9f) { Go(Mode.Sneak, 0f); nextAct = now + Random.Range(4f, 8f); }
+                    if (now > until || (HeroDistance < Reach * 0.9f && MayBonk)) { Go(Mode.Sneak, 0f); nextAct = now + Random.Range(4f, 8f); }
                     break;
                 case Mode.Windup:
                     if (hero != null) moveDir = Flat(hero.position - body.position);
@@ -211,7 +211,7 @@ namespace Vibeskill.Thudland
                     Arms(165f + flail * 0.4f, 165f - flail * 0.4f, 1f);
                     Vector3 exit = fire != null ? outward : Flat(body.position - Targets.Area.center).normalized; moveDir = exit;
                     if (radius > 0f && fd < radius + 1f) moveDir = outward;
-                    var a = Targets.Area; if (now > until || body.position.x < a.min.x + 2.2f || body.position.x > a.max.x - 2.2f || body.position.z < a.min.z + 2.2f || body.position.z > a.max.z - 2.2f) { Leave(); return; }
+                    var a = Targets.Area; if (now > until || body.position.x < a.min.x + 1.2f || body.position.x > a.max.x - 1.2f || body.position.z < a.min.z + 1.2f || body.position.z > a.max.z - 1.2f) { Leave(); return; }
                     break;
                 default: Sneak(now, fire, hero, radius, fd, outward); break;
             }
@@ -223,7 +223,7 @@ namespace Vibeskill.Thudland
         void Sneak(float now, Campfire fire, Transform hero, float radius, float fd, Vector3 outward)
         {
             Arms(14f * Mathf.Sin(now * 4f + side), -14f * Mathf.Sin(now * 4f + side), 1f);
-            if (hero == null) { moveDir = Vector3.zero; return; }
+            if (hero == null || (CameraRig.Instance != null && CameraRig.Instance.titleMode)) { moveDir = Vector3.zero; Go(Mode.Pretend, 1f); return; }      // on the title it is just a stump
             Vector3 to = Flat(hero.position - body.position); float d = to.magnitude; bool lit = radius > 0f;
             if (lit && fd < radius + 0.15f) { moveDir = outward; Arms(118f, 118f, 1.3f); return; }                          // the light: back, arms over the eyes
             if (HeroDistance < Reach + (Targets.Hero.Seated ? 0.5f : 0f) && MayBonk && grounded && drive > 0.9f) { moveDir = to; swung = false; Go(Mode.Windup, 0.5f / Mathf.Min(pace, 1.3f)); Grumble(); return; }
