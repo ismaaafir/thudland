@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace Vibeskill.Thudland
 {
-    public sealed class DevTest : MonoBehaviour
+    public sealed partial class DevTest : MonoBehaviour
     {
         static string BridgeDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Bridge"));
         const string Key = "thud_devtest";
@@ -101,6 +101,7 @@ namespace Vibeskill.Thudland
             if (suite != "maps" && MapManager.Instance != null) { MapManager.Instance.Load("toy_park", false); yield return new WaitForSeconds(0.6f); }   // same ground every run
             Shot("00_sandbox");
             if (suite == "ui") yield return UiRun();
+            if (suite == "night" || suite == "nightlook" || suite == "nightlang" || suite == "nightbot") yield return NightSuites();
             if (suite == "all" || suite == "taps") yield return TapsRun();
             if (suite == "all" || suite == "abuse") yield return AbuseRun();
             if (suite == "all" || suite == "edge") yield return EdgeRun();
@@ -444,7 +445,7 @@ namespace Vibeskill.Thudland
         {
             string dir = Path.Combine(BridgeDir, "mapthumbs"); Directory.CreateDirectory(dir);
             SetUi(false); capUi = false; altW = 0; lockFace = "wow"; Skins.Apply(Targets.Hero, 0);
-            float[] dist = { 6.6f, 7.4f, 7.0f, 7.0f }, yaw = { 14f, 10f, 8f, -10f };
+            float[] dist = { 6.6f, 7.4f, 7.0f, 7.0f, 7.6f }, yaw = { 14f, 10f, 8f, -10f, 6f };
             for (int i = 0; i < MapManager.Ids.Length; i++)
             {
                 capW = 1024; capH = 768;
