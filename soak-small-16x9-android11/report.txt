@@ -1,0 +1,25 @@
+small-16x9-android11: sdk_gphone_x86_64, Android 11, 450x800, MemTotal:        3057296 kB
+15 s: process 4863, 01-02 16:46:12.868   525   570 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +867ms|01-02 16:46:16.822  4863  4930 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+30 s: process 4863, 01-02 16:46:12.868   525   570 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +867ms|01-02 16:46:16.822  4863  4930 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+45 s: process 4863, 01-02 16:46:12.868   525   570 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +867ms|01-02 16:46:16.822  4863  4930 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+60 s: process 4863, 01-02 16:46:12.868   525   570 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +867ms|01-02 16:46:16.822  4863  4930 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+75 s: process 4863, 01-02 16:46:12.868   525   570 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +867ms|01-02 16:46:16.822  4863  4930 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+90 s: process 4863, 01-02 16:46:12.868   525   570 I ActivityTaskManager: Displayed online.vibeskill.ragdoll.sandbox/com.unity3d.player.UnityPlayerGameActivity: +867ms|01-02 16:46:16.822  4863  4930 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps|
+process 4863, start of play 16:48:18
+minute 2: process 4863, 264 MB, 4.774 fps, crashes 0, not responding 0, exceptions 0
+minute 4: process 4863, 269 MB, 4.634 fps, crashes 0, not responding 0, exceptions 0
+minute 6: process 4863, 272 MB, 4.990 fps, crashes 0, not responding 0, exceptions 0
+minute 8: process 4863, 272 MB, 4.393 fps, crashes 0, not responding 0, exceptions 0
+minute 10: process 4863, 274 MB, 3.652 fps, crashes 0, not responding 0, exceptions 0
+minute 12: process 4863, 276 MB, 3.686 fps, crashes 0, not responding 0, exceptions 0
+minute 14: process 4863, 277 MB, 4.335 fps, crashes 0, not responding 0, exceptions 0
+minute 16: process 4863, 278 MB, 3.933 fps, crashes 0, not responding 0, exceptions 0
+minute 18: process 4863, 284 MB, 4.708 fps, crashes 0, not responding 0, exceptions 0
+minute 20: process 4863, 284 MB, 4.341 fps, crashes 0, not responding 0, exceptions 0
+minute 22: process 4863, 285 MB, 3.753 fps, crashes 0, not responding 0, exceptions 0
+minute 24: process 4863, 283 MB, 4.756 fps, crashes 0, not responding 0, exceptions 0
+minute 26: process 4863, 283 MB, 4.848 fps, crashes 0, not responding 0, exceptions 0
+minute 28: process 4863, 284 MB, 4.539 fps, crashes 0, not responding 0, exceptions 0
+minute 30: process 4863, 284 MB, 4.791 fps, crashes 0, not responding 0, exceptions 0
+end: process 4863 (same as at the start: yes), 
+x86_64,x86,arm64-v8a,armeabi-v7a,armeabi

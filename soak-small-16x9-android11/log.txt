@@ -1,0 +1,60 @@
+01-02 16:46:05.893  3318  3318 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@610925c
+01-02 16:46:05.893  3318  3318 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@b6f7330
+01-02 16:46:05.892  3318  3318 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@f48568a
+01-02 16:46:16.370  2077  2440 D StrictMode: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:139)
+01-02 16:46:16.370  2077  2440 D StrictMode: 	at android.os.Parcel.readExceptionCode(Parcel.java:2318)
+01-02 16:47:52.074  4863  4930 I Unity   : [Thudland] ad consent_form_error No available form can be built.
+01-02 16:47:52.076  4863  4930 I Unity   : [Thudland] ad consent_no_ads
+01-02 16:47:52.033  4863  4930 I Unity   : [Thudland] ad consent_update_error Error making request.
+01-02 16:52:16.339  4863  4930 I Unity   : [Thudland] ad interstitial_not_ready map_change
+01-02 17:07:39.767  4863  4930 I Unity   : [Thudland] ad interstitial_not_ready night_over
+01-02 16:48:19.776  4863  4930 I Unity   : [Thudland] ad interstitial_skip session_28s
+01-02 16:48:49.183  4863  4930 I Unity   : [Thudland] ad interstitial_skip session_58s
+01-02 17:07:39.766  4863  4930 I Unity   : [Thudland] ad rewarded_unavailable night_continue
+01-02 16:47:51.273  4863  4930 I Unity   : [Thudland] ad using_real_units
+01-02 17:07:22.426  4863  4930 I Unity   : [Thudland] night 1 lost at 48 s
+01-02 16:48:02.024  4863  4930 I Unity   : [Thudland] night 1 starts
+01-02 16:48:01.452  4863  4930 I Unity   : [Thudland] quality level fixed at 4
+01-02 16:46:16.822  4863  4930 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps
+01-02 17:12:06.375  4863  4930 I Unity   : [Thudland] unlock balloon_slingshot
+01-02 17:14:10.485  4863  4930 I Unity   : [Thudland] unlock beach_town
+01-02 16:52:22.707  4863  4930 I Unity   : [Thudland] unlock bull
+01-02 17:00:04.893  4863  4930 I Unity   : [Thudland] unlock confetti_cannon
+01-02 16:56:11.896  4863  4930 I Unity   : [Thudland] unlock farm
+01-02 17:04:42.555  4863  4930 I Unity   : [Thudland] unlock meteor_rain
+01-02 17:09:07.008  4863  4930 I Unity   : [Thudland] unlock monster_truck
+01-02 16:49:00.022  4863  4930 I Unity   : [Thudland] unlock spring_glove
+01-02 16:46:09.466  3318  3373 I WM-WorkerWrapper: java.util.concurrent.CancellationException: Task was cancelled.
+01-02 16:46:09.462  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@149d34a} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.605  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@1567d7c} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.578  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@30a5308} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.578  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@41af4c6} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.544  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@431c769} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.578  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@5ae7b20} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.605  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@5db234e} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.602  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@7c8e38} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.606  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@84a265a} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.578  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@8bdd69e} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.577  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@9a5a2fa} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.599  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@9feed95} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.577  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@aec411c} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.605  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@b66ec50} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.578  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@b7597b4} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.578  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@c419752} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.569  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@d1243d8} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.606  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@e4bf568} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.606  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@e744e26} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.605  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@e8855e4} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.479  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@f1816d} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.479  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@f38bf97} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.605  3318  3592 E ailw    : RuntimeException while executing runnable aioi{aauk@fba7902} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.479  3318  4327 E ailw    : RuntimeException while executing runnable aioi{aauk@fbfbe33} with executor MoreExecutors.directExecutor()
+01-02 16:46:09.462  3318  3592 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+01-02 16:46:09.246  1229  1512 W anih    : Caused by: javax.net.ssl.SSLException: Read error: ssl=0x71c502c46698: I/O error during system call, Software caused connection abort
+01-02 16:46:06.393  1229  3262 E bqkh    : RuntimeException while executing runnable bqkt{jax@3640976} with executor MoreExecutors.directExecutor()
+01-02 16:46:06.393  1229  3262 E bqkh    : java.lang.NullPointerException: Attempt to get length of null array
+01-02 16:47:10.918  2077  5364 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@71a1f59} with executor MoreExecutors.directExecutor()
+01-02 16:47:10.920  2077  5364 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@9f6adcc} with executor MoreExecutors.directExecutor()
+01-02 16:47:10.915  2077  5364 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@c825fd2} with executor MoreExecutors.directExecutor()
+01-02 16:47:10.912  2077  5364 E com.google.common.v.a.d: RuntimeException while executing runnable bq{com.google.android.libraries.mdi.download.i.ax@d120c34} with executor MoreExecutors.directExecutor()
+01-02 16:47:10.912  2077  5364 E com.google.common.v.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.s.b' on a null object reference
