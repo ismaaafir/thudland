@@ -141,8 +141,9 @@ namespace Vibeskill.Thudland
             Fx.PlayUi("ui_tap"); bool fresh = state == State.Title; if (fresh) StartSandbox(); if (state != State.Sandbox || NightForest.Running) return;
             if (hint != null) { Destroy(hint.gameObject); hint = null; }
             if (maps.Current == null || maps.Current.id != NightForest.Map) { if (fresh) { maps.Load(NightForest.Map); ResetHero(); SkyButtons(); } else SwitchMap(NightForest.Map); }
-            goals.Stop(false); rig.yaw = sandboxView.Item3; night.Open();
+            goals.Stop(false); rig.yaw = sandboxView.Item3; StartCoroutine(OpenNight());
         }
+        System.Collections.IEnumerator OpenNight() { yield return null; yield return null; night.Open(); }      // after the map has put out its things
 
         void StartSandbox()
         {
@@ -170,7 +171,7 @@ namespace Vibeskill.Thudland
             if (!TryGetComponent(out goals)) goals = gameObject.AddComponent<Goals>();
             goals.canvas = uiRoot; goals.toast = Toast;
             if (!TryGetComponent(out night)) night = gameObject.AddComponent<NightForest>();
-            night.canvas = uiRoot; night.toast = Toast; night.rig = rig; night.resetHero = ResetHero; night.ended = () => { SkyButtons(); if (waiting.Count > 0) { var ids = waiting.ToArray(); waiting.Clear(); OnUnlocked(ids[ids.Length - 1]); } };
+            night.canvas = uiRoot; night.toast = Toast; night.rig = rig; night.resetHero = ResetHero; night.ended = free => { SkyButtons(); if (free && waiting.Count > 0) { var ids = waiting.ToArray(); waiting.Clear(); OnUnlocked(ids[ids.Length - 1]); } };
             Progress.OnUnlocked = OnUnlocked;
             boostButton = Hud(1, 3, "boost", "BOOST", UiKit.Yellow, () => Boosts.Show(uiRoot, Toast));
             firstVideoAt = Time.time + 40f;      // the first video is asked for after 40 s, or when an offer opens

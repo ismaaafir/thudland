@@ -28,7 +28,7 @@ namespace Vibeskill.Thudland
         public static readonly Dictionary<string, string[]> Table = new Dictionary<string, string[]>
         {
             ["title"] = new[] { "NIGHT FOREST", "BOSQUE NOCTURNO", "FORÊT DE NUIT", "HUTAN MALAM", "FLORESTA NOTURNA", "ป่ายามค่ำคืน", "RỪNG ĐÊM" },
-            ["short"] = new[] { "NIGHT", "NOCHE", "NUIT", "MALAM", "NOITE", "คืนนี้", "ĐÊM" },
+            ["short"] = new[] { "FOREST", "BOSQUE", "FORÊT", "HUTAN", "FLORESTA", "ป่า", "RỪNG" },
             ["night"] = new[] { "NIGHT {0}", "NOCHE {0}", "NUIT {0}", "MALAM {0}", "NOITE {0}", "คืนที่ {0}", "ĐÊM {0}" },
             ["h_log"] = new[] { "Drag a log onto the fire", "Arrastra un tronco al fuego", "Mets une bûche dans le feu", "Seret kayu ke api", "Arraste uma tora até o fogo", "ลากท่อนไม้ไปที่กองไฟ", "Kéo khúc gỗ vào lửa" },
             ["h_throw"] = new[] { "Grab it and throw it!", "¡Agárralo y lánzalo!", "Attrape-le et lance-le !", "Pegang dan lempar!", "Pegue e arremesse!", "จับแล้วขว้างเลย!", "Tóm lấy và ném đi!" },

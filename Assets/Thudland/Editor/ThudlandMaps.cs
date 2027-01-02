@@ -324,10 +324,10 @@ namespace Vibeskill.Thudland.EditorTools
                 case "night_forest":
                     info = Begin(id, "Night Forest", 505);
                     Plane("Ground", GroundMat("ground_forest", 8f, 0.08f), Vector3.zero, new Vector2(90, 90), true);
-                    var pine = new Dictionary<string, string> { ["K_snow"] = "K_leafdk", ["K_leafdk"] = "K_leaf" };
-                    var dusky = new Dictionary<string, string> { ["K_grass"] = "K_leafdk", ["K_leaf"] = "K_leafdk" };
+                    var pine = new Dictionary<string, string> { ["K_snow"] = "K_leaf", ["K_sky"] = "K_leafdk", ["K_leaf"] = "K_leafdk", ["K_leafdk"] = "K_pinedk" };
+                    var dusky = new Dictionary<string, string> { ["K_grass"] = "K_leafdk", ["K_leaf"] = "K_leafdk", ["K_leafdk"] = "K_pinedk" };
                     // camp: tent, seats, firewood and lanterns; the middle and the camera side stay clear
-                    Place("sc_tent", -6.4f, 6.6f, 140f, 1.25f); Place("sc_log_stack", 7.2f, 7.4f, -25f, 0.9f); Place("sc_rock_large", 8.8f, 1.2f, 40f, 0.9f); Place("sc_rock_small", -8.6f, -1.6f, 10f, 1.2f); Place("sc_stump", -9.2f, 3.4f, 0f, 0.9f); Place("sc_stump", 9.4f, -4.6f, 70f, 0.8f);
+                    Swap(Place("sc_tent", -6.4f, 6.6f, 140f, 1.25f), "K_creamdk", "K_orange"); Place("sc_log_stack", 7.2f, 7.4f, -25f, 0.9f); Place("sc_rock_large", 8.8f, 1.2f, 40f, 0.9f); Place("sc_rock_small", -8.6f, -1.6f, 10f, 1.2f); Place("sc_stump", -9.2f, 3.4f, 0f, 0.9f); Place("sc_stump", 9.4f, -4.6f, 70f, 0.8f);
                     Lamp(-9.4f, 9.4f); Lamp(10.2f, 10.2f);
                     for (int i = 0; i < 9; i++) Place(i % 3 == 0 ? "sc_flowers" : "sc_grass", R(4f, 10f) * (i % 2 == 0 ? 1f : -1f), R(2f, 10f), R(0, 360), R(0.8f, 1.2f), false);
                     // the wall of trees: dark pines with gaps through which the Grumpstumps come

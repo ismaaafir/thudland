@@ -36,7 +36,7 @@ namespace Vibeskill.Thudland
 
         IEnumerator Look()
         {
-            Invoke("ShowMaps"); yield return new WaitForSeconds(0.4f); Shot("01_maps"); Invoke("Back"); yield return null;
+            report.Add($"draw toy park: {UnityEditor.UnityStats.batches} batches, {UnityEditor.UnityStats.setPassCalls} set-pass, {UnityEditor.UnityStats.triangles / 1000}k tris"); Invoke("ShowMaps"); yield return new WaitForSeconds(0.4f); Shot("01_maps"); Invoke("Back"); yield return null;
             Invoke("StartNight"); yield return new WaitForSeconds(1f); Shot("02_start"); yield return new WaitForSeconds(3f); Shot("03_first_stump"); yield return new WaitForSeconds(1.5f); Feed(); yield return new WaitForSeconds(0.35f); Shot("04_log");
             for (int i = 0; i < 7; i++) { yield return new WaitForSeconds(2f); Shot($"05_play_{i}"); }
             var near = Stumps.OrderBy(s => FromFire(s.body.position)).FirstOrDefault(); if (near != null) { float t = Time.time; while (near != null && near.State != Grumpstump.Mode.Huff && Time.time - t < 12f) yield return null; yield return new WaitForSeconds(1.2f); Shot("06_huff"); }
@@ -46,7 +46,7 @@ namespace Vibeskill.Thudland
             Campfire.Current.Set(0.12f); yield return new WaitForSeconds(1.5f); Shot("10_low"); Campfire.Current.Set(0.004f); yield return new WaitForSeconds(2f); Shot("11_out"); Feed(); yield return new WaitForSeconds(1f);
             NF.Clock = NF.Length - 0.3f; yield return new WaitForSeconds(1f); Shot("12_dawn"); yield return new WaitForSeconds(3.2f); Shot("13_won"); Tap("Button_NEXT"); yield return new WaitForSeconds(0.6f); Shot("14_night2"); Tap("Button_START"); yield return new WaitForSeconds(1f);
             NF.Stop(false); NF.Begin(7, false); NF.Clock = 30f; for (int i = 0; i < 5; i++) { NF.SpawnStump(NightForest.For(7)); yield return new WaitForSeconds(0.3f); } yield return new WaitForSeconds(7f); Shot("15_night7"); yield return new WaitForSeconds(3f); Shot("15_night7_b");
-            report.Add($"draw: {UnityEditor.UnityStats.batches} batches, {UnityEditor.UnityStats.triangles / 1000}k tris");
+            report.Add($"draw night 7: {UnityEditor.UnityStats.batches} batches, {UnityEditor.UnityStats.triangles / 1000}k tris");
             for (int i = 0; i < 5; i++) { var s = Stumps.FirstOrDefault(); if (s != null) Grumpstump.OnBonk?.Invoke(s); } yield return new WaitForSeconds(2f); Shot("16_lost"); Tap("Button_FREE"); yield return new WaitForSeconds(2f); Shot("17_free"); ShowTab(Cat.Animals); yield return new WaitForSeconds(0.3f); Shot("18_tray"); MapManager.Instance.SetTime("day"); yield return new WaitForSeconds(0.4f); Shot("19_day");
         }
 
@@ -98,14 +98,14 @@ namespace Vibeskill.Thudland
             var w = new WaitForSeconds(0.5f); var mm = MapManager.Instance; var rig = CameraRig.Instance; float d0 = rig.distance, p0 = rig.pitch;
             foreach (int n in new[] { 1, 2, 3, 5, 8, 12 }) { var p = NightForest.For(n); report.Add($"night {n}: {p.length:F0} s, up to {p.most} stumps, one every {p.every:F1} s, {p.hits} knocks, pace {p.pace:F2}, fire burns down in {1f / p.drain:F0} s, huff {p.huff:F3}, {p.logs} logs then one every {p.logEvery:F0} s"); }
             // start from the button column
-            string time = mm.TimeOfDay; Tap("Button_NIGHT"); yield return w; Is("button starts night 1 in the forest", NightForest.Running && NF.Night == 1 && mm.Current.id == NightForest.Map && mm.TimeOfDay == "night"); AuditTaps("night hud");
+            string time = mm.TimeOfDay; Tap("Button_NIGHT"); yield return w; yield return w; Is("button starts night 1 in the forest", NightForest.Running && NF.Night == 1 && mm.Current.id == NightForest.Map && mm.TimeOfDay == "night"); AuditTaps("night hud");
             Is("Thud starts in the light", FromFire(HeroPos) < Campfire.Current.Radius - 0.5f, $"{FromFire(HeroPos):F1} m, light {Campfire.Current.Radius:F1} m");
             yield return new WaitForSeconds(3.5f); Is("first stump within 4 s", Stumps.Any()); Is("the time button says no", mm.TimeOfDay == "night"); Tap("Button_DAY"); yield return null; Is("still night after a tap on the time", mm.TimeOfDay == "night");
             // log
             float f = Campfire.Current.Fuel; Feed(); yield return w; Is("a log feeds the fire", Campfire.Current.Fuel > f + 0.2f, $"{f:F2} -> {Campfire.Current.Fuel:F2}");
             // never into the light, over 30 s with a big fire
             Clear(); Campfire.Current.Set(0.8f); for (int i = 0; i < 4; i++) Put(Quaternion.Euler(0, 90 * i + 20, 0) * Vector3.forward * 10f); float deep = 9f; int huffs = 0; var was = new Dictionary<Grumpstump, Grumpstump.Mode>(); float t0 = Time.time, fuel0 = Campfire.Current.Fuel; int hits0 = NF.HitsLeft;
-            while (Time.time - t0 < 30f) { foreach (var s in Stumps) { if (!s.Busy) deep = Mathf.Min(deep, FromFire(s.body.position) - Campfire.Current.Radius); was.TryGetValue(s, out var o); if (o != s.State && s.State == Grumpstump.Mode.Huff) huffs++; was[s] = s.State; } yield return null; }
+            while (Time.time - t0 < 30f) { if (Campfire.Current.Fuel < 0.55f) Campfire.Current.Set(0.8f); foreach (var s in Stumps) { if (!s.Busy) deep = Mathf.Min(deep, FromFire(s.body.position) - Campfire.Current.Radius); was.TryGetValue(s, out var o); if (o != s.State && s.State == Grumpstump.Mode.Huff) huffs++; was[s] = s.State; } yield return null; }
             Is("stumps stay out of the light", deep > -0.9f, $"deepest step {deep:F2} m"); Is("they huff at the fire", huffs >= 3, $"{huffs} huffs, fuel {fuel0:F2} -> {Campfire.Current.Fuel:F2}"); Is("nobody bonks Thud beside a big fire", NF.HitsLeft == hits0, $"{hits0} -> {NF.HitsLeft}");
             // bonk
             Clear(); yield return null; PutHero(new Vector3(0f, 0f, -9f)); Put(new Vector3(2.5f, 0f, -11f)); Vector3 h0 = HeroPos; hits0 = NF.HitsLeft; t0 = Time.time; while (NF.HitsLeft == hits0 && Time.time - t0 < 15f) yield return null; float when = Time.time - t0, far = 0f, up = 0f; for (float t = 0; t < 2f; t += Time.deltaTime) { far = Mathf.Max(far, Flat2(HeroPos - h0)); up = Mathf.Max(up, HeroPos.y); yield return null; }
@@ -116,7 +116,7 @@ namespace Vibeskill.Thudland
             // beach ball, crate, car, thrown Thud
             foreach (var what in new[] { "beach_ball", "crate", "go_kart", "foam_bat" })
             {
-                Clear(); yield return null; var s = Put(new Vector3(7f, 0f, -5f)); s.hits = 9; s.enabled = true; yield return new WaitForSeconds(0.4f); Vector3 at = s.body.position; var it = Item.Spawn(what, at + new Vector3(-3.5f, 0.7f, 0f), Quaternion.LookRotation(Vector3.right), false); var rb = it.GetComponent<Rigidbody>(); rb.linearVelocity = new Vector3(what == "go_kart" ? 9f : 16f, 1.2f, 0f); bool down = false; for (float t = 0; t < 1.2f; t += Time.deltaTime) { if (s != null && s.State == Grumpstump.Mode.Knocked) down = true; yield return null; } Is(what + " knocks it over", down); it.Despawn();
+                Clear(); yield return null; var s = Put(new Vector3(7f, 0f, -5f)); s.hits = 9; s.enabled = true; yield return new WaitForSeconds(0.4f); Vector3 at = s.body.position; var it = Item.Spawn(what, at + new Vector3(-3.5f, 0.7f, 0f), Quaternion.LookRotation(Vector3.right), false); var rb = it.GetComponent<Rigidbody>(); rb.linearVelocity = new Vector3(what == "go_kart" ? 9f : 16f, 1.2f, 0f); bool down = false; for (float t = 0; t < 1.2f; t += Time.deltaTime) { if (s != null && s.State == Grumpstump.Mode.Knocked) down = true; yield return null; } Is(what + " knocks it over", down); if (it != null) it.Despawn();
             }
             Clear(); yield return null; { var s = Put(new Vector3(7f, 0f, -5f)); s.hits = 9; yield return new WaitForSeconds(0.4f); PutHero(s.body.position + new Vector3(-3f, 0f, 0f)); Targets.Hero.Release(new Vector3(13f, 3f, 0f)); bool down = false; for (float t = 0; t < 1.2f; t += Time.deltaTime) { if (s != null && s.State == Grumpstump.Mode.Knocked) down = true; yield return null; } Is("a thrown Thud knocks it over", down); ResetHero(); }
             // toys aim at stumps

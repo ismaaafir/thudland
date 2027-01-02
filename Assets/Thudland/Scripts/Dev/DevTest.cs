@@ -77,6 +77,7 @@ namespace Vibeskill.Thudland
         void OnDestroy() { Application.logMessageReceived -= OnLog; }
         void OnLog(string msg, string stack, LogType type)
         {
+            if ((stack ?? "").Contains("UnityEditor.Search")) return;      // the editor's own search index, without a screen
             if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
                 errors.Add(type + ": " + msg + " | " + (stack ?? "").Split('\n').FirstOrDefault());
             if (type == LogType.Exception && (stack ?? "").Contains("DevTest+<")) { report.Add("ABORTED"); Finish(); }   // the suite's coroutine died

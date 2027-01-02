@@ -24,7 +24,7 @@ def tube(bm, pts, r0, r1=None, segs=14, m=0, cap=True):
 _ell = ell
 def ell(bm, a, b, c, off=(0, 0, 0), n1=2.4, n2=2.4, rings=16, segs=24, m=0): _ell(bm, a, b, c, off, n1, n2, max(5, round(rings * 0.72)), max(8, round(segs * 0.72)), m)      # phones: up to five on screen
 HEX = {"wood": "#B9835A", "wooddk": "#8A5E40", "creamdk": "#EADFC9", "cream": "#FFF4E2", "navy": "#1B2A4A", "leaf": "#5E9E57", "grass": "#8DBF6A",
-       "blush": "#FF5F2E", "stone": "#A7B0BC", "stonedk": "#6F7A8A", "glow": "#FFE25A", "flamea": "#FF5F2E", "flameb": "#FF9A3D", "flamec": "#FFE08A", "bark": "#80553B", "barkdk": "#54392B"}
+       "blush": "#FF5F2E", "stone": "#A7B0BC", "stonedk": "#6F7A8A", "glow": "#FFE25A", "flamea": "#FF5F2E", "flameb": "#FF9A3D", "flamec": "#FFE08A", "bark": "#96684A", "barkdk": "#5E4030"}
 KM = {}
 def K(n):
     if n in KM: return KM[n]
@@ -105,10 +105,10 @@ def build_stump():
         # one hopeful sprout
         tube(bm, [(0.14, -0.1, 0.95), (0.15, -0.11, 1.08), (0.13, -0.12, 1.2)], 0.016, 0.011, segs=8, m=4); leafy(bm, (0.13, -0.12, 1.19), (0.9, -0.5, 0), 0.17, 4); leafy(bm, (0.13, -0.12, 1.17), (-0.8, -0.3, 0), 0.13, 7)
         # eye sockets
-        ell(bm, 0.14, 0.05, 0.135, (0.165, -0.30, 0.665), 2.2, 2.2, 8, 18, 3); ell(bm, 0.125, 0.05, 0.12, (-0.16, -0.30, 0.655), 2.2, 2.2, 8, 18, 3)
+        ell(bm, 0.162, 0.05, 0.157, (0.165, -0.30, 0.665), 2.2, 2.2, 8, 18, 3); ell(bm, 0.145, 0.05, 0.14, (-0.16, -0.30, 0.655), 2.2, 2.2, 8, 18, 3)
     body = part("Stump_Body", b, BODY, (0, 0, 0))
-    for side, sx, r, z in (("L", 1, 0.112, 0.655), ("R", -1, 0.096, 0.645)):
-        part(f"Stump_Eye.{side}", lambda bm: (ell(bm, r, r * 0.62, r, (0, 0, 0), 2, 2, 12, 20, 0), ell(bm, r * 0.36, r * 0.24, r * 0.46, (-sx * r * 0.22, -r * 0.56, 0.0), 2, 2, 8, 12, 1)), [K("glow"), K("navy")], (sx * 0.162, -0.325, z), body)
+    for side, sx, r, z in (("L", 1, 0.135, 0.66), ("R", -1, 0.118, 0.65)):
+        part(f"Stump_Eye.{side}", lambda bm: (ell(bm, r, r * 0.62, r, (0, 0, 0), 2, 2, 12, 20, 0), ell(bm, r * 0.36, r * 0.24, r * 0.46, (-sx * r * 0.22, -r * 0.56, 0.0), 2, 2, 8, 12, 1)), [K("glow"), K("navy")], (sx * 0.165, -0.325, z), body)
     part("Stump_Mouth", lambda bm: (ell(bm, 0.175, 0.05, 0.075, (0, 0, 0), 2.6, 2.2, 10, 24, 0),
          ell(bm, 0.032, 0.022, 0.04, (-0.07, -0.045, 0.035), 4, 4, 6, 10, 1), ell(bm, 0.036, 0.022, 0.035, (0.06, -0.045, -0.04), 4, 4, 6, 10, 1)), [K("navy"), K("cream")], (0, -0.315, 0.37), body)
     for side, sx in (("L", 1), ("R", -1)):

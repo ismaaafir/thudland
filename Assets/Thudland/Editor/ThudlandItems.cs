@@ -25,7 +25,7 @@ namespace Vibeskill.Thudland.EditorTools
             {"yellow","#FFD23F"},{"window","#FFC94A"},{"bulbo","#FF7A1A"},{"bulby","#FFD23F"},{"bulbt","#22B8E0"},{"bulbb","#FF5F2E"},{"hillg","#86C06A"},{"hillgf","#9CCBA8"},{"hills","#DDEBF6"},{"hillsf","#C2D8EC"},{"hillb","#E2C78F"},{"hillbf","#7DBE8E"},{"yellowdk","#F2B620"},{"navy","#1B2A4A"},{"navylt","#3A4E73"},{"cream","#FFF4E2"},{"creamdk","#EADFC9"},
             {"tongue","#E8452C"},{"grass","#8DBF6A"},{"leaf","#5E9E57"},{"leafdk","#3F7A4A"},{"wood","#B9835A"},{"wooddk","#8A5E40"},
             {"stone","#A7B0BC"},{"stonedk","#6F7A8A"},{"snow","#F4F8FB"},
-            {"bark","#80553B"},{"barkdk","#54392B"},{"glow","#FFE25A"},{"flamea","#FF5F2E"},{"flameb","#FF9A3D"},{"flamec","#FFE08A"},{"hilln","#4F7F66"},{"hillnf","#6A97A0"},
+            {"bark","#96684A"},{"barkdk","#5E4030"},{"glow","#FFE25A"},{"flamea","#FF5F2E"},{"flameb","#FF9A3D"},{"flamec","#FFE08A"},{"pinedk","#2F5F4C"},{"hilln","#4F7F66"},{"hillnf","#6A97A0"},
         };
 
         // id -> (fbx, largest dimension in metres in game). Toys are oversized (~1.9x real) so they read on a phone next to 1.55 m Thud.
@@ -57,14 +57,14 @@ namespace Vibeskill.Thudland.EditorTools
             ImportModels();
             ImportThumbs();
             ImportSfx();
-            FxMaterial(); SkyMaterials();
+            FxMaterial(); SkyMaterials(); palette.Clear();
             int made = 0;
             foreach (var kv in Models)
             {
                 try { if (BuildPrefab(kv.Key, kv.Value.fbx) != null) made++; }
                 catch (System.Exception e) { Log.Append($"{kv.Key} failed: {e.Message}; "); }
             }
-            AssetDatabase.SaveAssets();
+            SavePalette(); AssetDatabase.SaveAssets();
             return $"items {made}/{Models.Count}; " + Log;
         }
 
@@ -247,7 +247,7 @@ namespace Vibeskill.Thudland.EditorTools
             var b = Bounds(root);
             bool middle = id == "meteor" || id == "black_hole";
             inst.transform.position -= new Vector3(b.center.x, middle ? b.center.y : b.min.y, b.center.z);
-            Remap(inst);
+            Remap(inst); if (id == "grumpstump" || id == "log" || id == "campfire") OneMaterial(inst, id);
             if (Visuals.Contains(id))
             {
                 foreach (var r in root.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = id == "meteor" || id == "campfire" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -294,6 +294,44 @@ namespace Vibeskill.Thudland.EditorTools
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, Items + "/" + id + ".prefab");
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        // ---------------- many colours, one draw: the night's things take their colours from one small texture ----------------
+        static readonly List<(string name, Color c, float glow)> palette = new List<(string, Color, float)>();
+        static Material PaletteMat()
+        {
+            string p = KitMats + "/Palette.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
+            return m;
+        }
+        static void OneMaterial(GameObject go, string id)
+        {
+            string path = KitMats + "/" + id + "_mesh.asset"; AssetDatabase.DeleteAsset(path); bool first = true; var mat = PaletteMat();
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            {
+                var src = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>(); var mats = mr.sharedMaterials; var mesh = Object.Instantiate(src); mesh.name = src.name; var uv = new Vector2[src.vertexCount]; var tri = new List<int>();
+                for (int s = 0; s < src.subMeshCount; s++)
+                {
+                    var mm = mats[Mathf.Min(s, mats.Length - 1)]; int k = palette.FindIndex(x => x.name == mm.name);
+                    if (k < 0) { k = palette.Count; palette.Add((mm.name, mm.GetColor("_BaseColor"), mm.name == "K_glow" ? 1f : mm.name.StartsWith("K_flame") ? 0.8f : 0f)); }
+                    foreach (int i in src.GetTriangles(s)) { uv[i] = new Vector2((k + 0.5f) / 32f, 0.5f); tri.Add(i); }      // vertices are split between colours: every face keeps its own
+                }
+                mesh.subMeshCount = 1; mesh.SetTriangles(tri, 0); mesh.uv = uv; mesh.uv2 = null; mesh.RecalculateBounds();
+                if (first) { AssetDatabase.CreateAsset(mesh, path); first = false; } else AssetDatabase.AddObjectToAsset(mesh, path);
+                mf.sharedMesh = mesh; mr.sharedMaterials = new[] { mat };
+                if (mf.name.Contains("_Eye") || mf.name.Contains("_Mouth") || mf.name.Contains("_Flame")) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+        static void SavePalette()
+        {
+            if (palette.Count == 0) return; if (palette.Count > 32) Log.Append("palette full; ");
+            Texture2D Save(string n, System.Func<int, Color> at)
+            {
+                var t = new Texture2D(32, 4, TextureFormat.RGB24, false); for (int x = 0; x < 32; x++) for (int y = 0; y < 4; y++) t.SetPixel(x, y, at(x)); t.Apply(); string p = KitMats + "/" + n + ".png"; File.WriteAllBytes(p, t.EncodeToPNG()); AssetDatabase.ImportAsset(p);
+                var ti = (TextureImporter)AssetImporter.GetAtPath(p); ti.filterMode = FilterMode.Point; ti.mipmapEnabled = false; ti.textureCompression = TextureImporterCompression.Uncompressed; ti.wrapMode = TextureWrapMode.Clamp; ti.npotScale = TextureImporterNPOTScale.None; ti.SaveAndReimport(); return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+            }
+            var m = PaletteMat(); m.shader = Shader.Find("Universal Render Pipeline/Lit"); m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", 0.36f); m.SetFloat("_Metallic", 0f); m.enableInstancing = true;
+            m.SetTexture("_BaseMap", Save("palette", x => x < palette.Count ? palette[x].c : Color.magenta));
+            m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.SetTexture("_EmissionMap", Save("palette_glow", x => x < palette.Count && palette[x].glow > 0f ? palette[x].c * palette[x].glow : Color.black)); m.SetColor("_EmissionColor", Color.white * 1.15f); EditorUtility.SetDirty(m);
         }
 
         static Rigidbody Body(GameObject go, float mass)

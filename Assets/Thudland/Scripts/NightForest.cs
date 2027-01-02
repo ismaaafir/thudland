@@ -18,7 +18,7 @@ namespace Vibeskill.Thudland
         public const string Map = "night_forest"; public const int MaxHits = 5;
 
         // wired by ThudGame
-        public Transform canvas; public System.Action<string> toast; public System.Action resetHero; public CameraRig rig; public System.Action ended;
+        public Transform canvas; public System.Action<string> toast; public System.Action resetHero; public CameraRig rig; public System.Action<bool> ended;
 
         public static int Best { get => PlayerPrefs.GetInt("night_best", 0); private set { PlayerPrefs.SetInt("night_best", value); PlayerPrefs.Save(); } }
         public int Night { get; private set; } = 1;
@@ -39,7 +39,7 @@ namespace Vibeskill.Thudland
         };
 
         Coroutine run; bool paused, over, continued; GameObject hud, card; RectTransform sunBar; Text clockText, hintText; readonly List<Image> hearts = new List<Image>(); RectTransform heartRow; Image edge; RectTransform arrow;
-        float nextStump, nextLog, lastAngle, heldSince, heartPop; bool burnt, hurtOne; (float d, float p) view;
+        float hintFor; float nextStump, nextLog, lastAngle, heldSince, heartPop; bool burnt, hurtOne; (float d, float p) view;
 
         void Awake() { Instance = this; }
         void OnDestroy() { if (paused) Time.timeScale = 1f; }
@@ -50,7 +50,7 @@ namespace Vibeskill.Thudland
         {
             if (Running) return; CloseCard(); int n = Best + 1;
             if (n == 1) { Begin(1, false); return; }
-            var ct = Card("NightStart", Words.T("night", n), Words.T("best", Best), 780f, null, out var layer);
+            var ct = Card("NightStart", Words.T("night", n), Words.T("best", Best), !Ads.NoAdsHere && Ads.I != null ? 780f : 600f, null, out var layer);
             bool offer = !Ads.NoAdsHere && Ads.I != null; float y = -320f;
             Words.Fit(UiKit.Button(ct, Words.T("start"), UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(660, 168), () => { Destroy(layer); Begin(n, false); }, 62)).name = "Button_START"; y -= 190f;
             if (offer) { Words.Fit(Progress.VideoButton(ct, layer, Words.T("bigger"), new Vector2(0, y), new Vector2(660, 140), 42, "night_fire", null, () => Begin(n, true), toast)).name = "Button_BIGGER"; Ads.I.WarmRewarded("night_start"); }
@@ -59,7 +59,7 @@ namespace Vibeskill.Thudland
 
         public void Begin(int night, bool bigFire)
         {
-            Stop(false); Night = night; var p = For(night); Length = p.length; Clock = 0f; HitsLeft = MaxHits; over = continued = Won = false; burnt = hurtOne = night > 1; StarsWon = 0;
+            Stop(false); Night = night; var p = For(night); Length = p.length; Clock = 0f; HitsLeft = MaxHits; over = continued = Won = false; burnt = hurtOne = night > 1; hintFor = 0f; StarsWon = 0;
             if (Disaster.Current != null) Disaster.Current.Stop(false);
             foreach (var s in Grumpstump.All.ToArray()) if (s != null) s.GetComponent<Item>()?.Despawn();
             foreach (var it in Item.All.ToArray()) if (it != null && it.id == "log") it.Despawn();
@@ -68,7 +68,7 @@ namespace Vibeskill.Thudland
             fire.OnLog = () => burnt = true;
             Grumpstump.OnBonk = Bonked; Grumpstump.OnHurt = s => { hurtOne = true; Progress.AddXp(3f); };
             for (int i = 0; i < p.logs; i++) DropLog(i == 0 ? 158f : 158f + 360f / p.logs * i, i == 0 ? 3.6f : Random.Range(3.6f, 7.5f), 0.4f);
-            view = (rig.distance, rig.pitch); rig.distance = 10.5f; rig.pitch = 37f; rig.alsoShow = fire.transform; lastAngle = 0f;
+            view = (rig.distance, rig.pitch); rig.distance = 11.5f; rig.pitch = 28f; rig.alsoShow = fire.transform; lastAngle = 0f;
             nextStump = 2.2f; nextLog = p.logEvery; BuildHud(); Debug.Log($"[Thudland] night {night} starts"); Fx.PlayUi("chime"); toast?.Invoke(Words.T("night", night));
             run = StartCoroutine(Play(p));
         }
@@ -83,7 +83,7 @@ namespace Vibeskill.Thudland
             foreach (var s in Grumpstump.All.ToArray()) if (s != null) { s.night = true; s.RunAway(); }
             if (Campfire.Current != null) { Campfire.Current.drain = 0f; Campfire.Current.OnLog = Campfire.Current.OnOut = null; if (!Campfire.Current.Lit) Campfire.Current.Set(0.2f); }
             rig.alsoShow = null; if (view.d > 1f) (rig.distance, rig.pitch) = view;
-            if (cancelled) { toast?.Invoke(Words.T("stopped")); Debug.Log("[Thudland] night stopped"); ended?.Invoke(); }
+            if (cancelled) { toast?.Invoke(Words.T("stopped")); Debug.Log("[Thudland] night stopped"); ended?.Invoke(true); }
         }
 
         /// <summary>What a toy aims at during a night: the nearest Grumpstump that is still up to something.</summary>
@@ -171,14 +171,13 @@ namespace Vibeskill.Thudland
             var cam = Camera.main; if (cam != null) Fx.Confetti(cam.transform.position + cam.transform.forward * 5f + Vector3.up, Vector3.up, 140); Fx.PlayUi("confetti"); if (Targets.Hero != null) Targets.Hero.Wave(3f);
             yield return new WaitForSeconds(2.2f);
             bool answered = false; int n = Night; System.Action<int> close = a => { if (answered) return; answered = true; Finish(a == 1 ? n + 1 : 0); };
-            var ct = Card("NightWon", Words.T("won"), Words.T("won_line", n), 1010f, () => close(0), out var layer);
+            bool twice = Goals.StarsMatter && !Ads.NoAdsHere && Ads.I != null; var ct = Card("NightWon", Words.T("won"), Words.T("won_line", n), twice ? 960f : 790f, () => close(0), out var layer);
             for (int i = 0; i < 3; i++) UiKit.Picture(ct, UiKit.Icon(i < stars ? "star" : "star_off"), new Vector2(0.5f, 1), new Vector2(-190f + 190f * i, i == 1 ? -318f : -338f), Vector2.one * (i == 1 ? 190f : 160f));
             float y = -520f;
-            if (Goals.StarsMatter && !Ads.NoAdsHere && Ads.I != null)
+            if (twice)
             {
-                Button b = null; b = Words.Fit(Progress.VideoButton(ct, layer, Words.T("double"), new Vector2(0, y), new Vector2(660, 140), 42, "night_double", () => Goals.AddStars(stars), () => { Fx.PlayUi("chime"); toast?.Invoke($"★ {Goals.Stars}"); if (b != null) b.gameObject.SetActive(false); }, toast, keep: true)); b.name = "Button_DOUBLE"; Ads.I.WarmRewarded("night_won");
+                Button b = null; b = Words.Fit(Progress.VideoButton(ct, layer, Words.T("double"), new Vector2(0, y), new Vector2(660, 140), 42, "night_double", () => Goals.AddStars(stars), () => { Fx.PlayUi("chime"); toast?.Invoke($"★ {Goals.Stars}"); if (b != null) b.gameObject.SetActive(false); }, toast, keep: true)); b.name = "Button_DOUBLE"; Ads.I.WarmRewarded("night_won"); y -= 170f;
             }
-            y -= 170f;
             Words.Fit(UiKit.Button(ct, Words.T("next"), UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(660, 160), () => close(1), 54)).name = "Button_NEXT";
             Words.Fit(UiKit.Button(ct, Words.T("free"), UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 0), new Vector2(0, 96), new Vector2(480, 120), () => close(0), 36)).name = "Button_FREE";
         }
@@ -187,7 +186,7 @@ namespace Vibeskill.Thudland
         {
             Debug.Log($"[Thudland] night {Night} lost at {Clock:F0} s"); bool offer = !continued && !Ads.NoAdsHere && Ads.I != null, answered = false; int n = Night;
             void Leave(int then) { if (answered) return; answered = true; say(2); Finish(then); }
-            var ct = Card("NightLost", Words.T("lost"), Words.T("lost_line"), offer ? 900f : 730f, () => Leave(0), out var layer); float y = -330f;
+            var ct = Card("NightLost", Words.T("lost"), Words.T("lost_line"), offer ? 810f : 640f, () => Leave(0), out var layer); float y = -330f;
             if (offer) { Words.Fit(Progress.VideoButton(ct, layer, Words.T("go_on") + "  +3", new Vector2(0, y), new Vector2(660, 160), 46, "night_continue", () => answered = true, () => say(1), toast, () => Leave(0))).name = "Button_GO_ON"; Ads.I.WarmRewarded("night_lost"); y -= 180f; }
             Words.Fit(UiKit.Button(ct, Words.T("again"), offer ? UiKit.Teal : UiKit.Yellow, new Vector2(0.5f, 1), new Vector2(0, y), new Vector2(660, 150), () => Leave(n), 48)).name = "Button_AGAIN";
             Words.Fit(UiKit.Button(ct, Words.T("free"), UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 0), new Vector2(0, 96), new Vector2(480, 120), () => Leave(0), 36)).name = "Button_FREE";
@@ -196,11 +195,11 @@ namespace Vibeskill.Thudland
         /// <summary>The result card is closed: the one place for a full-screen ad. Then the next night, or free play in the forest.</summary>
         void Finish(int next)
         {
-            Stop(false); Goals.Over("night_over"); ended?.Invoke();
+            Stop(false); Goals.Over("night_over"); ended?.Invoke(next == 0);
             if (next > 0) StartCoroutine(Next(next)); else if (MapManager.Instance.TimeOfDay == "day") StartCoroutine(Later());
         }
         IEnumerator Next(int n) { while (Ads.Covering) yield return null; if (Running) yield break; if (n == Best + 1 && n > 1 && Won) Open(); else Begin(n, false); }
-        IEnumerator Later() { yield return new WaitForSeconds(6f); if (!Running && MapManager.Instance.Current != null && MapManager.Instance.Current.id == Map && MapManager.Instance.TimeOfDay == "day") { MapManager.Instance.SetTime("night"); ended?.Invoke(); } }
+        IEnumerator Later() { yield return new WaitForSeconds(6f); if (!Running && MapManager.Instance.Current != null && MapManager.Instance.Current.id == Map && MapManager.Instance.TimeOfDay == "day") { MapManager.Instance.SetTime("night"); ended?.Invoke(true); } }
 
         // ---------------- cards ----------------
         void CloseCard() { if (card == null) return; var g = card.GetComponent<OnGone>(); if (g != null) g.then = null; Destroy(card); card = null; }
@@ -264,7 +263,7 @@ namespace Vibeskill.Thudland
             // one line and an arrow, only as long as they are needed
             string say = ""; Vector3? at = null;
             Grumpstump near = null; float best = 99f; foreach (var s in Grumpstump.All) if (s != null && !s.Busy) { float d = (s.body.position - fire.transform.position).magnitude; if (d < best) { best = d; near = s; } }
-            if (!hurtOne && near != null && best < fire.Radius + 3.2f) { say = Words.T("h_throw"); at = near.body.position + Vector3.up * 1.55f; }
+            if (!hurtOne && hintFor < 14f && near != null && best < fire.Radius + 3.2f) { hintFor += Time.deltaTime; say = Words.T("h_throw"); at = near.body.position + Vector3.up * 1.55f; }
             else if (!burnt || low) { say = burnt ? Words.T(fire.Lit ? "fire_low" : "fire_out") : Words.T("h_log"); var l = NearestLog(); if (l != null && !(GrabThrow.Instance != null && GrabThrow.Instance.IsGrabbing)) at = l.transform.position + Vector3.up * 0.7f; else if (GrabThrow.Instance != null && GrabThrow.Instance.IsGrabbing) at = fire.transform.position + Vector3.up * 1.7f; }
             else if (Night == 1 && Clock > 20f && Clock < 27f) say = Words.T("h_light");
             if (hintText.text != say) hintText.text = say;
