@@ -1,0 +1,60 @@
+01-02 16:46:50.812  1595  4023 W PhenotypeRegOp: java.util.concurrent.TimeoutException: Timed out waiting for Task
+01-02 16:46:57.035  4488  4665 W RcsClientLib: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 16:46:57.035  4488  4665 W RcsClientLib: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3065)
+01-02 16:46:57.035  4488  4665 W RcsClientLib: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 16:46:57.035  4488  4665 W RcsClientLib: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 16:46:57.035  4488  4665 W RcsClientLib: 	at com.google.android.aidl.BaseProxy.transactAndReadExceptionReturnVoid(PG:3)
+01-02 16:46:57.035  4488  4665 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+01-02 16:46:48.656  1531  1603 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-02 16:46:48.656  1531  1603 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/default_model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+01-02 16:46:48.672  1531  1603 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+01-02 16:46:48.078  1531  1603 W SemanticLocation: java.util.concurrent.TimeoutException: Waited 5000 milliseconds (plus 163978 nanoseconds delay) for dlnx@1eb0701[status=PENDING, info=[function=[bzrs@8fa79a6]]]
+01-02 16:46:51.913  1134  4475 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+01-02 16:46:51.790  1134  4475 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+01-02 16:46:51.767  1134  4475 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController.<init> [class android.content.Context, class j
+01-02 16:46:51.756  1134  4475 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.NetworkProviderSimsCategoryController.<init> [class android.content.Context, class java.lang.S
+01-02 16:46:51.905  1134  4475 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.telephony.CallsDefaultSubscriptionController.<init> [class android.content.Context, class java
+01-02 16:46:51.769  1134  4475 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:1134_5,5,main] that has not called Looper.prepare()
+01-02 16:46:51.769  1134  4475 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+01-02 16:46:51.907  1134  4475 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.accessibility.VibrationMainSwitchPreferenceController
+01-02 16:46:51.913  1134  4475 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+01-02 16:46:51.769  1134  4475 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.credentials.CredentialManagerPreferenceController
+01-02 16:46:51.790  1134  4475 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+01-02 16:46:51.767  1134  4475 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController
+01-02 16:46:51.756  1134  4475 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.NetworkProviderSimsCategoryController
+01-02 16:46:51.905  1134  4475 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.telephony.CallsDefaultSubscriptionController
+01-02 16:46:31.674  2080  2080 W SnapshotHandler: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+01-02 16:46:37.333  2080  2080 W SnapshotHandler: java.io.FileNotFoundException: /data/user/0/com.google.android.googlequicksearchbox/files/phenotype/shared/com.google.android.libraries.notifications#com.google.android.g
+01-02 16:46:37.562  2080  2792 W SnapshotHandler: java.io.FileNotFoundException: /data/user/0/com.google.android.googlequicksearchbox/files/phenotype/shared/com.google.android.libraries.notifications.platform#com.google.
+01-02 16:46:31.674  2080  2080 W SnapshotHandler: java.io.FileNotFoundException: /data/user/0/com.google.android.googlequicksearchbox/files/phenotype/shared/com.google.android.libraries.search.rendering.xuikit.device#com
+01-02 16:46:30.449  2102  2304 D StrictMode: 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:139)
+01-02 16:46:30.449  2102  2304 D StrictMode: 	at android.os.Parcel.readExceptionCode(Parcel.java:3002)
+01-02 16:46:31.736  1081  1103 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+01-02 16:46:28.469  1133  1133 W Telephony: registerImsRegistrationCallback: registration failed, no ImsService available. Exception: code: 1
+01-02 16:46:28.469  1133  1133 W Telephony: registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: code: 1
+01-02 16:48:13.103  3866  3940 I Unity   : [Thudland] ad consent_form_error No available form can be built.
+01-02 16:48:13.104  3866  3940 I Unity   : [Thudland] ad consent_no_ads
+01-02 16:48:12.531  3866  3940 I Unity   : [Thudland] ad consent_update_error Error making request.
+01-02 16:51:34.278  3866  3940 I Unity   : [Thudland] ad interstitial_not_ready map_change
+01-02 16:50:37.459  3866  3940 I Unity   : [Thudland] ad interstitial_skip session_146s
+01-02 16:51:10.346  3866  3940 I Unity   : [Thudland] ad interstitial_skip session_179s
+01-02 16:48:11.311  3866  3940 I Unity   : [Thudland] ad using_real_units
+01-02 16:48:21.782  3866  3940 I Unity   : [Thudland] night 1 starts
+01-02 16:48:20.575  3866  3940 I Unity   : [Thudland] quality level fixed at 4
+01-02 16:46:41.052  3866  3940 I Unity   : [Thudland] screen 60 Hz, aiming for 60 fps
+01-02 16:55:25.973  3866  3940 I Unity   : [Thudland] unlock bull
+01-02 17:04:11.178  3866  3940 I Unity   : [Thudland] unlock confetti_cannon
+01-02 16:59:45.981  3866  3940 I Unity   : [Thudland] unlock farm
+01-02 17:07:49.617  3866  3940 I Unity   : [Thudland] unlock meteor_rain
+01-02 17:12:25.230  3866  3940 I Unity   : [Thudland] unlock monster_truck
+01-02 16:49:52.506  3866  3940 I Unity   : [Thudland] unlock spring_glove
+01-02 16:46:45.049  1531  1605 W VerdictProvider: Caused by: android.system.GaiException: android_getaddrinfo failed: EAI_NODATA (No address associated with hostname)
+01-02 16:46:45.049  1531  1605 W VerdictProvider: Caused by: java.net.UnknownHostException: Unable to resolve host "gmscompliance-pa.googleapis.com": No address associated with hostname
+01-02 16:46:45.049  1531  1605 W VerdictProvider: failed to get decision from server [enmr{code=UNAVAILABLE, description=Unable to resolve host gmscompliance-pa.googleapis.com, cause=java.lang.RuntimeException: java.net.
+01-02 16:50:22.128  2047  2413 E YouTubeMusic: java.io.IOException: AUTHENTICATION_FAILED
+01-02 16:46:32.144  1531  3522 E bwfc    : Caused by: iq: Exception in CronetUrlRequest: net::ERR_INTERNET_DISCONNECTED, ErrorCode=2, InternalErrorCode=-106, Retryable=false
+01-02 16:46:32.144  1531  3522 E bwfc    : Caused by: java.io.IOException: request causes GmsNetworkException without UrlResponseInfo at execution
+01-02 16:46:37.514  1595  1657 E constellation: java.io.IOException: AUTHENTICATION_FAILED
+01-02 16:46:37.237  1531  3805 E dlpn    : RuntimeException while executing runnable dlqc{qze@b01e52c} with executor MoreExecutors.directExecutor()
+01-02 16:46:37.237  1531  3805 E dlpn    : java.lang.NullPointerException: Attempt to get length of null array
+01-02 16:47:05.326  1531  3648 E enyj    : java.lang.RuntimeException: ManagedChannel allocation site
