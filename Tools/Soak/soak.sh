@@ -16,7 +16,7 @@ if [ $((W * 16)) -le $((H * 9)) ]; then S=$((W * 1000 / 1080)); else S=$((H * 10
 X() { echo $(( W / 2 + ($1 - 540) * S / 1000 )); }; C() { echo $(( H / 2 + ($1 - 960) * S / 1000 )); }; B() { echo $(( H - (1920 - $1) * S / 1000 )); }
 adb exec-out screencap -p > $O/00_age.png
 adb shell input tap $(X 540) $(C 793); sleep 2; adb shell input tap $(X 540) $(C 1360); sleep 2; adb shell input tap $(X 790) $(C 1360); sleep 8
-adb exec-out screencap -p > $O/01_title.png; adb shell input tap $(X 540) $(B 1600); sleep 8; adb exec-out screencap -p > $O/02_play.png
+adb exec-out screencap -p > $O/01_title.png; adb shell input tap $(X 540) $(B 1400); sleep 9; adb exec-out screencap -p > $O/02_night.png; sleep 6; adb exec-out screencap -p > $O/03_night.png      # NIGHT FOREST on the title; random play then mixes nights with everything else
 PID=$(adb shell pidof $P); say "process $PID, start of play $(date -u +%H:%M:%S)"
 LIM=10 adb shell "nohup sh /data/local/tmp/play.sh $T $W $H > /dev/null 2>&1 &"
 for i in $(seq 1 $((T / 120))); do
