@@ -61,8 +61,12 @@ namespace Vibeskill.Thudland
             yield return FaceScene(NightForest.Map, 6.2f, 9f, 0f); rig.clearView = false;
             // 1: he stands by a small fire, they come out of the dark
             NF.Begin(6, false); yield return null; Hide(); Targets.Hero.ResetTo(RestPose(), new Vector3(0.95f, 0.02f, -1.5f), Quaternion.Euler(0f, 180f, 0f)); Clear(); rig.alsoShow = null; Campfire.Current.Set(0.34f); Campfire.Current.drain = 0.0001f; foreach (var l in Item.All.ToArray()) if (l != null && l.id == "log") l.Despawn();
-            var spots = new[] { new Vector3(-2.9f, 0f, 2.2f), new Vector3(2.7f, 0f, 3.2f), new Vector3(-0.5f, 0f, 4.9f), new Vector3(4.9f, 0f, 1.0f), new Vector3(-5.2f, 0f, 0.4f) }; float[] big = { 1.15f, 1f, 1.35f, 0.9f, 0.9f };
-            for (int i = 0; i < spots.Length; i++) { var s = Put(spots[i]); s.transform.localScale *= big[i]; s.huff = 0f; }
+            var spots = new[] { new Vector3(-1.75f, 0f, 3.0f), new Vector3(1.55f, 0f, 3.9f), new Vector3(0.0f, 0f, 5.6f), new Vector3(3.1f, 0f, 2.6f), new Vector3(-3.3f, 0f, 2.0f) }; float[] big = { 1.1f, 1f, 1.5f, 1.05f, 0.95f };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var s = Put(spots[i]); s.transform.rotation = Quaternion.LookRotation(new Vector3(0.3f, 0f, -3.5f) - spots[i]); s.transform.localScale *= big[i]; yield return null; s.enabled = false; s.body.isKinematic = true;      // they hold still for the picture
+                for (int a = 0; a < s.armJoints.Length; a++) { var jt = s.armJoints[a]; jt.targetRotation = Quaternion.Euler(105f + 22f * ((i + a) % 3), 0f, 0f); var dr = jt.slerpDrive; dr.positionSpring = 900f; dr.positionDamper = 40f; jt.slerpDrive = dr; }
+            }
             lockFace = "shock"; rig.target = null; for (int k = 0; k < 40; k++)
             {
                 rig.pitch = 7f; rig.yaw = 2f; rig.distance = 6.4f; Focus(new Vector3(0.15f, 1.55f, -0.6f)); Campfire.Current.Set(0.34f); Targets.Hero.SetFace("shock", 1f);
