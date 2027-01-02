@@ -158,6 +158,9 @@ namespace Vibeskill.Thudland
         }
         static IEnumerator Grow(Grumpstump s, float k) { yield return new WaitForSeconds(0.3f); if (s != null) s.transform.localScale *= k; }      // after the pop-in
 
+        /// <summary>For the speed test: the night never ends by itself.</summary>
+        public void Refill() { HitsLeft = MaxHits; if (Campfire.Current != null) Campfire.Current.Set(0.8f); }
+
         void Bonked(Grumpstump s)
         {
             if (over || HitsLeft <= 0) return; HitsLeft--; heartPop = 1f; if (HitsLeft == 0) Fx.PlayUi("night_lost");

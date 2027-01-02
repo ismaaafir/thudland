@@ -294,7 +294,7 @@ namespace Vibeskill.Thudland
 
         System.Collections.IEnumerator AskReviewLater()
         {
-            yield return new WaitForSeconds(7f);
+            yield return new WaitForSeconds(7f); while (NightForest.Running) yield return new WaitForSeconds(2f);
             PlayerPrefs.SetInt("review_asked", 1); PlayerPrefs.Save();
             Settings.AskReview(uiRoot);
         }

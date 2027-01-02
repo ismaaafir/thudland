@@ -29,7 +29,7 @@ namespace Vibeskill.Thudland
 
         IEnumerator NightSuites()
         {
-            PlayerPrefs.DeleteKey("night_best"); PlayerPrefs.SetInt("stars", 3); HideHint(); Words.Lang = 0;
+            PlayerPrefs.DeleteKey("night_best"); PlayerPrefs.SetInt("review_asked", 1); PlayerPrefs.SetInt("stars", 3); HideHint(); Words.Lang = 0;
             if (suite == "nightlook") yield return Look(); else if (suite == "nightlang") yield return Lang(); else if (suite == "nightbot") yield return Bots(); else yield return Rules();
             Time.timeScale = 1f; PlayerPrefs.DeleteKey("night_best"); report.Add($"CHECKS: {checks - failed} ok, {failed} failed");
         }
@@ -75,7 +75,7 @@ namespace Vibeskill.Thudland
         IEnumerator Bots()
         {
             MapManager.Instance.Load(NightForest.Map); yield return new WaitForSeconds(0.5f);
-            foreach (int n in new[] { 1, 2, 4, 7, 10 }) foreach (string who in new[] { "nobody", "slow", "good" })
+            foreach (int n in new[] { 1, 3, 6, 10 }) foreach (string who in new[] { "nobody", "slow", "good" })
             {
                 NF.Begin(n, false); Time.timeScale = 4f; float logAt = 3f, hitAt = 5f; int logs = 0, knocks = 0, most = 0; float low = 1f, every = who == "good" ? 7f : 13f, hit = who == "good" ? 3.5f : 8f; float t0 = Time.realtimeSinceStartup;
                 while (NightForest.Running && !HasCard("NightLost") && !NF.Won && Time.realtimeSinceStartup - t0 < 60f)

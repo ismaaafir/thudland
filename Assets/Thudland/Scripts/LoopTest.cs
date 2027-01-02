@@ -87,6 +87,11 @@ namespace Vibeskill.Thudland
                 foreach (var id in new[] { "crate", "beach_ball", "goat" }) Item.Spawn(id, new Vector3(Random.Range(-4f, 4f), 0.6f, Random.Range(-1f, 5f)), Quaternion.identity);
                 yield return Measure("automatic, " + map, 12f, Throw);
             }
+            // Night Forest at its fullest: night 9, five Grumpstumps, the fire, logs, then a storm on top
+            MapManager.Instance.Load(NightForest.Map); yield return new WaitForSeconds(1.5f); NightForest.Instance.Begin(9, false); NightForest.Instance.Clock = 20f; AutoQuality.Hold(-1, own);
+            for (int i = 0; i < 5; i++) { NightForest.Instance.SpawnStump(NightForest.For(9)); yield return new WaitForSeconds(0.4f); }
+            yield return new WaitForSeconds(3f); yield return Measure("night 9, " + Grumpstump.All.Count + " stumps", 20f, () => { NightForest.Instance.Refill(); Throw(); });
+            Disaster.Begin("tornado"); yield return Measure("night 9 with a tornado", 11f, NightForest.Instance.Refill); AutoQuality.Hold(0); yield return new WaitForSeconds(2f); yield return Measure("night 9, best picture", 8f, NightForest.Instance.Refill); AutoQuality.Hold(-1, own); NightForest.Instance.Stop(false);
             Say($"memory {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB reserved by the engine"); Say("done");
             Hand(log.ToString());
             yield return new WaitForSeconds(1f);
