@@ -1,0 +1,4 @@
+draw toy park: 229 batches, 30 set-pass, 132k tris
+draw night 7: 291 batches, 250k tris
+CHECKS: 0 ok, 0 failed
+errors: 0

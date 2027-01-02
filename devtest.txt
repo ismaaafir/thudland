@@ -1,0 +1,6 @@
+edge toy_park: 20 spots, nearest camera 7.8 m, too close 0, covered 0
+edge farm: 20 spots, nearest camera 7.4 m, too close 0, covered 0
+edge beach_town: 20 spots, nearest camera 5.3 m, too close 0, covered 1 [11:sc_beach_hut]
+edge snow_town: 20 spots, nearest camera 5.3 m, too close 0, covered 0
+edge night_forest: 20 spots, nearest camera 6.2 m, too close 0, covered 0
+errors: 0

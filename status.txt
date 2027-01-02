@@ -1,0 +1,5 @@
+time=17:21:53
+compiling=False
+updating=False
+playing=True
+note=poll

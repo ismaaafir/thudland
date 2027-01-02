@@ -1,0 +1,154 @@
+17:12:52 [Warning] URP Global Settings Asset has been created for you. If you want to modify it, go to Project Settings > Graphics > URP Global Settings Asset
+17:13:50 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: foam_bat
+17:13:50 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: toy_hammer
+17:13:50 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: spring_glove
+17:13:50 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: party_bomb
+17:13:50 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: confetti_cannon
+17:13:50 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: balloon_slingshot
+17:13:50 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: pillow_mace
+17:13:50 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: chicken_flail
+17:13:51 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: magnet_glove
+17:13:52 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: target_board
+17:13:59 [Log] [Thudland] setup done; android_module=True; urp ok; items 40/40; foam_bat x1.90; toy_hammer x1.95; spring_glove x1.89; party_bomb x2.02; confetti_cannon x1.94; balloon_slingshot x2.02; pillow_mace x1.89; chicken_flail x1.88; plunger_launcher x1.95; bubble_wand x1.80; magnet_glove x2.12; leaf_blower x1.98; proj_balloon x1.31; proj_plunger x1.19; proj_bubble x1.41; grumpstump x0.92; go_kart x1.41; monster_truck x1.38; rocket_cart x1.32; foam_block x1.16; domino x1.22; ramp x1.33; trampoline x1.78; beach_ball x1.25; crate x1.33; barrel x1.33; hay_bale x1.40; present x1.40; target_board x1.28; tree x1.31; tree_pine_snow x1.31; log x1.09; tsunami x0.90; meteor x0.87; black_hole x0.86; ; hero prefab (11 bodies, 8 thud clips); hats 9; maps 5/5; toy_park: 193 pieces drawn as 20, 27 low; farm: 368 pieces drawn as 20, 89 low; beach_town: 187 pieces drawn as 36, 17 low; snow_town: 338 pieces drawn as 36, 6 low; night_forest: 505 pieces drawn as 18, 9 low; ; icons set; 
+[PlayMode] ExitingEditMode
+17:14:01 [Log] [Thudland] ad using_test_units
+17:14:01 [Log] [Thudland] ad sdk_stub_initialized
+[PlayMode] EnteredPlayMode
+17:14:06 [Exception] ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+    System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <e605204d165a49d89ae7579f3d894429>:0)
+    UnityEditor.Search.SearchDatabase+<EnumerateAll>d__81.MoveNext () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:449)
+    System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) (at <30cb9806a8774f11bb35ea6b11076cb4>:0)
+    System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) (at <30cb9806a8774f11bb35ea6b11076cb4>:0)
+    UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:424)
+    UnityEditor.Search.SearchInit.IndexationOnStartup () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/SearchInit.cs:109)
+    UnityEditor.EditorApplication.Internal_CallDelayFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:407)
+17:14:12 [Log] [Thudland] ad interstitial_skip session_11s
+17:14:12 [Log] [Thudland] night 1 starts
+17:14:26 [Log] [Thudland] unlock spring_glove
+17:14:58 [Log] [Thudland] ad rewarded_warm sandbox (stub)
+17:15:05 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: foam_bat
+17:15:26 [Log] [Thudland] unlock bull
+17:16:09 [Log] [Thudland] night 1 lost at 24 s
+17:16:09 [Log] [Thudland] ad rewarded_warm night_lost (stub)
+17:16:10 [Log] [Thudland] ad rewarded_warm tap_night_continue (stub)
+17:16:10 [Log] [Thudland] ad rewarded_show night_continue (stub)
+17:16:13 [Log] [Thudland] night 1 lost at 26 s
+17:16:14 [Log] [Thudland] ad interstitial_skip gap_4s
+17:16:14 [Log] [Thudland] night 1 starts
+17:16:14 [Log] [Thudland] night 1 survived, hits left 5, stars +3
+17:16:18 [Log] [Thudland] ad rewarded_warm night_won (stub)
+17:16:19 [Log] [Thudland] ad rewarded_warm tap_night_double (stub)
+17:16:19 [Log] [Thudland] ad rewarded_show night_double (stub)
+17:16:19 [Log] [Thudland] ad interstitial_show night_over (stub)
+17:16:19 [Log] [Thudland] ad rewarded_warm night_start (stub)
+17:16:20 [Log] [Thudland] ad rewarded_warm tap_night_fire (stub)
+17:16:20 [Log] [Thudland] ad rewarded_show night_fire (stub)
+17:16:20 [Log] [Thudland] night 2 starts
+17:16:20 [Log] [Thudland] night stopped
+17:16:22 [Log] [Thudland] night 2 starts
+17:16:26 [Log] [Thudland] unlock farm
+17:16:26 [Log] [Thudland] ad interstitial_skip gap_6s
+17:16:44 [Log] [Thudland] ad interstitial_skip gap_24s
+17:16:44 [Log] [Thudland] ad rewarded_warm night_start (stub)
+17:16:44 [Log] [Thudland] night 2 starts
+17:16:44 [Log] [Thudland] night stopped
+17:16:44 [Log] [Thudland] ad rewarded_warm night_start (stub)
+17:16:44 [Log] [Thudland] night 2 starts
+17:16:45 [Log] [Thudland] ad interstitial_skip gap_25s
+17:16:45 [Log] [Thudland] ad interstitial_skip gap_25s
+17:16:45 [Log] [Thudland] ad rewarded_warm night_start (stub)
+17:16:45 [Log] [Thudland] night 2 starts
+17:16:45 [Log] [Thudland] night stopped
+17:16:45 [Log] [Thudland] ad rewarded_warm night_start (stub)
+17:16:45 [Log] [Thudland] night 2 starts
+17:16:46 [Log] [Thudland] ad interstitial_skip gap_26s
+17:16:46 [Log] [Thudland] ad interstitial_skip gap_26s
+17:16:46 [Log] [Thudland] ad rewarded_warm night_start (stub)
+17:16:46 [Log] [Thudland] night 2 starts
+17:16:46 [Log] [Thudland] night stopped
+17:16:46 [Log] [Thudland] ad rewarded_warm night_start (stub)
+17:16:46 [Log] [Thudland] night 2 starts
+17:16:47 [Log] [Thudland] ad interstitial_skip gap_27s
+17:16:47 [Log] [Thudland] devtest done: night, errors 0
+[PlayMode] ExitingPlayMode
+[PlayMode] EnteredEditMode
+[PlayMode] ExitingEditMode
+17:16:49 [Log] [Thudland] ad using_test_units
+17:16:49 [Log] [Thudland] ad sdk_stub_initialized
+[PlayMode] EnteredPlayMode
+17:16:49 [Exception] ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+    System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <e605204d165a49d89ae7579f3d894429>:0)
+    UnityEditor.Search.SearchDatabase+<EnumerateAll>d__81.MoveNext () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:449)
+    System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) (at <30cb9806a8774f11bb35ea6b11076cb4>:0)
+    System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) (at <30cb9806a8774f11bb35ea6b11076cb4>:0)
+    UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:424)
+    UnityEditor.Search.SearchInit.IndexationOnStartup () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/SearchInit.cs:109)
+    UnityEditor.EditorApplication.Internal_CallDelayFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:407)
+17:16:50 [Log] [Thudland] unlock confetti_cannon
+17:16:54 [Log] [Thudland] ad interstitial_skip session_7s
+17:16:54 [Log] [Thudland] night 1 starts
+17:17:42 [Log] [Thudland] night 1 survived, hits left 3, stars +2
+17:17:46 [Log] [Thudland] ad rewarded_warm night_won (stub)
+17:17:47 [Log] [Thudland] ad interstitial_skip session_60s
+17:17:47 [Log] [Thudland] ad rewarded_warm night_start (stub)
+17:17:48 [Log] [Thudland] night 2 starts
+17:17:49 [Log] [Thudland] night 7 starts
+17:17:50 [Log] [Thudland] unlock meteor_rain
+17:17:51 [Log] [Thudland] ad rewarded_warm sandbox (stub)
+17:18:03 [Log] [Thudland] night 7 lost at 42 s
+17:18:03 [Log] [Thudland] ad rewarded_warm night_lost (stub)
+17:18:04 [Log] [Thudland] ad interstitial_skip session_77s
+17:18:09 [Log] [Thudland] devtest done: nightlook, errors 0
+[PlayMode] ExitingPlayMode
+[PlayMode] EnteredEditMode
+[PlayMode] ExitingEditMode
+17:18:11 [Log] [Thudland] ad using_test_units
+17:18:11 [Log] [Thudland] ad sdk_stub_initialized
+[PlayMode] EnteredPlayMode
+17:18:11 [Exception] ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+    System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <e605204d165a49d89ae7579f3d894429>:0)
+    UnityEditor.Search.SearchDatabase+<EnumerateAll>d__81.MoveNext () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:449)
+    System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) (at <30cb9806a8774f11bb35ea6b11076cb4>:0)
+    System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) (at <30cb9806a8774f11bb35ea6b11076cb4>:0)
+    UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:424)
+    UnityEditor.Search.SearchInit.IndexationOnStartup () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/SearchInit.cs:109)
+    UnityEditor.EditorApplication.Internal_CallDelayFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:407)
+17:18:30 [Log] [Thudland] ad rewarded_warm offer_unlock_spring_glove (stub)
+17:18:31 [Log] [Thudland] ad rewarded_warm skins (stub)
+17:18:34 [Log] [Thudland] unlock spring_glove
+17:18:47 [Log] [Thudland] devtest done: ui, errors 0
+[PlayMode] ExitingPlayMode
+[PlayMode] EnteredEditMode
+[PlayMode] ExitingEditMode
+17:18:49 [Log] [Thudland] ad using_test_units
+17:18:49 [Log] [Thudland] ad sdk_stub_initialized
+[PlayMode] EnteredPlayMode
+17:18:49 [Exception] ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+    System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <e605204d165a49d89ae7579f3d894429>:0)
+    UnityEditor.Search.SearchDatabase+<EnumerateAll>d__81.MoveNext () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:449)
+    System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) (at <30cb9806a8774f11bb35ea6b11076cb4>:0)
+    System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) (at <30cb9806a8774f11bb35ea6b11076cb4>:0)
+    UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/Indexing/SearchDatabase.cs:424)
+    UnityEditor.Search.SearchInit.IndexationOnStartup () (at /home/bokken/build/output/unity/unity/Modules/QuickSearch/Editor/SearchInit.cs:109)
+    UnityEditor.EditorApplication.Internal_CallDelayFunctions () (at /home/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:407)
+17:19:10 [Log] [Thudland] unlock spring_glove
+17:19:42 [Log] [Thudland] ad rewarded_warm sandbox (stub)
+17:20:05 [Warning] Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: target_board
+17:20:39 [Log] [Thudland] unlock bull
+17:21:11 [Log] [Thudland] ad interstitial_warm (stub)
+17:21:18 [Log] [Thudland] brought Thud back into the map
+17:21:20 [Log] [Thudland] brought Thud back into the map
+17:21:23 [Log] [Thudland] ad interstitial_warm (stub)
+17:21:27 [Log] [Thudland] brought Thud back into the map
+17:21:29 [Log] [Thudland] brought Thud back into the map
+17:21:31 [Log] [Thudland] brought Thud back into the map
+17:21:37 [Log] [Thudland] ad interstitial_warm (stub)
+17:21:38 [Log] [Thudland] brought Thud back into the map
+17:21:49 [Log] [Thudland] ad interstitial_warm (stub)
+17:21:54 [Log] [Thudland] devtest done: edge, errors 0
+[PlayMode] ExitingPlayMode
+[PlayMode] EnteredEditMode

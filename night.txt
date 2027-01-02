@@ -1,0 +1,73 @@
+night 1: 120 s, up to 2 stumps, one every 10.4 s, 2 knocks, pace 0.89, fire burns down in 137 s, huff 0.026, 7 logs then one every 9 s
+night 2: 135 s, up to 2 stumps, one every 9.8 s, 2 knocks, pace 0.94, fire burns down in 125 s, huff 0.030, 7 logs then one every 10 s
+night 3: 150 s, up to 3 stumps, one every 9.2 s, 2 knocks, pace 0.99, fire burns down in 115 s, huff 0.034, 6 logs then one every 11 s
+night 5: 150 s, up to 3 stumps, one every 8.0 s, 3 knocks, pace 1.09, fire burns down in 99 s, huff 0.042, 6 logs then one every 13 s
+night 8: 150 s, up to 4 stumps, one every 6.2 s, 4 knocks, pace 1.24, fire burns down in 82 s, huff 0.054, 5 logs then one every 15 s
+night 12: 150 s, up to 5 stumps, one every 5.0 s, 4 knocks, pace 1.40, fire burns down in 69 s, huff 0.058, 3 logs then one every 17 s
+ok     button starts night 1 in the forest
+taps night hud: 26 buttons
+ok     Thud starts in the light: 2.1 m, light 4.3 m
+ok     first stump within 4 s
+ok     the time button says no
+ok     still night after a tap on the time
+ok     a log feeds the fire: 0.47 -> 0.76
+ok     stumps leave the light at once when the fire grows: longest 1.3 s
+ok     they huff at the fire: 24 huffs, fuel 0.80 -> 0.80
+ok     nobody bonks Thud beside a big fire: 5 -> 5
+ok     a bonk outside the light: after 2.3 s, Thud flew 9.3 m far and 3.3 m high
+ok     Thud gets up again: : pelvis (-7.89, 0.62, -2.28) v (-0.2, 0.0, 0.2) kin False root (0.90, 0.02, -1.90) ray Campfire@0.50
+ok     a hard hit knocks it over
+ok     it gets up: 1.0 s
+ok     after the second it runs away for good: 2.0 s
+ok     beach_ball knocks it over
+ok     crate knocks it over
+ok     go_kart knocks it over
+ok     foam_bat knocks it over
+ok     a thrown Thud knocks it over
+ok     toys aim at the stump
+ok     a finger picks it up: Held
+ok     it wriggles free: 2.0 s
+ok     a throw sends it flying: 28.8 m/s
+ok     in the fire it takes off: 7.2 m high
+ok     and is gone
+      tornado in the night: fuel 0.90 -> 0.27, hits left 4, stumps left 3, Thud (-12.5, 0.6, -5.8)
+ok     tornado in the night
+      tsunami in the night: fuel 0.90 -> 0.56, hits left 4, stumps left 2, Thud (-0.1, 0.1, -12.6)
+ok     tsunami in the night
+      meteor_rain in the night: fuel 0.90 -> 0.82, hits left 4, stumps left 2, Thud (7.7, 0.2, -10.9)
+ok     meteor_rain in the night
+      black_hole in the night: fuel 0.90 -> 0.48, hits left 4, stumps left 2, Thud (8.3, 1.0, 10.3)
+ok     black_hole in the night
+ok     the fire goes out
+ok     in the dark they come right up to him: 11 m in 5.9 s
+ok     a log lights it again
+ok     the menu pauses the night
+ok     closing it goes on
+ok     saving leaves stumps and firewood out: 1 saved
+ok     CLEAR keeps the stumps
+ok     a bonk throws him out of a car: 1.6 s
+ok     five bonks end the night
+taps night lost: 3 buttons
+ok     one video goes on with three hits
+ok     the clock runs on
+ok     the second time there is no video
+ok     TRY AGAIN starts the same night
+      ad after the card: gap_4s
+ok     6 AM wins the night: best 1, stars 3 -> 6
+taps night won: 3 buttons
+ok     no stump is left at dawn
+ok     double stars, and the card stays
+ok     NEXT NIGHT offers night 2
+ok     a full-screen ad only now, after the card: allowed
+taps night start: 3 buttons
+ok     a video starts night 2 with a big fire: fuel 1.00
+ok     STOP ends the night: camera 7.5/26
+ok     the fire burns on in free play
+ok     another map ends it: time day, stumps 0
+ok     best night is kept
+ok     from the tray it bonks him on the farm: 3.8 s
+ok     as a toy it does not run away
+ok     it is saved with a scene
+ok     six quick starts and stops
+CHECKS: 56 ok, 0 failed
+errors: 0
