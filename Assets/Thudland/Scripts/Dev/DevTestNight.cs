@@ -15,6 +15,8 @@ namespace Vibeskill.Thudland
         public static string NightLang() => StartSuite("nightlang");    // cards and hints in the seven languages
         public static string NightBot() => StartSuite("nightbot");      // nights played by nobody and by a simple bot: how hard are they?
 
+        public static string NightStore() => StartSuite("nightstore");  // clean frames for the store page, no HUD
+
         int checks, failed;
         void Is(string what, bool ok, string info = "") { checks++; if (!ok) failed++; report.Add($"{(ok ? "ok    " : "FAILED")} {what}{(info.Length > 0 ? ": " + info : "")}"); }
         static NightForest NF => NightForest.Instance;
@@ -30,7 +32,7 @@ namespace Vibeskill.Thudland
         IEnumerator NightSuites()
         {
             PlayerPrefs.DeleteKey("night_best"); PlayerPrefs.SetInt("review_asked", 1); PlayerPrefs.SetInt("stars", 3); HideHint(); Words.Lang = 0;
-            if (suite == "nightlook") yield return Look(); else if (suite == "nightlang") yield return Lang(); else if (suite == "nightbot") yield return Bots(); else yield return Rules();
+            if (suite == "nightlook") yield return Look(); else if (suite == "nightlang") yield return Lang(); else if (suite == "nightbot") yield return Bots(); else if (suite == "nightstore") yield return Store(); else yield return Rules();
             Time.timeScale = 1f; PlayerPrefs.DeleteKey("night_best"); report.Add($"CHECKS: {checks - failed} ok, {failed} failed");
         }
 
@@ -49,6 +51,33 @@ namespace Vibeskill.Thudland
             report.Add($"draw night 7: {UnityEditor.UnityStats.batches} batches, {UnityEditor.UnityStats.triangles / 1000}k tris");
             for (int i = 0; i < 5; i++) { var s = Stumps.FirstOrDefault(); if (s != null) Grumpstump.OnBonk?.Invoke(s); } yield return new WaitForSeconds(2f); Shot("16_lost"); Tap("Button_FREE"); yield return new WaitForSeconds(2f); Shot("17_free"); ShowTab(Cat.Animals); yield return new WaitForSeconds(0.3f); Shot("18_tray"); MapManager.Instance.SetTime("day"); yield return new WaitForSeconds(0.4f); Shot("19_day");
         }
+
+        /// <summary>Two moments for the store page (1600x2560, no HUD): the ring of eyes round the fire, and a stump sent flying.</summary>
+        IEnumerator Store()
+        {
+            capW = 1600; capH = 2560; capUi = false; capDir = System.IO.Path.Combine(BridgeDir, "mapthumbs"); System.IO.Directory.CreateDirectory(capDir); SetUi(false); TopHud(false); Time.captureFramerate = 30; Random.InitState(5); var rig = CameraRig.Instance; Skins.Apply(Targets.Hero, 0);
+            void Shoot(string n) => Frame(System.IO.Path.Combine(capDir, "store_" + n + ".jpg"));
+            void Hide() { var h = GameObject.Find("NightHud"); if (h != null) h.GetComponent<RectTransform>().localScale = Vector3.zero; var e = GameObject.Find("Toast"); if (e != null) e.SetActive(false); foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) c.enabled = false; }
+            yield return FaceScene(NightForest.Map, 6.2f, 9f, 0f); rig.clearView = false;
+            // 1: he stands by a small fire, they come out of the dark
+            NF.Begin(6, false); yield return null; Hide(); Targets.Hero.ResetTo(RestPose(), new Vector3(0.95f, 0.02f, -1.5f), Quaternion.Euler(0f, 180f, 0f)); Clear(); rig.alsoShow = null; Campfire.Current.Set(0.34f); Campfire.Current.drain = 0.0001f; foreach (var l in Item.All.ToArray()) if (l != null && l.id == "log") l.Despawn();
+            var spots = new[] { new Vector3(-2.9f, 0f, 2.2f), new Vector3(2.7f, 0f, 3.2f), new Vector3(-0.5f, 0f, 4.9f), new Vector3(4.9f, 0f, 1.0f), new Vector3(-5.2f, 0f, 0.4f) }; float[] big = { 1.15f, 1f, 1.35f, 0.9f, 0.9f };
+            for (int i = 0; i < spots.Length; i++) { var s = Put(spots[i]); s.transform.localScale *= big[i]; s.huff = 0f; }
+            lockFace = "shock"; rig.target = null; for (int k = 0; k < 40; k++)
+            {
+                rig.pitch = 7f; rig.yaw = 2f; rig.distance = 6.4f; Focus(new Vector3(0.15f, 1.55f, -0.6f)); Campfire.Current.Set(0.34f); Targets.Hero.SetFace("shock", 1f);
+                for (int q = 0; q < 3; q++) yield return null; if (k >= 12 && k % 3 == 0) Shoot($"a_{k:00}");
+            }
+            // 2: caught and thrown: one sails over the fire, Thud cheers
+            for (int take = 0; take < 2; take++)
+            {
+                Clear(); yield return null; Campfire.Current.Set(0.6f); Targets.Hero.ResetTo(RestPose(), new Vector3(1.25f, 0.02f, -1.3f), Quaternion.Euler(0f, 180f, 0f)); Put(new Vector3(-4.6f, 0f, 3.2f)); Put(new Vector3(4.8f, 0f, 3.6f)); lockFace = "grin"; Targets.Hero.Wave(6f);
+                var fly = Put(take == 0 ? new Vector3(-3.2f, 0.6f, -0.6f) : new Vector3(0.1f, 1.4f, 0.2f)); for (int q = 0; q < 6; q++) yield return null; if (take == 0) { fly.Knock(new Vector3(3.6f, 7.4f, 1.2f), 2f); fly.body.angularVelocity = new Vector3(1f, 0.5f, -3.4f); }
+                for (int k = 0; k < 26; k++) { rig.pitch = 5f; rig.yaw = -4f; rig.distance = 6.6f; Focus(new Vector3(0.1f, 1.9f, -0.5f)); Campfire.Current.Set(0.6f); Targets.Hero.SetFace("grin", 1f); yield return null; yield return null; if (k >= 4) Shoot($"{(take == 0 ? "b" : "c")}_{k:00}"); }
+            }
+            lockFace = null; if (heroFollow != null) rig.target = heroFollow; foreach (var c in Resources.FindObjectsOfTypeAll<Canvas>()) if (c.gameObject.scene.IsValid()) c.enabled = true; SetUi(true); NF.Stop(false);
+        }
+        IReadOnlyList<(Transform t, Vector3 p, Quaternion r)> RestPose() => (IReadOnlyList<(Transform t, Vector3 p, Quaternion r)>)typeof(ThudGame).GetField("restPose", Priv).GetValue(game);
 
         IEnumerator Lang()
         {

@@ -72,6 +72,8 @@ namespace Vibeskill.Thudland
 
         string suite;
         ThudGame game;
+        /// <summary>An editor without a screen has no end of frame.</summary>
+        static object FrameEnd => Application.isBatchMode ? null : new WaitForEndOfFrame();
 
         void Awake() { Application.logMessageReceived += OnLog; }
         void OnDestroy() { Application.logMessageReceived -= OnLog; }
@@ -102,7 +104,7 @@ namespace Vibeskill.Thudland
             if (suite != "maps" && MapManager.Instance != null) { MapManager.Instance.Load("toy_park", false); yield return new WaitForSeconds(0.6f); }   // same ground every run
             Shot("00_sandbox");
             if (suite == "ui") yield return UiRun();
-            if (suite == "night" || suite == "nightlook" || suite == "nightlang" || suite == "nightbot") yield return NightSuites();
+            if (suite == "night" || suite == "nightlook" || suite == "nightlang" || suite == "nightbot" || suite == "nightstore") yield return NightSuites();
             if (suite == "all" || suite == "taps") yield return TapsRun();
             if (suite == "all" || suite == "abuse") yield return AbuseRun();
             if (suite == "all" || suite == "edge") yield return EdgeRun();
@@ -549,7 +551,7 @@ namespace Vibeskill.Thudland
             for (int i = 0; i < n; i++)
             {
                 perFrame?.Invoke(i);
-                yield return new WaitForEndOfFrame();
+                yield return FrameEnd;
                 var ringT = GameObject.Find("GrabFx/Ring"); var rc = Camera.main; rc.aspect = capW / (float)capH;
                 Vector3 vp = ringT != null ? rc.WorldToViewportPoint(ringT.transform.position) : Vector3.back; rc.ResetAspect();
                 rings.Add(vp.z > 0f ? vp.x.ToString("F4", System.Globalization.CultureInfo.InvariantCulture) + " " + vp.y.ToString("F4", System.Globalization.CultureInfo.InvariantCulture) : "-");
@@ -871,7 +873,7 @@ namespace Vibeskill.Thudland
             {
                 for (int i = 0; i < every - 1; i++) { perFrame?.Invoke(tick++); yield return null; }
                 perFrame?.Invoke(tick++);
-                yield return new WaitForEndOfFrame();
+                yield return FrameEnd;
                 Frame(Path.Combine(dir, k.ToString("00") + ".jpg"));
             }
             report.Add($"burst {slot}: {frames}");
