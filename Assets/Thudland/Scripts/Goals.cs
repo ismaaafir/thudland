@@ -17,6 +17,8 @@ namespace Vibeskill.Thudland
         public bool Running => running != null;
         public static int Stars { get => PlayerPrefs.GetInt("stars", 0); private set { PlayerPrefs.SetInt("stars", value); PlayerPrefs.Save(); } }
 
+        public static void AddStars(int n) => Stars = Stars + n;
+
         Coroutine running;
         GameObject banner; Text bannerText;
         readonly List<Item> spawned = new List<Item>();
@@ -28,7 +30,7 @@ namespace Vibeskill.Thudland
         static Vector3 CamFwd { get { var f = Camera.main != null ? Camera.main.transform.forward : Vector3.forward; f.y = 0; return f.normalized; } }
 
         /// <summary>Stars still open something (the last look costs 24).</summary>
-        static bool StarsMatter { get { for (int i = 0; i < Skins.All.Length; i++) if (!Skins.Unlocked(i)) return true; return false; } }
+        public static bool StarsMatter { get { for (int i = 0; i < Skins.All.Length; i++) if (!Skins.Unlocked(i)) return true; return false; } }
         GameObject cardLayer; int extra;      // 0 no answer yet, 1 more time, 2 give up
 
         /// <summary>Small card in the middle: what happened, a video offer, and the way back to play.</summary>
@@ -50,10 +52,11 @@ namespace Vibeskill.Thudland
         }
 
         /// <summary>A goal is over and its card is closed: back to free play, the one break inside a map.</summary>
-        static void Over() { if (Ads.I == null) return; Ads.I.Rules.OnBreak(); Ads.I.TryInterstitial("goal_over"); }
+        public static void Over(string placement = "goal_over") { if (Ads.I == null) return; Ads.I.Rules.OnBreak(); Ads.I.TryInterstitial(placement); }
 
         public void StartNext()
         {
+            if (NightForest.Running) return;
             Ads.I?.WarmInterstitialIfSoon();
             Stop(false);
             int kind = next % 5; next++; PlayerPrefs.SetInt("goal_next", next);
@@ -127,7 +130,7 @@ namespace Vibeskill.Thudland
             yield return new WaitForSeconds(1.9f);      // the confetti first
             if (Running) yield break;
             if (!StarsMatter || Ads.NoAdsHere) { Over(); yield break; }
-            Card("GOAL!", $"You have {Stars} stars. Stars unlock new looks.", "DOUBLE IT  +1", "double_star", () => Stars = Stars + 1, () => { Fx.PlayUi("chime"); toast?.Invoke($"★ {Stars}"); }, Over);
+            Card("GOAL!", $"You have {Stars} stars. Stars unlock new looks.", "DOUBLE IT  +1", "double_star", () => Stars = Stars + 1, () => { Fx.PlayUi("chime"); toast?.Invoke($"★ {Stars}"); }, () => Over());
         }
 
         IEnumerator CleanupLater()

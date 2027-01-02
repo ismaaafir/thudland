@@ -12,6 +12,9 @@ namespace Vibeskill.Thudland
         public Color keyColor = new Color(1f, 0.93f, 0.84f);
         public float keyIntensity = 1.35f;
         public string weather = "clear";
+        public string time = "";                   // the forest opens at night; the other maps keep the time that was on
+        public bool campfire;                      // stands in the middle of the map
+        public Vector2 nightFog = new Vector2(30f, 85f);
         public Bounds[] lowScenery = System.Array.Empty<Bounds>();   // see CameraRig.SetScenery
         public Vector4[] lamps = System.Array.Empty<Vector4>();      // lit at dusk and at night: position and the size of the pool of light
         [TextArea] public string defaults = "";      // "id:x,z,yaw;id:x,z,yaw"

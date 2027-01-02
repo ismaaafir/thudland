@@ -18,6 +18,8 @@ namespace Vibeskill.Thudland
         public static System.Action<string> OnStarted;
         /// <summary>For the camera: a tornado or black hole is running, and where its middle is.</summary>
         public static bool Showing => Current != null && (Current.kind == Kind.Tornado || Current.kind == Kind.BlackHole);
+        /// <summary>Wind, water and a hole in the sky are bad for a campfire; hot rocks are not.</summary>
+        public bool BlowsOut => kind != Kind.MeteorRain;
         public static bool Overhead => Current != null && Current.kind == Kind.BlackHole;
         public static Vector3 Point => Current == null ? Vector3.zero : Current.transform.position + (Current.kind == Kind.Tornado ? Vector3.up * 2f : Vector3.zero);
 
@@ -198,8 +200,8 @@ namespace Vibeskill.Thudland
         /// <summary>Animals go floppy and Thud looks amazed while a disaster has hold of them.</summary>
         void Stun(Rigidbody rb)
         {
-            var animal = rb.GetComponentInParent<AnimalBody>();
-            if (animal != null && stunned.Add(animal)) animal.Stun(duration - (Time.time - started) + 1f);
+            var living = rb.GetComponentInParent<IKnock>();
+            if (living != null && stunned.Add(living as Component)) living.Stun(duration - (Time.time - started) + 1f);
             var hero = rb.GetComponentInParent<RagdollBody>();
             if (hero != null) hero.GoLimp(1.2f);
             if (hero != null && Random.value < 0.02f) hero.SetFace(Random.value < 0.6f ? "shock" : "dizzy", 1f);

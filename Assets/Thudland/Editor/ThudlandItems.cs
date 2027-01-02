@@ -16,7 +16,7 @@ namespace Vibeskill.Thudland.EditorTools
         const string Art = Root + "/Art", KitMats = Root + "/Materials/Kit", Items = Root + "/Resources/Items",
                      Thumbs = Root + "/Resources/Thumbs", Sfx = Root + "/Resources/Sfx", FxDir = Root + "/Resources/Fx",
                      DisasterDir = Root + "/Resources/Disasters";
-        static readonly HashSet<string> Visuals = new HashSet<string> { "tornado", "tsunami", "meteor", "black_hole" };
+        static readonly HashSet<string> Visuals = new HashSet<string> { "tornado", "tsunami", "meteor", "black_hole", "campfire" };
 
         // style bible v1 palette + derived tints + the desaturated naturals allowed for props (Tools/Blender/kitmat.py)
         static readonly Dictionary<string, string> Colours = new Dictionary<string, string>
@@ -25,6 +25,7 @@ namespace Vibeskill.Thudland.EditorTools
             {"yellow","#FFD23F"},{"window","#FFC94A"},{"bulbo","#FF7A1A"},{"bulby","#FFD23F"},{"bulbt","#22B8E0"},{"bulbb","#FF5F2E"},{"hillg","#86C06A"},{"hillgf","#9CCBA8"},{"hills","#DDEBF6"},{"hillsf","#C2D8EC"},{"hillb","#E2C78F"},{"hillbf","#7DBE8E"},{"yellowdk","#F2B620"},{"navy","#1B2A4A"},{"navylt","#3A4E73"},{"cream","#FFF4E2"},{"creamdk","#EADFC9"},
             {"tongue","#E8452C"},{"grass","#8DBF6A"},{"leaf","#5E9E57"},{"leafdk","#3F7A4A"},{"wood","#B9835A"},{"wooddk","#8A5E40"},
             {"stone","#A7B0BC"},{"stonedk","#6F7A8A"},{"snow","#F4F8FB"},
+            {"bark","#80553B"},{"barkdk","#54392B"},{"glow","#FFE25A"},{"flamea","#FF5F2E"},{"flameb","#FF9A3D"},{"flamec","#FFE08A"},{"hilln","#4F7F66"},{"hillnf","#6A97A0"},
         };
 
         // id -> (fbx, largest dimension in metres in game). Toys are oversized (~1.9x real) so they read on a phone next to 1.55 m Thud.
@@ -35,12 +36,13 @@ namespace Vibeskill.Thudland.EditorTools
             {"pillow_mace",(Art+"/Toys/pillow_mace.fbx",1.49f)},{"chicken_flail",(Art+"/Toys/chicken_flail.fbx",1.43f)},{"plunger_launcher",(Art+"/Toys/plunger_launcher.fbx",1.28f)},
             {"bubble_wand",(Art+"/Toys/bubble_wand.fbx",1.69f)},{"magnet_glove",(Art+"/Toys/magnet_glove.fbx",0.81f)},{"leaf_blower",(Art+"/Toys/leaf_blower.fbx",1.19f)},
             {"proj_balloon",(Art+"/Toys/proj_balloon.fbx",0.3f)},{"proj_plunger",(Art+"/Toys/proj_plunger.fbx",0.5f)},{"proj_bubble",(Art+"/Toys/proj_bubble.fbx",0.62f)},
-            {"bull",(Art+"/Animals/bull.fbx",2.05f)},{"goat",(Art+"/Animals/goat.fbx",1.24f)},{"ostrich",(Art+"/Animals/ostrich.fbx",1.99f)},
+            {"bull",(Art+"/Animals/bull.fbx",2.05f)},{"goat",(Art+"/Animals/goat.fbx",1.24f)},{"ostrich",(Art+"/Animals/ostrich.fbx",1.99f)},{"grumpstump",(Art+"/Animals/grumpstump.fbx",1.46f)},
             {"go_kart",(Art+"/Vehicles/go_kart.fbx",2.4f)},{"monster_truck",(Art+"/Vehicles/monster_truck.fbx",3.3f)},{"rocket_cart",(Art+"/Vehicles/rocket_cart.fbx",2.9f)},
             {"foam_block",(Art+"/Props/foam_block.fbx",0.6f)},{"domino",(Art+"/Props/domino.fbx",1.1f)},{"ramp",(Art+"/Props/ramp.fbx",3.0f)},
             {"trampoline",(Art+"/Props/trampoline.fbx",1.6f)},{"beach_ball",(Art+"/Props/beach_ball.fbx",0.8f)},{"crate",(Art+"/Props/crate.fbx",0.8f)},
             {"barrel",(Art+"/Props/barrel.fbx",1.0f)},{"hay_bale",(Art+"/Props/hay_bale.fbx",1.4f)},{"present",(Art+"/Props/present.fbx",0.7f)},
             {"target_board",(Art+"/Props/target_board.fbx",2.0f)},{"tree",(Art+"/Props/tree.fbx",3.4f)},{"tree_pine_snow",(Art+"/Props/tree_pine_snow.fbx",3.4f)},
+            {"log",(Art+"/Props/log.fbx",1.15f)},{"campfire",(Art+"/Disasters/campfire.fbx",1.78f)},
             {"tornado",(Art+"/Disasters/tornado.fbx",7.0f)},{"tsunami",(Art+"/Disasters/tsunami.fbx",13.0f)},{"meteor",(Art+"/Disasters/meteor.fbx",1.0f)},{"black_hole",(Art+"/Disasters/black_hole.fbx",4.2f)},
         };
 
@@ -185,6 +187,7 @@ namespace Vibeskill.Thudland.EditorTools
             else m.SetFloat("_Smoothness", Mathf.Clamp01(1f - rough));
             m.SetColor("_BaseColor", c); m.color = c; m.SetFloat("_Metallic", 0f);
             if (n == "K_window" || n.StartsWith("K_bulb")) { m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.SetColor("_EmissionColor", c.linear * 0.35f); }      // lit from inside; MapManager turns it up at night
+            if (n == "K_glow" || n.StartsWith("K_flame")) { m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.SetColor("_EmissionColor", c.linear * (n == "K_glow" ? 0.9f : 0.85f)); }      // the Grumpstump's eyes and the fire shine by themselves
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
             matCache[n] = m;
@@ -247,7 +250,7 @@ namespace Vibeskill.Thudland.EditorTools
             Remap(inst);
             if (Visuals.Contains(id))
             {
-                foreach (var r in root.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = id == "meteor" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                foreach (var r in root.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = id == "meteor" || id == "campfire" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 if (id == "tsunami")      // huts and palms must not print their shadows on a wall of water
                     foreach (var r in root.GetComponentsInChildren<Renderer>())
                     {
@@ -280,6 +283,8 @@ namespace Vibeskill.Thudland.EditorTools
             if (def != null) root.AddComponent<Item>().id = id;
 
             if (id.StartsWith("proj_")) BuildProjectile(root, id);
+            else if (id == "log") { root.AddComponent<Item>().id = id; BuildProp(root, id); }      // firewood: only in the forest, not in the tray
+            else if (id == "grumpstump") BuildStump(root, inst);
             else if (def == null) { }
             else if (def.cat == Cat.Toys) BuildToy(root, id);
             else if (def.cat == Cat.Vehicles) BuildVehicle(root, id, inst);
@@ -379,7 +384,7 @@ namespace Vibeskill.Thudland.EditorTools
             float mass = id switch
             {
                 "crate" => 8f, "barrel" => 12f, "present" => 3f, "trampoline" => 40f, "ramp" => 60f, "tree" => 90f, "tree_pine_snow" => 90f,
-                "foam_block" => 3f, "domino" => 2.5f, "beach_ball" => 0.6f, "target_board" => 15f, "hay_bale" => 18f, _ => 5f,
+                "foam_block" => 3f, "domino" => 2.5f, "beach_ball" => 0.6f, "target_board" => 15f, "hay_bale" => 18f, "log" => 6f, _ => 5f,
             };
             var rb = Body(root, mass);
             var b = Bounds(root);
@@ -411,6 +416,29 @@ namespace Vibeskill.Thudland.EditorTools
                 var t = root.AddComponent<Tint>();
                 t.options = new[] { "K_orange", "K_teal", "K_yellow", "K_cream" }.Select(KitMaterial).Where(m => m != null).ToArray();
             }
+        }
+
+        // ---------------- the Grumpstump: one body that hops, two loose arms ----------------
+        static void BuildStump(GameObject root, GameObject inst)
+        {
+            var s = root.AddComponent<Grumpstump>(); var pm = PhysMat("Stump", 0.7f, 0.15f); var b = Bounds(root);
+            s.body = Body(root, 20f); s.body.angularDamping = 1.5f; s.body.solverIterations = 14;
+            var cap = root.AddComponent<CapsuleCollider>(); cap.radius = 0.37f; cap.height = 1.12f; cap.center = new Vector3(0f, 0.56f, 0f); cap.sharedMaterial = pm;
+            var art = new GameObject("Art").transform; art.SetParent(root.transform, false); inst.transform.SetParent(art, true); s.art = art;
+            var arms = new List<Rigidbody>(); var joints = new List<ConfigurableJoint>(); var springs = new List<float>(); var eyes = new List<Transform>();
+            foreach (var t in root.GetComponentsInChildren<Transform>().ToArray())
+            {
+                if (t.name.Contains("_Eye")) eyes.Add(t); else if (t.name.Contains("_Mouth")) s.mouth = t;
+                if (!t.name.Contains("_Arm")) continue;
+                t.SetParent(root.transform, true); var rb = Body(t.gameObject, 1.3f); rb.angularDamping = 1.5f; arms.Add(rb);
+                var mb = t.GetComponent<MeshFilter>().sharedMesh.bounds; var c = t.gameObject.AddComponent<CapsuleCollider>(); c.direction = 1; c.center = mb.center; c.radius = Mathf.Min(mb.extents.x, mb.extents.z) * 0.8f; c.height = mb.size.y; c.sharedMaterial = pm;
+                var j = t.gameObject.AddComponent<ConfigurableJoint>(); j.connectedBody = s.body; j.anchor = Vector3.zero; j.autoConfigureConnectedAnchor = true; j.axis = Vector3.right; j.secondaryAxis = Vector3.up;
+                j.xMotion = j.yMotion = j.zMotion = ConfigurableJointMotion.Locked; j.angularXMotion = ConfigurableJointMotion.Free; j.angularYMotion = j.angularZMotion = ConfigurableJointMotion.Limited; j.angularYLimit = j.angularZLimit = new SoftJointLimit { limit = 35f };
+                j.rotationDriveMode = RotationDriveMode.Slerp; float k = 420f; j.slerpDrive = new JointDrive { positionSpring = k, positionDamper = k * 0.05f, maximumForce = float.MaxValue }; j.enablePreprocessing = false; j.projectionMode = JointProjectionMode.PositionAndRotation;
+                joints.Add(j); springs.Add(k);
+            }
+            s.arms = arms.ToArray(); s.armJoints = joints.ToArray(); s.armSpring = springs.ToArray(); s.eyes = eyes.ToArray();
+            if (arms.Count != 2 || eyes.Count != 2 || s.mouth == null) Log.Append($"grumpstump: {arms.Count} arms, {eyes.Count} eyes; ");
         }
 
         // ---------------- animals: active ragdolls ----------------

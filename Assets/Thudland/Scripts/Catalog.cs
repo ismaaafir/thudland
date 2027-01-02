@@ -33,6 +33,7 @@ namespace Vibeskill.Thudland
             new ItemDef("bull", "Bull", Cat.Animals),
             new ItemDef("goat", "Goat", Cat.Animals),
             new ItemDef("ostrich", "Ostrich", Cat.Animals),
+            new ItemDef("grumpstump", "Grumpstump", Cat.Animals),
 
             new ItemDef("go_kart", "Go-Kart", Cat.Vehicles),
             new ItemDef("monster_truck", "Monster Truck", Cat.Vehicles),

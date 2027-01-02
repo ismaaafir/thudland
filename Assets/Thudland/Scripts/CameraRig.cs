@@ -19,8 +19,10 @@ namespace Vibeskill.Thudland
 
         float blinkEnd = -1f, blinkNext;
         /// <summary>Time nearly stands still for a blink, so a hard landing is felt.</summary>
-        public void Blink(float seconds) { if (Time.unscaledTime < blinkNext) return; blinkNext = Time.unscaledTime + 1.1f; blinkEnd = Time.unscaledTime + seconds; Time.timeScale = 0.06f; }
-        void Update() { if (blinkEnd > 0f && Time.unscaledTime >= blinkEnd) { blinkEnd = -1f; Time.timeScale = 1f; } }
+        /// <summary>The night shares the picture between Thud and his campfire.</summary>
+        public Transform alsoShow;
+        public void Blink(float seconds) { if (Time.unscaledTime < blinkNext || NightForest.Paused) return; blinkNext = Time.unscaledTime + 1.1f; blinkEnd = Time.unscaledTime + seconds; Time.timeScale = 0.06f; }
+        void Update() { if (blinkEnd > 0f && Time.unscaledTime >= blinkEnd) { blinkEnd = -1f; Time.timeScale = NightForest.Paused ? 0f : 1f; } }
         void OnDisable() { if (blinkEnd > 0f) { blinkEnd = -1f; Time.timeScale = 1f; } }
 
         Vector3 focus;
@@ -124,6 +126,7 @@ namespace Vibeskill.Thudland
             if (show) TurnToStorm(); else swing = 0f;
             bool hole = show && Disaster.Overhead;
             if (show) { Vector3 to = Disaster.Point - goal; to.y *= 0.5f; goal += Vector3.ClampMagnitude(to * (hole ? 0.6f : 0.45f), hole ? 4f : 3.2f); }
+            if (!show && alsoShow != null && !titleMode && followYawOf == null) { Vector3 to = alsoShow.position - goal; to.y = 0f; goal += Vector3.ClampMagnitude(to * 0.5f, 2.6f); }
             wide = Mathf.MoveTowards(wide, hole ? 4.5f : show ? 3f : 0f, 3.5f * Time.deltaTime);
             focus = Vector3.Lerp(focus, goal, 1f - Mathf.Exp(-followSharpness * Time.deltaTime));
             if (clearView && !titleMode) {

@@ -23,7 +23,8 @@ namespace Vibeskill.Thudland
         float toastUntil;
         ItemBar bar;
         MapManager maps;
-        Goals goals;
+        Goals goals; NightForest night;
+        readonly List<string> waiting = new List<string>();      // unlocked during a night, announced after it
         bool reviewQueued; float playTick;
         Button timeButton, weatherButton, goalButton; bool goalOn;
         readonly List<(Transform t, Vector3 p, Quaternion r)> restPose = new List<(Transform, Vector3, Quaternion)>();
@@ -120,10 +121,27 @@ namespace Vibeskill.Thudland
             UiKit.Picture(t, UiKit.Icon("wordmark"), new Vector2(0.5f, 1), new Vector2(0, -240), new Vector2(980, 143));
             UiKit.Label(t, "RAGDOLL SANDBOX 3D", UiKit.UiBlack, 60, UiKit.Cream, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -376), new Vector2(1000, 90), outline: 4f);
             UiKit.Button(t, "PLAY", UiKit.Yellow, new Vector2(0.5f, 0), new Vector2(0, 320), new Vector2(560, 190), StartSandbox, 84);
+            NightButton(UiKit.Button(t, Words.T("title"), UiKit.Hex("#3A4E73"), new Vector2(0.5f, 0), new Vector2(0, 520), new Vector2(620, 148), StartNight, 52), 112f);
             UiKit.IconButton(t, "skins", "SKINS", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 0), new Vector2(-400, 318), () => { Fx.PlayUi("ui_tap"); Skins.ShowPicker(uiRoot, hero, Toast); }, 162f);
             UiKit.IconButton(t, "menu", "MENU", UiKit.Hex("#FFFFFF"), new Vector2(0.5f, 0), new Vector2(400, 318), ShowMenu, 162f);
             hero.Release(Vector3.zero); hero.Wave(3.5f);      // he stands by himself and says hello
             UiKit.Label(t, "v" + Application.version, UiKit.Ui, 30, new Color(1, 1, 1, 0.8f), new Vector2(0, 0), new Vector2(0, 0), new Vector2(110, 50), new Vector2(200, 50), TextAnchor.MiddleLeft);
+        }
+
+        /// <summary>The night's buttons: dark blue with cream words and the Grumpstump looking out.</summary>
+        static void NightButton(Button b, float icon)
+        {
+            b.name = "Button_NIGHT FOREST"; Words.Fit(b); var t = b.GetComponentInChildren<Text>(); t.color = UiKit.Cream; UiKit.AddIcon(b, "stump", icon); t.rectTransform.offsetMin = new Vector2(icon + 34f, 0f); t.rectTransform.offsetMax = new Vector2(-26f, 4f);
+            var i = (RectTransform)b.transform.Find("Face/Icon"); i.anchorMin = i.anchorMax = new Vector2(0f, 0.5f); i.anchoredPosition = new Vector2(icon * 0.5f + 20f, 6f);
+        }
+
+        /// <summary>NIGHT FOREST, from the title, the button column or the map picker: to the forest, then the night.</summary>
+        void StartNight()
+        {
+            Fx.PlayUi("ui_tap"); bool fresh = state == State.Title; if (fresh) StartSandbox(); if (state != State.Sandbox || NightForest.Running) return;
+            if (hint != null) { Destroy(hint.gameObject); hint = null; }
+            if (maps.Current == null || maps.Current.id != NightForest.Map) { if (fresh) { maps.Load(NightForest.Map); ResetHero(); SkyButtons(); } else SwitchMap(NightForest.Map); }
+            goals.Stop(false); rig.yaw = sandboxView.Item3; night.Open();
         }
 
         void StartSandbox()
@@ -140,20 +158,23 @@ namespace Vibeskill.Thudland
             // picture buttons in two short columns just above the tray, where the thumbs already are; the middle and the top belong to Thud
             Button Hud(int side, int row, string icon, string label, Color c, System.Action a)
             { var b = UiKit.IconButton(h, icon, label, c, new Vector2(side < 0 ? 0f : 1f, 0), new Vector2(side < 0 ? 88f : -88f, 566f + row * 166f), a, 138f); b.gameObject.AddComponent<HudButton>(); return b; }
-            goalButton = Hud(-1, 0, "goal", "GOAL", UiKit.Hex("#FFFFFF"), () => { Fx.PlayUi("ui_tap"); if (goals.HasBanner) goals.Stop(true); else goals.StartNext(); });      // the same button ends a goal
+            goalButton = Hud(-1, 0, "goal", "GOAL", UiKit.Hex("#FFFFFF"), () => { Fx.PlayUi("ui_tap"); if (NightForest.Running) night.Stop(true); else if (goals.HasBanner) goals.Stop(true); else goals.StartNext(); });      // the same button ends a goal
             Hud(-1, 1, "map", "MAP", UiKit.Hex("#FFFFFF"), ShowMaps);
             Hud(-1, 2, "clear_all", "CLEAR", UiKit.Orange, ClearScene);
             Hud(-1, 3, "menu", "MENU", UiKit.Yellow, ShowMenu);
+            var nb = Hud(-1, 4, "stump", Words.T("short"), UiKit.Hex("#3A4E73"), StartNight); nb.name = "Button_NIGHT"; var nw = nb.GetComponentInChildren<Text>(); nw.color = UiKit.Cream; nw.font = Words.Ui;
             Hud(1, 0, "reset", "RESET", UiKit.Teal, ResetHero);
             bar = ItemBar.Build(h, rig.GetComponent<Camera>());
             bar.canvas = uiRoot; bar.toast = Toast;
             ProgressBar.Build(h);
             if (!TryGetComponent(out goals)) goals = gameObject.AddComponent<Goals>();
             goals.canvas = uiRoot; goals.toast = Toast;
+            if (!TryGetComponent(out night)) night = gameObject.AddComponent<NightForest>();
+            night.canvas = uiRoot; night.toast = Toast; night.rig = rig; night.resetHero = ResetHero; night.ended = () => { SkyButtons(); if (waiting.Count > 0) { var ids = waiting.ToArray(); waiting.Clear(); OnUnlocked(ids[ids.Length - 1]); } };
             Progress.OnUnlocked = OnUnlocked;
             boostButton = Hud(1, 3, "boost", "BOOST", UiKit.Yellow, () => Boosts.Show(uiRoot, Toast));
             firstVideoAt = Time.time + 40f;      // the first video is asked for after 40 s, or when an offer opens
-            timeButton = Hud(1, 1, "day", "DAY", UiKit.Hex("#FFFFFF"), () => { if (maps == null) return; maps.CycleTime(); SkyButtons(); Fx.PlayUi("ui_tap"); });
+            timeButton = Hud(1, 1, "day", "DAY", UiKit.Hex("#FFFFFF"), () => { if (maps == null) return; if (NightForest.Running) { Toast(Words.T("until6")); return; } maps.CycleTime(); SkyButtons(); Fx.PlayUi("ui_tap"); });
             weatherButton = Hud(1, 2, "clear", "SUNNY", UiKit.Hex("#FFFFFF"), () => { if (maps == null) return; maps.CycleWeather(); SkyButtons(); Fx.PlayUi("ui_tap"); });
             SkyButtons();
             var drive = gameObject.GetComponent<DriveMode>();
@@ -194,7 +215,7 @@ namespace Vibeskill.Thudland
             Set(timeButton, maps.TimeOfDay, maps.TimeOfDay.ToUpperInvariant()); Set(weatherButton, maps.Weather, MapManager.WeatherLabel(maps.Weather));
         }
 
-        /// <summary>Map picker: four cards with a render of each map.</summary>
+        /// <summary>Map picker: the night forest across the top, four maps below it.</summary>
         void ShowMaps()
         {
             Fx.PlayUi("ui_tap");
@@ -203,22 +224,27 @@ namespace Vibeskill.Thudland
             var dim = UiKit.Rect("Dim", lt, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(900, 900)).gameObject.AddComponent<Image>();
             dim.color = new Color(UiKit.Navy.r, UiKit.Navy.g, UiKit.Navy.b, 0.6f);
             dim.gameObject.AddComponent<Button>().onClick.AddListener(() => Destroy(layer));
-            var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(980, 1120));
+            var card = UiKit.Panel(lt, UiKit.Cream, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(980, 1440));
             UiKit.Label(card.transform, "PICK A MAP", UiKit.Display, 58, UiKit.Navy, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -90), new Vector2(900, 100));
             for (int i = 0; i < MapManager.Ids.Length; i++)
             {
-                string id = MapManager.Ids[i]; int col = i % 2, row = i / 2;
-                var pos = new Vector2(-232 + col * 464, -380 - row * 450);
+                string id = MapManager.Ids[i]; bool wide = id == NightForest.Map; int col = i % 2, row = i / 2;      // the forest lies across the top, the other four below it
+                var pos = wide ? new Vector2(0, -302) : new Vector2(-232 + col * 464, -692 - row * 450);
                 bool current = maps != null && maps.Current != null && maps.Current.id == id;
-                var tile = UiKit.Rect("Map_" + id, card.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), pos, new Vector2(430, 410));
-                var face = UiKit.Panel(tile, current ? UiKit.Yellow : UiKit.Hex("#FFFFFF"), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                var tile = UiKit.Rect("Map_" + id, card.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), pos, wide ? new Vector2(894, 300) : new Vector2(430, 410));
+                var face = UiKit.Panel(tile, current ? UiKit.Yellow : UiKit.Hex(wide ? "#3A4E73" : "#FFFFFF"), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 var spr = Resources.Load<Sprite>("MapThumbs/" + id);
                 if (spr != null)
                 {
-                    var img = UiKit.Rect("Thumb", face.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(390, 278)).gameObject.AddComponent<Image>();
+                    var img = UiKit.Rect("Thumb", face.transform, new Vector2(wide ? 0f : 0.5f, 1), new Vector2(wide ? 0f : 0.5f, 1), new Vector2(wide ? 208 : 0, -150), new Vector2(390, 278)).gameObject.AddComponent<Image>();
                     img.sprite = spr; img.preserveAspect = true; img.raycastTarget = false;
                 }
-                UiKit.Label(face.transform, MapManager.Titles[i].ToUpperInvariant(), UiKit.Display, 34, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 52), new Vector2(-20, 70));
+                if (wide)
+                {
+                    Words.Shrink(UiKit.Label(face.transform, Words.T("title"), Words.Display, 46, current ? UiKit.Navy : UiKit.Cream, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-240, 78), new Vector2(440, 110)));
+                    Words.Fit(UiKit.Button(face.transform, Words.T("night", NightForest.Best + 1), UiKit.Orange, new Vector2(1, 0.5f), new Vector2(-240, -58), new Vector2(400, 132), () => { Destroy(layer); StartNight(); }, 42)).name = "Button_MAP_NIGHT";
+                }
+                else UiKit.Label(face.transform, MapManager.Titles[i].ToUpperInvariant(), UiKit.Display, 34, UiKit.Navy, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 52), new Vector2(-20, 70));
                 bool locked = Progress.IsLocked(id);
                 if (locked)
                 {
@@ -243,7 +269,7 @@ namespace Vibeskill.Thudland
         {
             if (maps == null) return;
             if (maps.Current != null && maps.Current.id != id && Ads.I != null) { Ads.I.Rules.OnBreak(); Ads.I.TryInterstitial("map_change"); PlayerPrefs.SetInt("map_changes", PlayerPrefs.GetInt("map_changes", 0) + 1); }
-            goals?.Stop(false);
+            goals?.Stop(false); night?.Stop(false);
             maps.Load(id);
             ResetHero(); rig.yaw = sandboxView.Item3; rig.pitch = sandboxView.Item2;      // every map opens on its best side
             SkyButtons();
@@ -254,6 +280,7 @@ namespace Vibeskill.Thudland
         void OnUnlocked(string id)
         {
             bar?.Refresh();
+            if (NightForest.Running) { waiting.Add(id); return; }
             UnlockCelebration.Show(uiRoot, id, () =>
             {
                 if (System.Array.IndexOf(MapManager.Ids, id) >= 0) SwitchMap(id);
@@ -289,13 +316,16 @@ namespace Vibeskill.Thudland
         void ResetHero()
         {
             if (DriveMode.Active) DriveMode.Instance.Exit(false);
-            hero.ResetTo(restPose, spawn != null ? spawn.position : Vector3.zero, spawn != null ? spawn.rotation : Quaternion.identity);
+            hero.ResetTo(restPose, SpawnPoint, spawn != null ? spawn.rotation : Quaternion.identity);
         }
+
+        /// <summary>In the forest the campfire has the middle of the map: Thud starts beside it.</summary>
+        Vector3 SpawnPoint => maps != null && maps.Current != null && maps.Current.campfire && maps.Current.spawn != null ? maps.Current.spawn.position : spawn != null ? spawn.position : Vector3.zero;
 
         void PlaceHeroAtSpawn()
         {
             if (spawn == null) return;
-            hero.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
+            hero.transform.SetPositionAndRotation(SpawnPoint, spawn.rotation);
         }
 
         /// <summary>Safety net: whatever still gets out of the map (or under it) is put back inside within half a second.</summary>
@@ -337,7 +367,7 @@ namespace Vibeskill.Thudland
             if (boostButton != null) { string b = Boosts.Active ? Boosts.Clock : "BOOST"; if (b != boostText) { boostText = b; boostButton.GetComponentInChildren<Text>().text = b; } }
             if (toast != null && toast.text.Length > 0 && Time.time > toastUntil) { toast.text = ""; toastPill.gameObject.SetActive(false); }
             if (state == State.Sandbox) Progress.AddXp(Time.deltaTime);
-            if (goalButton != null && goals != null && goals.HasBanner != goalOn) { goalOn = goals.HasBanner; goalButton.GetComponentInChildren<Text>().text = goalOn ? "STOP" : "GOAL"; }
+            if (goalButton != null && goals != null && (goals.HasBanner || NightForest.Running) != goalOn) { goalOn = goals.HasBanner || NightForest.Running; goalButton.GetComponentInChildren<Text>().text = goalOn ? "STOP" : "GOAL"; }
             if (state == State.Sandbox && (playTick += Time.deltaTime) > 10f) { PlayerPrefs.SetFloat("play_seconds", PlayerPrefs.GetFloat("play_seconds", 0f) + playTick); playTick = 0f; }
             if (Input.GetKeyDown(KeyCode.Escape)) Back();
         }

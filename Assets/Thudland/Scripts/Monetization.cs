@@ -82,6 +82,9 @@ namespace Vibeskill.Thudland
         public readonly AdRules Rules = new AdRules();
         public bool RewardedReady { get; private set; }
         public bool PrivacyOptionsRequired { get; private set; }
+        /// <summary>A full-screen ad is over the game (the engine may keep running behind it): a night waits.</summary>
+        public static bool Covering => I != null && I.coverUntil > Time.realtimeSinceStartup;
+        float coverUntil; void Cover(bool on) => coverUntil = on ? Time.realtimeSinceStartup + 150f : 0f;
         int ageGroup = 2;
         AdIds ids;
         bool sdkStarted, initInFlight, rewardedLoading, interstitialLoading, pendingRewardedWarm;
@@ -251,8 +254,8 @@ namespace Vibeskill.Thudland
                 NoteFill(); retryRewarded.Reset(); rewarded = ad; rewardedLoadedAt = Now; RewardedReady = true; Emit("rewarded_loaded");
                 ad.OnAdImpressionRecorded += () => Emit("rewarded_impression");
                 ad.OnAdPaid += v => Emit($"rewarded_paid {v.Value} {v.CurrencyCode}");
-                ad.OnAdFullScreenContentClosed += () => OnMain(() => { Emit("rewarded_closed"); Rules.OnFullscreenClosed(); closed = true; Settle(); if (shownCancel != null) StartCoroutine(After(1.5f, Unpaid)); WarmRewarded("after_close"); });
-                ad.OnAdFullScreenContentFailed += e => OnMain(() => { Emit("rewarded_show_failed " + e?.GetMessage()); Unpaid(); WarmRewarded("after_fail"); });
+                ad.OnAdFullScreenContentClosed += () => OnMain(() => { Emit("rewarded_closed"); Cover(false); Rules.OnFullscreenClosed(); closed = true; Settle(); if (shownCancel != null) StartCoroutine(After(1.5f, Unpaid)); WarmRewarded("after_close"); });
+                ad.OnAdFullScreenContentFailed += e => OnMain(() => { Emit("rewarded_show_failed " + e?.GetMessage()); Cover(false); Unpaid(); WarmRewarded("after_fail"); });
             }));
         }
 
@@ -266,7 +269,7 @@ namespace Vibeskill.Thudland
             Emit("rewarded_show " + placement);
             Rules.OnRewardedShown();
             var ad = rewarded; rewarded = null; RewardedReady = false; shownDone = onDone; earned = closed = false;
-            ad.Show(_ => OnMain(() => { Emit("rewarded_reward " + placement); onReward?.Invoke(); earned = true; Settle(); }));
+            Cover(true); ad.Show(_ => OnMain(() => { Emit("rewarded_reward " + placement); onReward?.Invoke(); earned = true; Settle(); }));
             return true;
         }
 
@@ -289,8 +292,8 @@ namespace Vibeskill.Thudland
                 NoteFill(); retryInterstitial.Reset(); interstitial = ad; interstitialLoadedAt = Now; Emit("interstitial_loaded");
                 ad.OnAdImpressionRecorded += () => Emit("interstitial_impression");
                 ad.OnAdPaid += v => Emit($"interstitial_paid {v.Value} {v.CurrencyCode}");
-                ad.OnAdFullScreenContentClosed += () => OnMain(() => { Emit("interstitial_closed"); Rules.OnFullscreenClosed(); });
-                ad.OnAdFullScreenContentFailed += e => OnMain(() => Emit("interstitial_show_failed " + e?.GetMessage()));
+                ad.OnAdFullScreenContentClosed += () => OnMain(() => { Emit("interstitial_closed"); Cover(false); Rules.OnFullscreenClosed(); });
+                ad.OnAdFullScreenContentFailed += e => OnMain(() => { Emit("interstitial_show_failed " + e?.GetMessage()); Cover(false); });
             }));
         }
 
@@ -302,7 +305,7 @@ namespace Vibeskill.Thudland
             Emit("interstitial_show " + placement);
             Rules.OnInterstitialShown();
             var ad = interstitial; interstitial = null;
-            ad.Show();
+            Cover(true); ad.Show();
             return true;
         }
 

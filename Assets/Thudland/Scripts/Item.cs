@@ -12,11 +12,15 @@ namespace Vibeskill.Thudland
     /// <summary>Told when the finger grabs or lets go (animals go limp; vehicles stop driving).</summary>
     public interface IGrabListener { void OnGrabbed(bool held, Vector3 throwVelocity); }
 
+    /// <summary>A living thing that toys, blasts and storms can knock over (animals, the Grumpstump).</summary>
+    public interface IKnock { float TotalMass { get; } void Knock(Vector3 dv, float seconds); void Stun(float seconds); }
+
     public sealed class Item : MonoBehaviour
     {
         public string id;
         public int variant;                       // tint index for foam blocks, saved with the scene
         public bool saved = true;                 // projectiles and debris are not saved
+        public bool stays;                        // part of a running night: CLEAR and LOAD leave it alone
 
         public static readonly List<Item> All = new List<Item>();
 
@@ -81,10 +85,9 @@ namespace Vibeskill.Thudland
             Destroy(gameObject);
         }
 
-        public static void ClearAll()
+        public static void ClearAll(bool everything = false)
         {
-            for (int i = All.Count - 1; i >= 0; i--) if (All[i] != null) Destroy(All[i].gameObject);
-            All.Clear();
+            for (int i = All.Count - 1; i >= 0; i--) { if (All[i] != null) { if (All[i].stays && !everything) continue; Destroy(All[i].gameObject); } All.RemoveAt(i); }
         }
     }
 
@@ -114,6 +117,7 @@ namespace Vibeskill.Thudland
 
         public static Vector3 Aim(Vector3 from, Vector3 fallbackDir)
         {
+            if (NightForest.Foe(from, out var foe)) return foe;      // during a night the toys are on Thud's side
             if (Hero != null && Hero.pelvis != null)
             {
                 Vector3 p = Hero.pelvis.position + Vector3.up * 0.35f;
@@ -131,7 +135,8 @@ namespace Vibeskill.Thudland
             if (rb == null || rb.isKinematic) return;
             var hero = rb.GetComponentInParent<RagdollBody>();
             // one push per body per moment: a blast overlapping 11 ragdoll segments must not kick 11 times
-            Object key = hero != null ? hero : (Object)rb.GetComponentInParent<AnimalBody>() ?? rb;
+            var living = hero == null ? rb.GetComponentInParent<IKnock>() : null;
+            Object key = hero != null ? hero : living as Component; if (key == null) key = rb;
             if (lastPush.TryGetValue(key, out float tLast) && Time.time - tLast < 0.06f) return;
             lastPush[key] = Time.time;
             if (lastPush.Count > 256) lastPush.Clear();
@@ -146,10 +151,9 @@ namespace Vibeskill.Thudland
                 if (knock) hero.SetFace(dv.magnitude > 11f ? "dizzy" : "ouch", 1.2f);
                 return;
             }
-            var animal = rb.GetComponentInParent<AnimalBody>();
-            float m = animal != null ? animal.TotalMass : rb.mass;
+            float m = living != null ? living.TotalMass : rb.mass;
             float k = m > 25f ? Mathf.Sqrt(25f / m) : 1f;
-            if (animal != null) { animal.Knock(dv * k, knock ? 2.2f : 0f); return; }
+            if (living != null) { living.Knock(dv * k, knock ? 2.2f : 0f); return; }
             rb.AddForce(dv * k * rb.mass, ForceMode.Impulse);
         }
     }

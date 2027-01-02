@@ -13,7 +13,15 @@ namespace Vibeskill.Thudland
         public float spring = 900f, damper = 45f, throwBoost = 1.35f, maxThrowSpeed = 26f, grabRadius = 0.45f;
         public LayerMask grabMask = Physics.DefaultRaycastLayers;   // skips the invisible play walls (Ignore Raycast)
 
+        public static GrabThrow Instance { get; private set; }
         public bool IsGrabbing => joint != null;
+        public RagdollBody HeldHero => IsGrabbing ? heldRagdoll : null;
+        /// <summary>Opens the hand: the thing has wriggled free, burnt or jumped. Null drops whatever is held; otherwise only that thing.</summary>
+        public void Drop(Rigidbody what)
+        {
+            if (!IsGrabbing || (what != null && held != what && (held == null || held.transform.root != what.transform.root))) return;
+            fingerVel = Vector3.zero; downTime = -99f; End();
+        }
         public System.Action<Rigidbody> OnGrab, OnThrow;
 
         Rigidbody anchor, held;
@@ -28,6 +36,7 @@ namespace Vibeskill.Thudland
 
         void Awake()
         {
+            Instance = this;
             var go = new GameObject("GrabAnchor");
             anchor = go.AddComponent<Rigidbody>();
             anchor.isKinematic = true;

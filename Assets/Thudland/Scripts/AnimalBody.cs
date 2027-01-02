@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Vibeskill.Thudland
 {
-    public sealed class AnimalBody : MonoBehaviour, IActivatable, IGrabListener
+    public sealed class AnimalBody : MonoBehaviour, IActivatable, IGrabListener, IKnock
     {
         public enum Kind { Bull, Goat, Ostrich }
         public Kind kind;

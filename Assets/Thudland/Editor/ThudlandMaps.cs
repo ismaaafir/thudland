@@ -36,7 +36,7 @@ namespace Vibeskill.Thudland.EditorTools
                 catch (System.Exception e) { Log.Append($"{id} failed: {e.Message} @ {e.StackTrace?.Split('\n')[0]}; "); }
             }
             AssetDatabase.SaveAssets();
-            return $"maps {n}/4; " + Log;
+            return $"maps {n}/{MapManager.Ids.Length}; " + Log;
         }
 
         static void ImportScenery()
@@ -320,6 +320,33 @@ namespace Vibeskill.Thudland.EditorTools
                     info.sky = Hex("#8FDCF5"); info.ambientSky = Hex("#BFEAFF"); info.ambientEquator = Hex("#BDE6EE"); info.ambientGround = Hex("#F0DCB4");
                     info.keyColor = Hex("#FFF0D6"); info.keyIntensity = 1.45f;
                     info.defaults = "beach_ball:-3,4,0;beach_ball:4,7,0;trampoline:0,8.5,0;target_board:-8,11,180";
+                    break;
+                case "night_forest":
+                    info = Begin(id, "Night Forest", 505);
+                    Plane("Ground", GroundMat("ground_forest", 8f, 0.08f), Vector3.zero, new Vector2(90, 90), true);
+                    var pine = new Dictionary<string, string> { ["K_snow"] = "K_leafdk", ["K_leafdk"] = "K_leaf" };
+                    var dusky = new Dictionary<string, string> { ["K_grass"] = "K_leafdk", ["K_leaf"] = "K_leafdk" };
+                    // camp: tent, seats, firewood and lanterns; the middle and the camera side stay clear
+                    Place("sc_tent", -6.4f, 6.6f, 140f, 1.25f); Place("sc_log_stack", 7.2f, 7.4f, -25f, 0.9f); Place("sc_rock_large", 8.8f, 1.2f, 40f, 0.9f); Place("sc_rock_small", -8.6f, -1.6f, 10f, 1.2f); Place("sc_stump", -9.2f, 3.4f, 0f, 0.9f); Place("sc_stump", 9.4f, -4.6f, 70f, 0.8f);
+                    Lamp(-9.4f, 9.4f); Lamp(10.2f, 10.2f);
+                    for (int i = 0; i < 9; i++) Place(i % 3 == 0 ? "sc_flowers" : "sc_grass", R(4f, 10f) * (i % 2 == 0 ? 1f : -1f), R(2f, 10f), R(0, 360), R(0.8f, 1.2f), false);
+                    // the wall of trees: dark pines with gaps through which the Grumpstumps come
+                    for (int i = 0; i < 26; i++)
+                    {
+                        float a = i / 26f * 360f + R(-4f, 4f), r = 14.6f + R(-0.6f, 1.6f); if (a > 145f && a < 215f) r += 1.2f;
+                        float px = Mathf.Sin(a * Mathf.Deg2Rad) * r, pz = Mathf.Cos(a * Mathf.Deg2Rad) * r; bool big = i % 5 == 2 && !(a > 130f && a < 230f);
+                        var tree = Place(big ? "sc_tree_oak" : i % 2 == 0 ? "sc_pine_snow_a" : "sc_pine_snow_b", px, pz, R(0, 360), R(0.95f, 1.35f)); Recolor(tree, big ? dusky : pine);
+                        if (i % 2 == 1) Recolor(Place("sc_bush", px * 0.9f + R(-1f, 1f), pz * 0.9f + R(-1f, 1f), R(0, 360), R(0.7f, 1f), false), dusky);
+                    }
+                    for (int k = 0; k < 2; k++) for (int i = 0; i < 30; i++)
+                    {
+                        float a = (i + k * 0.5f) / 30f * 360f + R(-4f, 4f), r = 20.5f + k * 5f + R(-1.4f, 1.4f); float px = Mathf.Sin(a * Mathf.Deg2Rad) * r, pz = Mathf.Cos(a * Mathf.Deg2Rad) * r; if (pz < -10f) pz -= 8f;
+                        Recolor(Place(i % 2 == 0 ? "sc_pine_snow_a" : "sc_pine_snow_b", px, pz, R(0, 360), R(1.2f, 1.75f), false), pine);
+                    }
+                    Hills("K_hilln", "K_hillnf", 7);
+                    info.spawn.localPosition = new Vector3(0.9f, 0.02f, -1.9f); info.campfire = true; info.time = "night"; info.nightFog = new Vector2(16f, 52f);
+                    info.sky = Hex("#A9D3CF"); info.ambientSky = Hex("#BFE0DC"); info.ambientEquator = Hex("#9FC4AE"); info.ambientGround = Hex("#7F9A72"); info.keyColor = Hex("#FFEFD2"); info.keyIntensity = 1.2f;
+                    info.defaults = "log:3.4,-2.6,40;log:-3.8,-1.2,-20;log:4.6,2.4,80;log:-3.2,3.6,10;crate:-5.2,-3.4,20;grumpstump:5.5,6.5,210";
                     break;
                 default:
                     info = Begin(id, "Snow Town", 404);

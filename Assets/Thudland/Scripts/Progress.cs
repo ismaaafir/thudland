@@ -128,16 +128,16 @@ namespace Vibeskill.Thudland
         }
 
         /// <summary>The yellow video button of every offer: shows the video, or says LOADING for up to 10 s; the card closes when it starts or fails.</summary>
-        public static Button VideoButton(Transform parent, GameObject layer, string label, Vector2 pos, Vector2 size, int font, string placement, System.Action reward, System.Action done, System.Action<string> toast, System.Action failed = null)
+        public static Button VideoButton(Transform parent, GameObject layer, string label, Vector2 pos, Vector2 size, int font, string placement, System.Action reward, System.Action done, System.Action<string> toast, System.Action failed = null, bool keep = false)
         {
             Button b = null; bool busy = false;
             b = UiKit.Button(parent, label, UiKit.Yellow, new Vector2(0.5f, 1), pos, size, () =>
             {
                 if (busy) return; busy = true;
                 var word = b.GetComponentInChildren<Text>(); word.text = size.x < 400f ? "..." : "LOADING...";
-                Ads.Watch(placement, () => { reward?.Invoke(); if (layer != null) Object.Destroy(layer); }, done, () =>
+                Ads.Watch(placement, () => { reward?.Invoke(); if (layer != null && !keep) Object.Destroy(layer); }, done, () =>
                 {
-                    toast?.Invoke("No video right now. Try again soon!"); if (layer != null) Object.Destroy(layer); failed?.Invoke();
+                    toast?.Invoke("No video right now. Try again soon!"); if (keep) { if (layer != null) { busy = false; word.text = label; } } else if (layer != null) Object.Destroy(layer); failed?.Invoke();
                 }, () => { if (layer == null) return; busy = false; word.text = label; }, () => layer != null);
             }, font);
             UiKit.AddIcon(b, "video", size.y * 0.58f);

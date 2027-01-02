@@ -12,8 +12,8 @@ namespace Vibeskill.Thudland
     public sealed class MapManager : MonoBehaviour
     {
         public static MapManager Instance { get; private set; }
-        public static readonly string[] Ids = { "toy_park", "farm", "beach_town", "snow_town" };
-        public static readonly string[] Titles = { "Toy Park", "Farm", "Beach Town", "Snow Town" };
+        public static readonly string[] Ids = { "toy_park", "farm", "beach_town", "snow_town", "night_forest" };
+        public static readonly string[] Titles = { "Toy Park", "Farm", "Beach Town", "Snow Town", "Night Forest" };
 
         public MapInfo Current { get; private set; }
         public string TimeOfDay { get; private set; } = "day";
@@ -41,7 +41,7 @@ namespace Vibeskill.Thudland
             if (prefab == null) { Debug.LogWarning("[Thudland] no map " + id); return; }
             if (DriveMode.Active) DriveMode.Instance.Exit(false);
             if (Disaster.Current != null) Disaster.Current.Stop(false);
-            Item.ClearAll();
+            Item.ClearAll(true);
             if (mapGo != null) Destroy(mapGo);
             mapGo = Instantiate(prefab);
             mapGo.name = "Map_" + id;
@@ -49,6 +49,9 @@ namespace Vibeskill.Thudland
             if (CameraRig.Instance != null) CameraRig.Instance.SetScenery(Current.lowScenery);
             Targets.Area = new Bounds(mapGo.transform.position, Current.areaSize);
             PlayerPrefs.SetString("map", id); PlayerPrefs.Save();
+            if (Current.time != "") { if (timeBefore == null) timeBefore = TimeOfDay; TimeOfDay = Current.time; }
+            else if (timeBefore != null) { TimeOfDay = timeBefore; timeBefore = null; }
+            if (Current.campfire) Campfire.Build(mapGo.transform, Vector3.zero);
             SetWeather(Current.weather);
             ApplyLight();
             if (spawnDefaults) StartCoroutine(SpawnDefaults(Current.defaults));
@@ -71,6 +74,9 @@ namespace Vibeskill.Thudland
                 Item.Spawn(e.Substring(0, c), new Vector3(x, y, z), Quaternion.Euler(0, yaw, 0), pop: false);
             }
         }
+
+        string timeBefore;
+        public void SetTime(string t) { TimeOfDay = t; ApplyLight(); }
 
         public string CycleTime()
         {
@@ -111,7 +117,7 @@ namespace Vibeskill.Thudland
             const float amb = 0.72f;   // softer fill: pale grounds read as colour, not white
             RenderSettings.ambientSkyColor = aSky * amb; RenderSettings.ambientEquatorColor = aEq * amb; RenderSettings.ambientGroundColor = aGr * amb;
             RenderSettings.fog = true; RenderSettings.fogColor = sky; RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogStartDistance = 30f; RenderSettings.fogEndDistance = 85f;
+            bool dark = TimeOfDay == "night"; RenderSettings.fogStartDistance = dark ? Current.nightFog.x : 30f; RenderSettings.fogEndDistance = dark ? Current.nightFog.y : 85f;
             if (key != null) { key.color = kc; key.intensity = ki; var e = key.transform.eulerAngles; key.transform.rotation = Quaternion.Euler(keyPitch, e.y, 0); }
             if (rim != null) rim.intensity = ri;
             Lamps(TimeOfDay == "night" ? 1f : TimeOfDay == "dusk" ? 0.55f : 0f);
