@@ -1,0 +1,64 @@
+# Plays the DevTest suites named in .ci/suites.txt in a Unity editor on GitHub (no screen, software graphics) and puts the
+# report and the pictures on the branch out-editor. Runs when .ci/suites.txt changes on night-forest.
+name: editortest
+on:
+  push:
+    branches: [night-forest]
+    paths: [".ci/suites.txt"]
+  workflow_dispatch:
+concurrency:
+  group: editortest
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h / | tail -1
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Editor-${{ github.sha }}
+          restore-keys: Library-Editor-
+      - id: s
+        run: echo "suites=$(grep -v '^#' .ci/suites.txt | tr -s ' \n' ',' | sed 's/,$//')" >> "$GITHUB_OUTPUT"
+      - uses: game-ci/unity-builder@v4
+        id: unity
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.3.20f1
+          targetPlatform: StandaloneLinux64
+          buildMethod: Vibeskill.Thudland.EditorTools.CiPlay.Run
+          manualExit: true
+          enableGpu: true
+          allowDirtyBuild: true
+          versioning: Custom
+          version: 1.0.0
+          customParameters: -thudSuites ${{ steps.s.outputs.suites }}
+      - name: Publish report and pictures
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          sudo chown -R "$(id -u)" . || true
+          mkdir -p /tmp/o/shots && cp -r build/editor/. /tmp/o/ 2>/dev/null || true
+          cp Bridge/*.txt /tmp/o/ 2>/dev/null || true
+          python3 -m pip install -q pillow || true
+          python3 - <<'P' || true
+          import glob, os
+          from PIL import Image
+          for f in glob.glob("Bridge/shots/*.png") + glob.glob("Bridge/mapthumbs/*"): Image.open(f).convert("RGB").save("/tmp/o/shots/" + os.path.splitext(os.path.basename(f))[0] + ".jpg", quality=88)
+          P
+          echo "run ${{ github.run_number }} ${{ github.sha }} unity=${{ steps.unity.outcome }} suites=${{ steps.s.outputs.suites }}" > /tmp/o/run.txt
+          tail -c 300000 Bridge/console.txt > /tmp/o/console.txt 2>/dev/null || true
+          cd /tmp/o && git init -q -b out-editor && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "editor run ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" out-editor

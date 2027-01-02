@@ -41,3 +41,5 @@ Assets/Thudland/Resources/AdIds.json.meta
 /Assets/Thudland/Resources/Maps.meta
 /Assets/Thudland/Resources/Hats/
 /Assets/Thudland/Resources/Hats.meta
+__pycache__/
+*.pyc
