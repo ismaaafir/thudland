@@ -87,7 +87,11 @@ namespace Vibeskill.Thudland
 
         public static void ClearAll(bool everything = false)
         {
-            for (int i = All.Count - 1; i >= 0; i--) { if (All[i] != null) { if (All[i].stays && !everything) continue; Destroy(All[i].gameObject); } All.RemoveAt(i); }
+            for (int i = All.Count - 1; i >= 0; i--)
+            {
+                if (i >= All.Count) continue; var it = All[i]; if (it != null && it.stays && !everything) continue;
+                All.RemoveAt(i); if (it != null) Destroy(it.gameObject);      // off the list first: destroying it takes it off as well
+            }
         }
     }
 
