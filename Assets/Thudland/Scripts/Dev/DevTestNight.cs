@@ -74,6 +74,7 @@ namespace Vibeskill.Thudland
 
         IEnumerator Bots()
         {
+            MapManager.Instance.Load(NightForest.Map); yield return new WaitForSeconds(0.5f);
             foreach (int n in new[] { 1, 2, 4, 7, 10 }) foreach (string who in new[] { "nobody", "slow", "good" })
             {
                 NF.Begin(n, false); Time.timeScale = 4f; float logAt = 3f, hitAt = 5f; int logs = 0, knocks = 0, most = 0; float low = 1f, every = who == "good" ? 7f : 13f, hit = who == "good" ? 3.5f : 8f; float t0 = Time.realtimeSinceStartup;
@@ -104,9 +105,9 @@ namespace Vibeskill.Thudland
             // log
             float f = Campfire.Current.Fuel; Feed(); yield return w; Is("a log feeds the fire", Campfire.Current.Fuel > f + 0.2f, $"{f:F2} -> {Campfire.Current.Fuel:F2}");
             // never into the light, over 30 s with a big fire
-            Clear(); Campfire.Current.Set(0.8f); for (int i = 0; i < 4; i++) Put(Quaternion.Euler(0, 90 * i + 20, 0) * Vector3.forward * 10f); float deep = 9f; int huffs = 0; var was = new Dictionary<Grumpstump, Grumpstump.Mode>(); float t0 = Time.time, fuel0 = Campfire.Current.Fuel; int hits0 = NF.HitsLeft;
-            while (Time.time - t0 < 30f) { if (Campfire.Current.Fuel < 0.55f) Campfire.Current.Set(0.8f); foreach (var s in Stumps) { if (!s.Busy) deep = Mathf.Min(deep, FromFire(s.body.position) - Campfire.Current.Radius); was.TryGetValue(s, out var o); if (o != s.State && s.State == Grumpstump.Mode.Huff) huffs++; was[s] = s.State; } yield return null; }
-            Is("stumps stay out of the light", deep > -0.9f, $"deepest step {deep:F2} m"); Is("they huff at the fire", huffs >= 3, $"{huffs} huffs, fuel {fuel0:F2} -> {Campfire.Current.Fuel:F2}"); Is("nobody bonks Thud beside a big fire", NF.HitsLeft == hits0, $"{hits0} -> {NF.HitsLeft}");
+            Clear(); Campfire.Current.Set(0.8f); for (int i = 0; i < 4; i++) Put(Quaternion.Euler(0, 90 * i + 20, 0) * Vector3.forward * 10f); float inside = 0f, longest = 0f; int huffs = 0; var was = new Dictionary<Grumpstump, Grumpstump.Mode>(); float t0 = Time.time, fuel0 = Campfire.Current.Fuel; int hits0 = NF.HitsLeft;
+            while (Time.time - t0 < 30f) { if (Campfire.Current.Fuel < 0.55f) Campfire.Current.Set(0.8f); bool any = false; foreach (var s in Stumps) { if (!s.Busy && FromFire(s.body.position) < Campfire.Current.Radius - 0.2f) any = true; was.TryGetValue(s, out var o); if (o != s.State && s.State == Grumpstump.Mode.Huff) huffs++; was[s] = s.State; } inside = any ? inside + Time.deltaTime : 0f; longest = Mathf.Max(longest, inside); yield return null; }
+            Is("stumps leave the light at once when the fire grows", longest < 1.6f, $"longest {longest:F1} s"); Is("they huff at the fire", huffs >= 3, $"{huffs} huffs, fuel {fuel0:F2} -> {Campfire.Current.Fuel:F2}"); Is("nobody bonks Thud beside a big fire", NF.HitsLeft == hits0, $"{hits0} -> {NF.HitsLeft}");
             // bonk
             Clear(); yield return null; PutHero(new Vector3(0f, 0f, -9f)); Put(new Vector3(2.5f, 0f, -11f)); Vector3 h0 = HeroPos; hits0 = NF.HitsLeft; t0 = Time.time; while (NF.HitsLeft == hits0 && Time.time - t0 < 15f) yield return null; float when = Time.time - t0, far = 0f, up = 0f; for (float t = 0; t < 2f; t += Time.deltaTime) { far = Mathf.Max(far, Flat2(HeroPos - h0)); up = Mathf.Max(up, HeroPos.y); yield return null; }
             Is("a bonk outside the light", NF.HitsLeft == hits0 - 1 && far > 1.5f, $"after {when:F1} s, Thud flew {far:F1} m far and {up:F1} m high"); yield return new WaitForSeconds(3.5f); Is("Thud gets up again", Targets.Hero.Standing || HeroPos.y > 0.4f, Probe("")); ResetHero();
@@ -132,7 +133,7 @@ namespace Vibeskill.Thudland
             // pause
             Tap("Button_MENU"); yield return new WaitForSecondsRealtime(0.3f); float c0 = NF.Clock; yield return new WaitForSecondsRealtime(1f); Is("the menu pauses the night", NightForest.Paused && Mathf.Abs(NF.Clock - c0) < 0.01f && Time.timeScale == 0f); Invoke("Back"); yield return new WaitForSecondsRealtime(0.6f); Is("closing it goes on", !NightForest.Paused && Time.timeScale == 1f && NF.Clock > c0);
             // clear keeps the night, save leaves it out
-            Item.Spawn("crate", new Vector3(5f, 0.5f, -5f), Quaternion.identity); yield return null; int stumps = Stumps.Count(); int saved = SceneStore.Save(8); Is("saving leaves stumps and firewood out", saved == 1, $"{saved} saved"); Tap("Button_CLEAR"); yield return w; Is("CLEAR keeps the stumps", Stumps.Count() == stumps && !Item.All.Any(i => i != null && i.id == "crate"));
+            Item.Spawn("crate", new Vector3(5f, 0.5f, -5f), Quaternion.identity); yield return null; int stumps = Stumps.Count(), loose = Item.All.Count(i => i != null && i.saved), saved = SceneStore.Save(8); Is("saving leaves stumps and firewood out", saved == loose && !Item.All.Any(i => i != null && i.saved && (i.id == "log" || i.id == "grumpstump")), $"{saved} saved"); Tap("Button_CLEAR"); yield return w; Is("CLEAR keeps the stumps", Stumps.Count() == stumps && !Item.All.Any(i => i != null && i.id == "crate"));
             // drive
             Clear(); var kart = Item.Spawn("go_kart", new Vector3(0f, 0.1f, -9f), Quaternion.identity, false); yield return w; DriveMode.Instance.Enter(kart.GetComponent<Vehicle>()); yield return w; var chaser = Put(new Vector3(2f, 0f, -11f)); hits0 = NF.HitsLeft; t0 = Time.time; while (NF.HitsLeft == hits0 && Time.time - t0 < 15f) yield return null; yield return null; Is("a bonk throws him out of a car", NF.HitsLeft < hits0 && !DriveMode.Active, $"{Time.time - t0:F1} s"); if (DriveMode.Active) DriveMode.Instance.Exit(false); yield return new WaitForSeconds(1f); ResetHero();
             // lose, continue once, lose again

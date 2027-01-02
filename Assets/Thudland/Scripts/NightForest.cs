@@ -59,6 +59,7 @@ namespace Vibeskill.Thudland
 
         public void Begin(int night, bool bigFire)
         {
+            if (Campfire.Current == null) MapManager.Instance.Load(Map, false);
             Stop(false); Night = night; var p = For(night); Length = p.length; Clock = 0f; HitsLeft = MaxHits; over = continued = Won = false; burnt = hurtOne = night > 1; hintFor = 0f; StarsWon = 0;
             if (Disaster.Current != null) Disaster.Current.Stop(false);
             foreach (var s in Grumpstump.All.ToArray()) if (s != null) s.GetComponent<Item>()?.Despawn();
